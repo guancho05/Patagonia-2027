@@ -238,7 +238,7 @@ $('hprev').onclick = () => pick(hi - 1, true); $('hnext').onclick = () => pick(h
 
 /* ---------- gastos: una sola cuenta para la tabla, el resumen y la portada ---------- */
 function gastos() {
-  const rows = [[AUTOS.detalle, ['Cotizado', ''], AUTOS.total]];
+  const rows = [[AUTOS.detalle, ['Confirmado', 'ok'], AUTOS.total]];
   [['San Martín', 'Casa en San Martín'], ['La Angostura', 'Casa en La Angostura (3 y 4/1)'], ['Bariloche', 'Casa en Bariloche']].forEach(([l, t]) => {
     const hn = STAY[l]; if (!hn) { rows.push([t + ': a confirmar', ['A confirmar', 'av'], null]); return }
     const h = casa(hn); rows.push([t + ': ' + hn, estado(h), h.tot]);
