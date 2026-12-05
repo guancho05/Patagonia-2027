@@ -13,9 +13,9 @@ const DAYS=[
   a:[["Mañana","Buquebus Montevideo → Buenos Aires (o bus + barco por Colonia, más barato)"],["Mediodía","Valijas en el Airbnb: pedir al anfitrión dejarlas antes del check-in"],["Tarde","Feria de San Telmo, Plaza de Mayo y Puerto Madero"],["20:00","Cena y una birra temprano"],["22:00","A dormir"],["4:00","Salida a Ezeiza: dos autos o una combi para los 8 con valijas, reservada de antes"]],
   f:["Feria de San Telmo domingo","Puerto Madero atardecer"],sc:{type:"town",sky:"dusk",seed:7}},
  {d:"28/12",w:"Lun",k:"casa",t:"San Martín de los Andes",s:"Llegada a Chapelco 9:09, autos en el centro, súper y casa desde las 15",
-  lead:"Aterrizaje en Chapelco a las 9:09, traslado al centro y retiro de los autos en Hertz a las 10:00; después, compras grandes. La casa se entrega a las 15:00; a la tarde, Mirador Bandurrias y Playa Catritre.",
+  lead:"Aterrizaje en Chapelco a las 9:09, traslado al centro y retiro de los autos en Hertz a las 10:30; después, compras grandes. La casa se entrega a las 15:00; a la tarde, Mirador Bandurrias y Playa Catritre.",
   st:[["Llegada","9:09"],["Aeropuerto → pueblo","22 km"],["Altura","640 m"]],
-  a:[["9:09","Aterrizaje en Chapelco; traslado al centro de San Martín (a confirmar)"],["10:00","Retiro de los autos en Hertz, centro de San Martín"],["11:00","Súper: comida para Año Nuevo y los campings"],["15:00","Entrega de la casa"],["16:00","Mirador Bandurrias, la mejor vista del pueblo"],["18:00","Playa Catritre, primer chapuzón en el Lácar"],["21:00","Asado en la casa"]],
+  a:[["9:09","Aterrizaje en Chapelco; traslado al centro de San Martín (a confirmar)"],["10:30","Retiro de los autos en Hertz, centro de San Martín"],["11:00","Súper: comida para Año Nuevo y los campings"],["15:00","Entrega de la casa"],["16:00","Mirador Bandurrias, la mejor vista del pueblo"],["18:00","Playa Catritre, primer chapuzón en el Lácar"],["21:00","Asado en la casa"]],
   f:["Mirador Bandurrias San Martín de los Andes","Playa Catritre Lago Lácar"],sc:{type:"town",sky:"dusk",seed:3}},
  {d:"29/12",w:"Mar",k:"casa",t:"Playa Yuco y Pozones del Caleufú",s:"Playa Yuco (30 km de ripio) y Pozones del Caleufú",
   lead:"Yuco a primera hora, porque el estacionamiento se llena. A la tarde, Pozones del Caleufú por la RP 63. Unas 4 h de manejo en el día.",
@@ -80,9 +80,9 @@ const DAYS=[
   a:[["Mañana","Pesca o Playa Bonita"],["Tarde","Cerro Otto o compras en el centro"],["Noche","Cena de despedida y valijas"]],
   f:["Playa Bonita Bariloche","Cerro Otto Bariloche"],sc:{type:"lake",sky:"day",seed:113},p:null,opt:"el día libre (solo para bajar, si se subió el 8/1)"},
  {d:"10/1",w:"Dom",k:"fly",t:"Vuelta a casa",s:"Salida 6:30, vuelo 13:50",
-  lead:"Salida de Bariloche 6:30 por la RN 237 y la RN 40. Los autos se devuelven a las 10:00 en Hertz, en el centro de San Martín; de ahí, traslado al aeropuerto Chapelco (a confirmar) para el vuelo de las 13:50.",
+  lead:"Salida de Bariloche 6:30 por la RN 237 y la RN 40. Los autos se devuelven a las 10:30 en Hertz, en el centro de San Martín; de ahí, traslado al aeropuerto Chapelco (a confirmar) para el vuelo de las 13:50.",
   st:[["Salida","6:30"],["Distancia","≈240 km"],["Vuelo","13:50"]],
-  a:[["6:30","Salida por RN 237 y RN 40"],["10:00","Devolución de los autos en Hertz, centro de San Martín"],["Después","Traslado al aeropuerto Chapelco, 22 km (a confirmar)"],["13:50","Vuelo"]],
+  a:[["6:30","Salida por RN 237 y RN 40"],["10:30","Devolución de los autos en Hertz, centro de San Martín"],["Después","Traslado al aeropuerto Chapelco, 22 km (a confirmar)"],["13:50","Vuelo"]],
   f:["Ruta 237 estepa Neuquén","Aeropuerto Chapelco"],sc:{type:"steppe",sky:"dawn",seed:127}}
 ];
 /* Bases del viaje (franja de ruta): d = índice del primer día en DAYS; o = opcional */
