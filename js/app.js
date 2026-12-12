@@ -274,7 +274,6 @@ function renderIntro() {
   const rn = DAYS.filter(d => d.k === 'ref').length; $('istatRef').textContent = rn; $('istatRefL').textContent = rn === 1 ? 'noche en refugio (Frey)' : 'noches en refugio';
   const set = (sel, t) => { const e = document.querySelector(sel); if (e) e.textContent = t };
   const fd = DAYS.find(d => d.k === 'ref' && /Frey/.test(d.t)), bb = BASES.find(b => b.n === 'Bariloche'), om = BASES.find(b => b.o);
-  set('#pin small', '≈2.000 m · ' + (om ? om.e : 'opcional')); set('#pin .tr', 'Opcional · Sendero desde Pampa Linda · 13 km · +1.050 m');
   set('#pinFrey small', '≈1.700 m' + (fd ? ' · noche del ' + fd.d : '')); set('#pinFrey .tr', 'Sendero desde Villa Catedral · ≈10 km · +750 m');
   if (bb) set('#pinBariloche small', 'casa del ' + DAYS[bb.d].d.split('/')[0] + ' al 10/1');
   $('mosaic').innerHTML = MOSAICO.map((m, i) => { const ar = i ? '4:5' : '4:5', ws = [480, 800, 1200];
