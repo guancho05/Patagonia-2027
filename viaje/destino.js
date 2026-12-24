@@ -11,7 +11,7 @@ const damero = '<svg class="damero" viewBox="0 0 16 16" aria-hidden="true"><path
 
 // foto de una actividad; si no es del lugar exacto, lo dice
 const fotoAct = f => f ? `<figure><img src="viaje/fotos/act/${f[0]}.webp" alt="${f[1]}" loading="lazy">${f[2] ? '<figcaption>Foto de referencia</figcaption>' : ''}</figure>` : '';
-const creditos = '<p class="cre">Fotos: <a href="https://www.argentina.gob.ar/parquesnacionales" target="_blank" rel="noopener">Parques Nacionales, argentina.gob.ar</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>, recortadas) y Unsplash.</p>';
+const creditos = '<p class="cre">Fotos: <a href="https://www.argentina.gob.ar/parquesnacionales" target="_blank" rel="noopener">Parques Nacionales, argentina.gob.ar</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>, recortadas), Unsplash y <a href="https://www.pexels.com/photo/7-lagos-san-martin-de-los-andes-28212546/" target="_blank" rel="noopener">Fernanda Cardona en Pexels</a>.</p>';
 
 export function crearDestino({ raiz, R, conseguir, contar, volver, ir, abrirMini, quieto, foto }) {
   let k, d, act = false, oC, oP, T, El = {}, dib = null, ult = -1, ro;

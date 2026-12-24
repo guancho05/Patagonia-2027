@@ -3,7 +3,9 @@
 Uso: python3 tools/recorrido/hornear.py CARPETA_GEO SALIDA
 CARPETA_GEO: GLO-30 (*.tif), agua.json, limites.json, rios.json (Overpass) y ruta.json (OSRM). Ver tools/recorrido/LEEME.md
 
-La maqueta se mira desde la estepa hacia el oeste: x = norte (derecha), z = este (hacia el que mira). 1 unidad = 1 km.
+La maqueta se mira desde la estepa hacia el oeste: x = norte (derecha), z = este (hacia el que mira).
+Se hornea una zona grande. El centro (por donde pasa el viaje) sale con todo el detalle; el resto, en `lejos*`, para que el terreno siga hasta el horizonte.
+1 km = ESC unidades del mapa.
 """
 import sys, json, math, os, glob
 import numpy as np
@@ -13,19 +15,24 @@ import rasterio
 from rasterio.warp import reproject, Resampling
 from rasterio.transform import from_bounds
 GEO, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
-N, S, W, E = -39.52, -41.44, -72.08, -70.92
-LAT0 = (N + S) / 2; KX = 111.32 * math.cos(math.radians(LAT0)); KY = 111.13
+ESC, ESC_ALT = 1.35, 1.2
+CEN = (-39.52, -41.44, -72.08, -70.92)          # centro: norte, sur, oeste, este
+N, S, W, E = -39.0, -42.0, -73.0, -70.3        # zona completa
+LAT0 = (CEN[0] + CEN[1]) / 2; KX = 111.32 * math.cos(math.radians(LAT0)); KY = 111.13
 LX, LZ = (N - S) * KY, (E - W) * KX           # ancho (norte-sur) y fondo (este-oeste) en km
-TW = 4096; TH = int(round(TW * LZ / LX / 4) * 4); PX = LX / TW   # km por píxel
+PX = (CEN[0] - CEN[1]) * KY / 4096; TW, TH = int(LX / PX / 4) * 4, int(LZ / PX / 4) * 4   # km por píxel
+OX, OZ = ((CEN[0] + CEN[1]) / 2 - S) * KY, ((CEN[2] + CEN[3]) / 2 - W) * KX                  # el 0,0 del mapa es el medio del centro
+CLX, CLZ = (CEN[0] - CEN[1]) * KY, (CEN[3] - CEN[2]) * KX; CW = 4096; CH = int(round(CW * CLZ / CLX / 4) * 4); CX, CZ = int(round((OX - CLX / 2) / PX)), int(round((OZ - CLZ / 2) / PX))
+centro = lambda m: m[CZ:CZ + CH, CX:CX + CW]
 rng = np.random.default_rng(27)
 print('km', LX, LZ, 'textura', TW, TH)
 # lon/lat -> píxel de la maqueta
 def px(lon, lat): return (lat - S) * KY / PX, (lon - W) * KX / PX
-def mundo(lon, lat): return (lat - S) * KY - LX / 2, (lon - W) * KX - LZ / 2
+def mundo(lon, lat): return ((lat - S) * KY - OX) * ESC, ((lon - W) * KX - OZ) * ESC
 
 # ---------- relieve
-cache = os.path.join(GEO, 'alt.npy')
-if os.path.exists(cache): alt, cob = np.load(cache), np.load(os.path.join(GEO, 'cob.npy'))
+cache = os.path.join(GEO, 'alt-g.npy')
+if os.path.exists(cache): alt, cob = np.load(cache), np.load(os.path.join(GEO, 'cob-g.npy'))
 else:
     # en norte arriba: columnas = lon (TH), filas = lat (TW)
     T = from_bounds(W, S, E, N, TH, TW)
@@ -47,7 +54,7 @@ else:
     # rotar: x = norte hacia la derecha, filas = este hacia abajo
     giro = lambda m: m[::-1, :].T
     alt, cob = giro(a).copy(), giro(c).copy()
-    np.save(cache, alt); np.save(os.path.join(GEO, 'cob.npy'), cob)
+    np.save(cache, alt); np.save(os.path.join(GEO, 'cob-g.npy'), cob)
 print('alt', alt.shape, alt.min(), alt.max(), np.unique(cob, return_counts=True))
 
 # ---------- vectores de OSM
@@ -88,6 +95,9 @@ def polis(js, clave, valor, min_km2):
 ag = [p for p in polis(json.load(open(GEO + '/agua.json')), 'natural', 'water', .35)]
 print('lagos', len(ag), [(p[3], round(p[2])) for p in sorted(ag, key=lambda p: -p[2])[:16]])
 agua = dibujar([(p[0], p[1]) for p in sorted(ag, key=lambda p: -p[2])])
+# fuera de la caja de OpenStreetMap, el agua sale de WorldCover
+_x0, _z0 = px(-72.34, -41.54); _x1, _z1 = px(-70.71, -39.36); fuera = np.ones((TH, TW), bool); fuera[int(max(0, _z0)):int(_z1), int(max(0, _x0)):int(_x1)] = False
+wc = nd.gaussian_filter((cob == 80).astype(np.float32), 2.2) > .5; lab, k = nd.label(wc | (agua > .5)); tam = nd.sum(np.ones_like(lab, np.float32), lab, np.arange(k + 1)); wc &= (tam[lab] * PX * PX > .8); agua = np.where(fuera & wc, 1, agua).astype(np.float32); del lab, wc
 R = json.load(open(GEO + '/rios.json'))
 hielo = dibujar([(p[0], p[1]) for p in polis(R, 'natural', 'glacier', .05)])
 def lineas(ls, ancho):
@@ -115,18 +125,9 @@ def ruido(cel, oct=5, semilla=0, an=1.0):
 def paso(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 n_gr, n_me, n_fi, n_x = ruido(700, 5, 1), ruido(180, 5, 2), ruido(28, 4, 3), ruido(420, 6, 4)
 
-# ---------- contorno: maqueta de borde irregular, cortada a pique
-yy, xx = np.mgrid[0:TH, 0:TW].astype(np.float32); X, Z = xx * PX - LX / 2, yy * PX - LZ / 2
-rx, rz, rr = LX / 2 - 6, LZ / 2 - 5, 16
-qx, qz = np.abs(X) - rx + rr, np.abs(Z) - rz + rr
-caja = -(np.hypot(np.maximum(qx, 0), np.maximum(qz, 0)) + np.minimum(np.maximum(qx, qz), 0) - rr)
-n_co = ruido(260, 6, 9); borde = np.minimum(caja + n_x * 2.6 + n_co * 1.3, np.minimum(LX / 2 - np.abs(X), LZ / 2 - np.abs(Z)) - 1.8 + n_co * .5)
-tierra = borde > 0
-lab, k = nd.label(tierra); tierra = lab == (1 + np.argmax(nd.sum(tierra, lab, range(1, k + 1)))); tierra = nd.binary_fill_holes(tierra)
-tierra = nd.gaussian_filter(tierra.astype(np.float32), .85 / (LX / tierra.shape[1])) > .5      # sin escalones en el borde
-s_borde = sdf(tierra)
-agua = np.where(s_borde < 1.8, 0, agua); s_agua = sdf(agua > .5)      # ningún lago toca el canto
-agua_in = tierra & (agua > .5)
+yy, xx = np.mgrid[0:TH, 0:TW].astype(np.float32); X, Z = xx * PX - OX, yy * PX - OZ
+s_borde = np.minimum(CLX / 2 - np.abs(X), CLZ / 2 - np.abs(Z))       # distancia al borde del centro
+s_agua = sdf(agua > .5)
 
 # ---------- normales (con los surcos y las orillas talladas)
 EX = 1.5
@@ -159,7 +160,7 @@ def C(x): return np.array([int(x[i:i + 2], 16) for i in (1, 3, 5)], np.float32) 
 def mez(a, b, t): return a + (b - a) * t[..., None]
 bosque = nd.gaussian_filter((cob == 10).astype(np.float32), 9)
 matas = nd.gaussian_filter((cob == 20).astype(np.float32), 9)
-este = paso(-.15, .75, (Z / (LZ / 2)) + n_gr * .16 + (X / LX) * .55)          # estepa: al este y al noreste
+este = paso(-.15, .75, (Z / (CLZ / 2)) + n_gr * .16 + np.clip(X / CLX, -.8, .8) * .55)          # estepa: al este y al noreste
 seco = np.clip(este * (1 - .75 * bosque) + .10 * n_me, 0, 1)
 alta = alt / 1000
 base = mez(mez(C('#7f8a35'), C('#a9a94c'), paso(-1.1, 1.2, n_me)), C('#5d7030'), paso(.25, .85, bosque + n_x * .07))
@@ -183,28 +184,28 @@ rio = nd.gaussian_filter(rios.astype(np.float32), .8); col = mez(col, C('#3f86c9
 col = mez(col, C('#2a1a10'), np.exp(-(d_lim / .15) ** 2) * .88)               # surcos de los límites
 col = mez(col, C('#4a2d1a'), paso(-.42, -.02, s_agua) * .72)                  # barranca
 g = col.mean(-1, keepdims=True); col = np.clip(g + (col - g) * 1.0, 0, 1)
-Image.fromarray((col * 255).astype(np.uint8)).save(OUT + '/color.webp', quality=84, method=5)
-Image.fromarray((col * 255).astype(np.uint8)).resize((2048, TH // 2), Image.LANCZOS).save(OUT + '/color-m.webp', quality=82, method=5)
+ima = lambda m: Image.fromarray(np.ascontiguousarray(m)); u8 = (col * 255).astype(np.uint8); LW = 2560; LH = int(round(LW * TH / TW))
+ima(centro(u8)).save(OUT + '/color.webp', quality=84, method=5)
+ima(centro(u8)).resize((2048, CH // 2), Image.LANCZOS).save(OUT + '/color-m.webp', quality=82, method=5)
+ima(u8).resize((LW, LH), Image.LANCZOS).save(OUT + '/lejos.webp', quality=78, method=5)
 nn = ((nor * .5 + .5) * 255).round().astype(np.uint8)
-Image.fromarray(nn).save(OUT + '/normal.webp', quality=88, method=5)
-Image.fromarray(nn).resize((2048, TH // 2), Image.LANCZOS).save(OUT + '/normal-m.webp', quality=86, method=5)
-# distancias: R agua, G contorno, B sombra
+ima(centro(nn)).save(OUT + '/normal.webp', quality=88, method=5)
+ima(centro(nn)).resize((2048, CH // 2), Image.LANCZOS).save(OUT + '/normal-m.webp', quality=86, method=5)
+ima(nn).resize((LW, LH), Image.LANCZOS).save(OUT + '/lejos-n.webp', quality=76, method=5)
+# distancias: R agua, G borde del centro, B sombra
 cod = lambda s, r: np.clip(127.5 + s / r * 127.5, 0, 255)
 dist = np.stack([cod(s_agua, 2.5), cod(s_borde, 5), som * 255], -1).astype(np.uint8)
-Image.fromarray(dist).resize((2048, TH // 2), Image.BOX).save(OUT + '/dist.png', optimize=True)
+ima(centro(dist)).resize((2048, CH // 2), Image.BOX).save(OUT + '/dist.png', optimize=True)
+ima(dist[..., 0]).resize((LW // 2, LH // 2), Image.BOX).save(OUT + '/lejos-d.webp', quality=88, method=5)
 
-# ---------- alturas de la malla (16 bits en RG)
-MW, MH = 1025, int(round(1025 * LZ / LX))
-hs = nd.gaussian_filter(np.where(agua > .5, h - 0, h), 1.2)
-hm = nd.map_coordinates(hs, np.meshgrid(np.linspace(0, TH - 1, MH), np.linspace(0, TW - 1, MW), indexing='ij'), order=1)
-v = np.clip(hm / 7 * 65535, 0, 65535).astype(np.uint16)
-Image.fromarray(np.stack([v >> 8, v & 255, np.zeros_like(v)], -1).astype(np.uint8)).save(OUT + '/alturas.png', optimize=True)
-
-# ---------- contorno vectorial (sobre el mismo campo que recorta el sombreador)
-import contourpy
-b = nd.zoom(s_borde, 1 / 4, order=1); by, bx = b.shape
-ls = contourpy.contour_generator(np.linspace(0, TW - 1, bx) * PX - LX / 2, np.linspace(0, TH - 1, by) * PX - LZ / 2, b).lines(0)
-con = max(ls, key=len)
+# ---------- alturas de las mallas (16 bits en RG)
+hs = nd.gaussian_filter(h, 1.2)
+def alturas(nombre, x0, z0, w, hh, MW):
+    MH = int(round(MW * hh / w)); hm = nd.map_coordinates(hs, np.meshgrid(np.linspace(z0, z0 + hh - 1, MH), np.linspace(x0, x0 + w - 1, MW), indexing='ij'), order=1, mode='nearest')
+    v = np.clip(hm / 7 * 65535, 0, 65535).astype(np.uint16)
+    Image.fromarray(np.stack([v >> 8, v & 255, np.zeros_like(v)], -1).astype(np.uint8)).save(OUT + '/' + nombre, optimize=True); return [MW, MH]
+malla = alturas('alturas.png', CX, CZ, CW, CH, 1025)
+hs = nd.gaussian_filter(hs, 4); mallaL = alturas('lejos-a.png', 0, 0, TW, TH, 480)
 
 # ---------- ruta y sendero
 from shapely.geometry import LineString
@@ -216,14 +217,20 @@ r3 = lambda a: [[round(float(x), 3) for x in p] for p in a]
 paradas = dict(chapelco=(-71.13395, -40.07469), sma=(-71.3535, -40.1572), falkner=(-71.5095, -40.4386), traful=(-71.4048, -40.6535), angostura=(-71.6443, -40.7625), catedral=(-71.4400, -41.1690), bariloche=(-71.3102, -41.1335), frey=(-71.48628, -41.19825),
   yuco=(-71.5266, -40.1652), caleufu=(-71.2036, -40.4973), cfalkner=(-71.5363, -40.4961), sumergido=(-71.3919, -40.6260), belvedere=(-71.6317, -40.6996), arrayanes=(-71.6202, -40.8595), circuito=(-71.5223, -41.0717), manso=(-71.5025, -41.5782), otto=(-71.3759, -41.1446), lanin=(-71.5030, -39.6372), tronador=(-71.8880, -41.1590))
 # árboles: puntos del bosque real, en la grilla de la maqueta
-cand = []
-bo = nd.gaussian_filter((cob == 10).astype(np.float32), 14); ma = nd.gaussian_filter(((cob == 20) | (cob == 30)).astype(np.float32), 14)
+bo = nd.gaussian_filter((cob == 10).astype(np.float32), 14); cand, lejos = [], []
 for _ in range(60000):
-    i, j = rng.integers(TH), rng.integers(TW)
-    if s_borde[i, j] < 1.2 or s_agua[i, j] > -.55 or alta[i, j] > 1.62: continue
+    i, j = rng.integers(CH) + CZ, rng.integers(CW) + CX
+    if s_borde[i, j] < 1 or s_agua[i, j] > -.55 or alta[i, j] > 1.62: continue
     p = bo[i, j]
-    if rng.random() < p ** 1.4 * .9 + .012: cand.append((j * PX - LX / 2, i * PX - LZ / 2, float(p), float(este[i, j])))
-json.dump(dict(lx=LX, lz=LZ, malla=[MW, MH], altMax=7, rangoAgua=2.5, rangoBorde=5, km=[round(l['distance'] / 1000, 1) for l in RU['legs']],
-  ruta=r3(LineString(pr).simplify(.03).coords), frey=r3(frey), contorno=r3(LineString(con).simplify(.05).coords), paradas={k: [round(c, 3) for c in mundo(*v)] for k, v in paradas.items()},
-  arboles=[[round(a, 2) for a in c] for c in cand[:9000]]), open(OUT + '/maqueta.json', 'w'), separators=(',', ':'))
-print('candidatos', len(cand), 'contorno', len(con)); os.system(f'ls -la {OUT}')
+    if rng.random() < p ** 1.4 * .9 + .012: cand.append((X[i, j] * ESC, Z[i, j] * ESC, float(p), float(este[i, j])))
+for _ in range(40000):       # árboles de alrededor, ya separados entre sí
+    i, j = rng.integers(TH), rng.integers(TW)
+    if s_borde[i, j] > -1 or s_agua[i, j] > -.9 or alta[i, j] > 1.55 or len(lejos) >= 420: continue
+    p = bo[i, j]; x, z = X[i, j] * ESC, Z[i, j] * ESC
+    if rng.random() < p ** 1.4 * .5 + .004 and all((a[0] - x) ** 2 + (a[1] - z) ** 2 > 42 for a in lejos): lejos.append((x, z, float(p), float(este[i, j])))
+r2 = lambda l: [[round(float(a), 2) for a in c] for c in l]
+json.dump(dict(lx=CLX * ESC, lz=CLZ * ESC, malla=malla, altMax=7 * ESC_ALT, rangoAgua=2.5 * ESC, rangoBorde=5 * ESC, km=[round(l['distance'] / 1000, 1) for l in RU['legs']],
+  lejos=dict(x0=-OX * ESC, z0=-OZ * ESC, lx=TW * PX * ESC, lz=TH * PX * ESC, malla=mallaL), arbolesL=r2(lejos),
+  ruta=r3(LineString(pr).simplify(.03).coords), frey=r3(frey), paradas={k: [round(c, 3) for c in mundo(*v)] for k, v in paradas.items()},
+  arboles=r2(cand[:9000])), open(OUT + '/maqueta.json', 'w'), separators=(',', ':'))
+print('candidatos', len(cand), len(lejos)); os.system(f'ls -la {OUT}')
