@@ -44,7 +44,7 @@ export async function transicion(k, cambiar) {
   T.classList.add('chau'); await espera(quieto ? 0 : 300); frente.poner(0, 1); T.classList.remove('ab', 'viva', 'chau'); actual = k; await destapar(950); ocupada = false;
 }
 async function irA(k, sub) {
-  const m = await barraLista; if (!m) return avisar('No se pudo abrir el destino'); D ||= m.crearDestino({ raiz: $('destino'), R, conseguir, contar, volver, ir, abrirMini, quieto, foto }); if (ocupada) return;
+  const m = await barraLista; if (!m) return avisar('No se pudo abrir el destino'); D ||= m.crearDestino({ raiz: $('destino'), R, conseguir, contar, volver, ir, abrirMini, retrato: () => mapa?.M.retrato(mapa.M.autoActual(), 900, 560, -.62), quieto, foto }); if (ocupada) return;
   await transicion(k, async () => { await D.preparar(k); $('destino').classList.add('ab'); pantalla = 'destino' }); poner('#' + (k === 'angostura' ? 'la-angostura' : k)); D.entrar();
 }
 const poner = h => { if (location.hash !== h) history.replaceState(null, '', h) };
@@ -65,5 +65,5 @@ $('bDestinos').onclick = () => $('destinos').classList.contains('viva') ? cerrar
 const alMapa = e => { e.preventDefault(); if (pantalla === 'destino') volver(); else if (pantalla === 'mini') cerrarMini().then(() => volver()); else mapa?.verTodo() }; document.querySelector('.marca').onclick = $('verTodo').onclick = alMapa;
 
 // --- links directos: #mapa, #destinos, #la-angostura, #la-angostura/3d
-if (directo) { pantalla = 'carga'; await terminarCarga(); if (destinoDe[0] === 'la-angostura') { const m = await barraLista; D = m.crearDestino({ raiz: $('destino'), R, conseguir, contar, volver, ir, abrirMini, quieto, foto }); await D.preparar('angostura'); mapa?.pausar(); $('destino').classList.add('ab'); $('carga').classList.remove('ab'); actual = 'angostura'; pantalla = 'destino'; D.entrar(); if (destinoDe[1] === '3d') await abrirMini('angostura') } else { await abrirMapa(); if (destinoDe[0] === 'destinos') abrirDestinos() } }
+if (directo) { pantalla = 'carga'; await terminarCarga(); if (destinoDe[0] === 'la-angostura') { const m = await barraLista; D = m.crearDestino({ raiz: $('destino'), R, conseguir, contar, volver, ir, abrirMini, retrato: () => mapa?.M.retrato(mapa.M.autoActual(), 900, 560, -.62), quieto, foto }); await D.preparar('angostura'); mapa?.pausar(); $('destino').classList.add('ab'); $('carga').classList.remove('ab'); actual = 'angostura'; pantalla = 'destino'; D.entrar(); if (destinoDe[1] === '3d') await abrirMini('angostura') } else { await abrirMapa(); if (destinoDe[0] === 'destinos') abrirDestinos() } }
 Object.assign(window, { VIAJE_UI: { ir: irA, volver, abrirMini, empezar, frente, get pantalla() { return pantalla }, get mini() { return mini }, get destino() { return D } }, M: mapa?.M }); cargaMapa.then(m => { window.M = m?.M; window.listo = 1 });

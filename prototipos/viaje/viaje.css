@@ -5,8 +5,8 @@
 .grano{z-index:60}
 /* ---- intro ---- */
 .intro{z-index:42;background:#2a251f;color:var(--papel);overflow:hidden;transition:none}
-.intro video,.intro .fija{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.intro .velo{position:absolute;inset:0;background:linear-gradient(#2b1d1030 0,#2b1d1010 30%,#24190f3d 58%,#1d140cb5 100%),radial-gradient(90% 60% at 50% 52%,#1d140c4d,#0000)}
+.intro video,.intro .fija{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(1.22) saturate(1.12) contrast(1.02)}
+.intro .velo{position:absolute;inset:0;background:linear-gradient(#2b1d1012 0,#2b1d1000 30%,#24190f2e 58%,#1d140ca8 100%),radial-gradient(90% 60% at 50% 52%,#1d140c30,#0000)}
 .intro .linea{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .linea path{fill:none;stroke-linejoin:round;stroke-linecap:round}.linea .r{stroke:#b23526;stroke-width:4.2}.linea .s{stroke:#f4edd5;stroke-width:1.9;stroke-dasharray:.1 5.2;opacity:.82}
 .titulo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:flex;font:900 10.75vw/.72 Titulo;letter-spacing:0;white-space:nowrap}.titulo span{display:block;margin-right:-.045em;padding-top:.052em;height:.72em}
@@ -21,6 +21,7 @@
 .ida{position:absolute;left:26px;bottom:22px;padding-left:10px;border-left:1.5px solid var(--rojo);font:800 17.5px/1.04 Texto;letter-spacing:-.01em;text-transform:uppercase}
 .solo{position:absolute;right:20px;bottom:12px;height:44px;padding:0 8px;color:#f4edd5b8;font:700 10.5px/1 Texto;letter-spacing:.06em;text-transform:uppercase}
 .intro .sube{opacity:0;translate:0 14px;transition:opacity .7s var(--sale),translate .9s var(--sale);transition-delay:var(--d,0s)}.intro.viva .sube{opacity:1;translate:0 0}
+.sobre,.bajo,.anio,.titulo{text-shadow:0 1px 26px #1d140c52}
 .titulo span{opacity:0;translate:0 .22em;transition:opacity .5s var(--sale),translate .8s var(--sale)}.intro.viva .titulo span{opacity:1;translate:0 0}
 .intro.fuera .titulo,.intro.fuera .sube,.intro.fuera .linea,.intro.fuera button{opacity:0!important;transition:opacity .35s var(--entra)!important;transition-delay:0s!important}
 /* ---- carga ---- */

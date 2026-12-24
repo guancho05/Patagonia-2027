@@ -8,6 +8,7 @@ export const DESTINOS = {
   angostura: {
     corto: 'La Angostura', nombre: ['Villa La', 'Angostura'], completo: 'Villa La Angostura', fechas: '3 al 4 de enero', listo: true, color: [38, 80, 104], leg: '3/1', dias: ['3/1', '4/1'], ciudad: 'vla',
     tramo: ['Villa Traful', 'Lago Traful', 'Lago Correntoso', 'Lago Espejo', 'Lago Nahuel Huapi', 'Villa La Angostura'], via: 'RP65 y RN40', total: ['57 km', '1 h 26'],
+    lugares: ['Belvedere', 'Inacayal', 'Correntoso', 'Arrayanes'],
     titular: ['Belvedere', 'y Correntoso'],
     plan: [['3/1', 'Traslado a la mañana. A la tarde, mirador Belvedere y cascada Inacayal (≈3 h, fácil). Al atardecer, desembocadura del Correntoso.'], ['4/1', 'A elegir: Filo del Belvedere, kayak en el Nahuel Huapi o Bosque de Arrayanes. A la noche, mochilas para el Frey.']],
     diasTxt: { '3/1': ['Belvedere, Inacayal y el Correntoso', [['Distancia', '57 km'], ['Trekking', 'Fácil, 3 h'], ['Pesca', 'Mosca, zona preferencial']]] },
