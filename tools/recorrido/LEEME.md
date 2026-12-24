@@ -22,7 +22,7 @@ En `tools/recorrido/pelicula/`, con Blender como módulo de Python (`pip install
 2. `modelos.py` desde la carpeta de arriba: árboles, texturas y cielo de Poly Haven (CC0).
 3. `campo.py 23.6`: arma el terreno alrededor del km 23,6 del tramo bajado. `camara.py`: el vuelo para PC y para celular.
 4. `escena.py kp/ 1920 1080 12 cam-pc.json 0 221 5` y `escena.py kc/ 720 1280 12 cam-cel.json 0 221 5`: un cuadro cada cinco, con profundidad (≈2 min cada uno en 4 núcleos).
-5. `entre.py`: calcula los cuadros intermedios con esa profundidad. Después ffmpeg une el final con el principio.
+5. `fin.py pc` y `fin.py cel`: calculan los cuadros intermedios con esa profundidad (`entre.py`), corrigen el color (`color.txt`), unen el final con el principio y comprimen.
 
 ## Medir el movimiento del auto
 

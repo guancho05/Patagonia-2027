@@ -13,7 +13,7 @@ for k, l in T.items():
 rec('sma', 0, .50, 1, 900, 600, 'mapa/fotos/sma'); rec('yuco', 0, .15, 1, 900, 600, 'mapa/fotos/yuco')
 
 # Lago Falkner: lagof1 y lagof2, de Fernanda Cardona en Pexels (pexels.com/photo/28212546 y 28212549, licencia Pexels); ruta40, de argentina.gob.ar (CC BY 4.0, 3_foto_drone_3_ruta_7_lagos)
-rec('lagof1', 0, .02, 1, 2000, 1333, 'viaje/fotos/falkner', 66); rec('lagof1', 0, .02, 1, 900, 600, 'viaje/fotos/falkner-m'); rec('lagof1', 0, .02, 1, 760, 507, 'mapa/fotos/falkner')
+rec('lagof1', 0, .237, .6, 1600, 1067, 'viaje/fotos/falkner', 72); rec('lagof1', 0, .237, .6, 900, 600, 'viaje/fotos/falkner-m'); rec('lagof1', 0, .02, 1, 760, 507, 'mapa/fotos/falkner')
 rec('lagof2', .12, .1, .95, 640, 480, 'viaje/fotos/falkner-2'); rec('lagof1', 0, .15, .55, 640, 480, 'viaje/fotos/falkner-3'); rec('ruta40', .15, 0, .85, 640, 480, 'viaje/fotos/falkner-4')
 rec('lagof1', 0, .16, .62, 760, 507, 'mapa/fotos/cfalkner')
 rec('lagof1', 0, .16, .62, 640, 480, 'viaje/fotos/act/falkner-cerros', 74); rec('lagof2', .12, .1, .95, 640, 480, 'viaje/fotos/act/falkner-cartel', 74)
