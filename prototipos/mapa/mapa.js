@@ -1,6 +1,7 @@
 // Maqueta 3D: terreno pintado, agua, árboles, ruta, pines, auto, cámara y desenfoque tilt-shift.
 import * as THREE from 'three';
-import { azar, cipres, copa, piedra, coiron, pin, auto, entorno } from './modelos.js';
+import { azar, cipres, copa, piedra, coiron, pin, auto, entorno, conBrillo, ROJO } from './modelos.js';
+import { crearAndar, banquina, apoyar, RADIO } from './coche.js';
 
 const SOL = new THREE.Vector3(.62, .56, -.52).normalize();      // tarde de verano: noroeste, arriba a la derecha
 const BASE = -2.4;                                              // nivel del agua pintada de alrededor
@@ -44,6 +45,10 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   const alto = (x, z) => { const u = lim((x / LX + .5) * (MW - 1), 0, MW - 1.001), v = lim((z / LZ + .5) * (MH - 1), 0, MH - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * MW + i; return (alt[k] * (1 - a) + alt[k + 1] * a) * (1 - b) + (alt[k + MW] * (1 - a) + alt[k + MW + 1] * a) * b };
   const distD = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * LZ / LX); const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(tDist.image, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data; return (X, Z) => { const i = lim(Math.round((X / LX + .5) * c.width), 0, c.width - 1), j = lim(Math.round((Z / LZ + .5) * c.height), 0, c.height - 1), k = (j * c.width + i) * 4; return [(d[k] / 127.5 - 1) * D.rangoAgua, (d[k + 1] / 127.5 - 1) * D.rangoBorde] } })();
 
+  // ---------- el auto: trayectoria propia y banquina alisada (el terreno que se ve es el mismo que pisan las ruedas)
+  const andar = crearAndar({ ruta: D.ruta, agua: (x, z) => distD(x, z)[0] }), curvas = andar.curvas(), suelo = banquina(alt, MW, MH, LX, LZ, curvas, (x, z) => distD(x, z)[0] > 0);
+  const altoS = (x, z) => { const u = lim((x / LX + .5) * (MW - 1), 0, MW - 1.001), v = lim((z / LZ + .5) * (MH - 1), 0, MH - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * MW + i; return (suelo[k] * (1 - a) + suelo[k + 1] * a) * (1 - b) + (suelo[k + MW] * (1 - a) + suelo[k + MW + 1] * a) * b };
+
   const E = new THREE.Scene(), cam = new THREE.PerspectiveCamera(17, 2, 60, 1600), reloj = { value: 0 }, tR = ruidoTex();
   E.background = new THREE.Color('#16407f'); E.environment = entorno(R); E.environmentIntensity = .42;
   const sol = new THREE.DirectionalLight('#ffdca6', 3.55), cielo = new THREE.HemisphereLight('#a9c1ea', '#7a5a34', 1.18);
@@ -52,13 +57,15 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
 
   // ---------- sombras de los pines (alargadas, sobre el terreno): dibujadas una vez
   const cs = document.createElement('canvas'); cs.width = 2048; cs.height = Math.round(2048 * LZ / LX); const xs = cs.getContext('2d'); xs.fillStyle = '#000'; xs.fillRect(0, 0, cs.width, cs.height); const KP = cs.width / LX, dirS = new THREE.Vector2(-SOL.x, -SOL.z).normalize();
-  const manchaS = (x, z, largo, ancho) => { xs.save(); xs.translate((x + LX / 2) * KP, (z + LZ / 2) * KP); xs.rotate(Math.atan2(dirS.y, dirS.x)); xs.filter = `blur(${.55 * KP}px)`; xs.fillStyle = 'rgba(255,255,255,.86)'; xs.beginPath(); xs.moveTo(0, 0); xs.quadraticCurveTo(largo * .3 * KP, -ancho * KP, largo * .72 * KP, -ancho * KP); xs.ellipse(largo * .72 * KP, 0, largo * .28 * KP, ancho * KP, 0, -Math.PI / 2, Math.PI / 2); xs.quadraticCurveTo(largo * .3 * KP, ancho * KP, 0, 0); xs.fill(); xs.restore() };
+  const manchaS = (x, z, largo, ancho) => { xs.save(); xs.translate((x + LX / 2) * KP, (z + LZ / 2) * KP); xs.rotate(Math.atan2(dirS.y, dirS.x)); xs.filter = `blur(${.55 * KP}px)`; xs.globalCompositeOperation = 'lighter'; xs.fillStyle = 'rgba(255,0,0,.86)'; xs.beginPath(); xs.moveTo(0, 0); xs.quadraticCurveTo(largo * .3 * KP, -ancho * KP, largo * .72 * KP, -ancho * KP); xs.ellipse(largo * .72 * KP, 0, largo * .28 * KP, ancho * KP, 0, -Math.PI / 2, Math.PI / 2); xs.quadraticCurveTo(largo * .3 * KP, ancho * KP, 0, 0); xs.fill(); xs.restore() };
+  // canal verde: faja de tierra firme por donde pasa la ruta (le gana al agua en las orillas)
+  xs.save(); xs.globalCompositeOperation = 'lighter'; xs.strokeStyle = '#0f0'; xs.lineWidth = 2.5 * KP; xs.lineJoin = xs.lineCap = 'round'; xs.filter = `blur(${.35 * KP}px)`; xs.beginPath(); curvas.forEach((p, i) => { const q = [(p[0] + LX / 2) * KP, (p[1] + LZ / 2) * KP]; i ? xs.lineTo(...q) : xs.moveTo(...q) }); xs.stroke(); xs.restore();
   const tSombra = new THREE.CanvasTexture(cs); tSombra.flipY = false; tSombra.generateMipmaps = false; tSombra.minFilter = THREE.LinearFilter;
   const uAuto = { value: new THREE.Vector4(0, 0, 1, 0) };
 
   // ---------- terreno
   const comun = { tDist: { value: tDist }, tRuido: { value: tR }, tiempo: reloj, tSombra: { value: tSombra }, uAuto, dirS: { value: dirS } };
-  const nx = celular ? 512 : 820, nz = Math.round(nx * LZ / LX), gT = new THREE.BufferGeometry();
+  const nx = celular ? 336 : 680, nz = Math.round(nx * LZ / LX), gT = new THREE.BufferGeometry();
   { const p = new Float32Array((nx + 1) * (nz + 1) * 3), uv = new Float32Array((nx + 1) * (nz + 1) * 2), id = new Uint32Array(nx * nz * 6); let k = 0;
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const n = j * (nx + 1) + i, x = (i / nx - .5) * LX, z = (j / nz - .5) * LZ; p[n * 3] = x; p[n * 3 + 1] = alto(x, z); p[n * 3 + 2] = z; uv[n * 2] = i / nx; uv[n * 2 + 1] = j / nz }
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1; id.set([a, c, b, b, c, c + 1], k); k += 6 }
@@ -70,6 +77,7 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
     s.fragmentShader = 'uniform sampler2D tDist,tNor,tSombra; uniform vec4 uAuto; uniform vec2 dirS; varying vec3 vP;\n' + AGUA + s.fragmentShader
       .replace('#include <map_fragment>', `
         vec4 di=texture2D(tDist,vMapUv); float sA=(di.r*2.-1.)*${D.rangoAgua.toFixed(1)}, sB=(di.g*2.-1.)*${D.rangoBorde.toFixed(1)}; if(sB<-.04) discard;
+        float faja=texture2D(tSombra,vMapUv).g; sA=min(sA,mix(3.,-1.2,smoothstep(.12,.62,faja))+.5*(texture2D(tRuido,vP.xz*.09).r-.5));
         vec3 fino=texture2D(tRuido,vP.xz*.34).rgb, grueso=texture2D(tRuido,vP.xz*.085).rgb;
         vec4 cT=texture2D(map,vMapUv+(fino.rg-.5)*.0011); vec3 tie=cT.rgb*(.80+.40*mix(fino.b,grueso.r,.45));
         float w=max(fwidth(sA),.02), mA=smoothstep(-w,w,sA);
@@ -78,7 +86,7 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
       .replace('#include <normal_fragment_maps>', `
         vec3 nO=texture2D(tNor,vMapUv).xyz*2.-1.; nO=normalize(vec3(nO.x+(fino.r-.5)*.22,nO.z,nO.y+(fino.g-.5)*.22)); nO=normalize(mix(nO,vec3(0.,1.,0.),mA)); normal=normalize((viewMatrix*vec4(nO,0.)).xyz);`)
       .replace('#include <opaque_fragment>', `
-        float sp=texture2D(tSombra,vMapUv).r; vec2 dA=vP.xz-uAuto.xy; float al=dot(dA,uAuto.zw), tr=dot(dA,vec2(-uAuto.w,uAuto.z)); vec2 cx=dA-dirS*1.9; float a2=dot(cx,uAuto.zw), t2=dot(cx,vec2(-uAuto.w,uAuto.z));
+        float sp=texture2D(tSombra,vMapUv).r; vec2 dA=vP.xz-uAuto.xy; float al=dot(dA,uAuto.zw), tr=dot(dA,vec2(-uAuto.w,uAuto.z)); vec2 cx=dA-dirS*1.35; float a2=dot(cx,uAuto.zw), t2=dot(cx,vec2(-uAuto.w,uAuto.z));
         float sAu=max(smoothstep(1.25,.75,pow(pow(abs(al)/5.6,4.)+pow(abs(tr)/2.5,4.),.25)), .85*smoothstep(1.3,.7,pow(pow(abs(a2)/5.2,3.)+pow(abs(t2)/2.7,3.),.333)));
         outgoingLight*=mix(vec3(1.),vec3(.36,.33,.40),max(sp,sAu)*.92);
         #include <opaque_fragment>`);
@@ -103,8 +111,8 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
     const w = s / (L / n), o = P.map((q, i) => { let x = 0, z = 0, t = 0; const m = Math.min(Math.ceil(w * 2.5), i, n - i); for (let j = -m; j <= m; j++) { const g = Math.exp(-.5 * (j / w) ** 2); x += P[i + j][0] * g; z += P[i + j][1] * g; t += g } return [x / t, z / t] }); return o };
   const piso = (x, z, r) => { let h = -9; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * .7, r * .7], [-r * .7, -r * .7], [r * .7, -r * .7], [-r * .7, r * .7]]) h = Math.max(h, alto(x + a, z + b)); return h };
   const cinta = (pts, r, eleva) => { let ys = pts.map(p => piso(p[0], p[1], r * 1.2) + eleva); for (let k = 0; k < 3; k++) ys = ys.map((y, i) => Math.max(y, (ys[Math.max(0, i - 1)] + y + ys[Math.min(ys.length - 1, i + 1)]) / 3)); return pts.map((p, i) => new THREE.Vector3(p[0], ys[i], p[1])) };
-  const NR = 1400, rutaP = pulir(D.ruta, .85, NR), ruta3 = cinta(rutaP, .42, .12), mRuta = new THREE.MeshStandardMaterial({ color: '#b32a1b', roughness: .55, emissive: '#7d160b', emissiveIntensity: .55 });
-  { const p = [], id = [], K = 8; ruta3.forEach((v, i) => { const a = ruta3[Math.max(0, i - 1)], b = ruta3[Math.min(NR, i + 1)], t = b.clone().sub(a).setY(0).normalize(), n = new THREE.Vector3(-t.z, 0, t.x); for (let k = 0; k <= K; k++) { const g = k / K * Math.PI; p.push(v.x + n.x * Math.cos(g) * .33, v.y - .16 + Math.sin(g) * .32, v.z + n.z * Math.cos(g) * .33) } if (i) for (let k = 0; k < K; k++) { const o = (i - 1) * (K + 1) + k; id.push(o, o + 1, o + K + 1, o + 1, o + K + 2, o + K + 1) } });
+  const NR = celular ? 1000 : 1400, rutaP = pulir(D.ruta, .85, NR), ruta3 = cinta(rutaP, .42, .12), mRuta = new THREE.MeshStandardMaterial({ color: ROJO, roughness: .6, emissive: ROJO, emissiveIntensity: .40 });
+  { const p = [], id = [], K = celular ? 5 : 8; ruta3.forEach((v, i) => { const a = ruta3[Math.max(0, i - 1)], b = ruta3[Math.min(NR, i + 1)], t = b.clone().sub(a).setY(0).normalize(), n = new THREE.Vector3(-t.z, 0, t.x); for (let k = 0; k <= K; k++) { const g = k / K * Math.PI; p.push(v.x + n.x * Math.cos(g) * .33, v.y - .16 + Math.sin(g) * .32, v.z + n.z * Math.cos(g) * .33) } if (i) for (let k = 0; k < K; k++) { const o = (i - 1) * (K + 1) + k; id.push(o, o + 1, o + K + 1, o + 1, o + K + 2, o + K + 1) } });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(id); g.computeVertexNormals(); const m = new THREE.Mesh(g, mRuta); m.material.side = THREE.DoubleSide; m.receiveShadow = true; E.add(m) }
   const freyP = pulir(D.frey, .25, 200), LF = freyP.reduce((s, p, i) => i ? s + Math.hypot(p[0] - freyP[i - 1][0], p[1] - freyP[i - 1][1]) : 0, 0);
   { const n = Math.round(LF / .85), g = new THREE.SphereGeometry(.27, 10, 8), m = new THREE.InstancedMesh(g, mRuta, n + 1), o = new THREE.Object3D(); for (let i = 0; i <= n; i++) { const p = freyP[Math.round(i / n * 200)]; o.position.set(p[0], piso(p[0], p[1], .3) + .12, p[1]); o.scale.set(1, .7, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix) } E.add(m) }
@@ -114,21 +122,24 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   // ---------- pines
   const pines = [], adentro = (x, z) => { let [, b] = distD(x, z); for (let i = 0; i < 80 && b < 3; i++) { const d = Math.hypot(x, z) || 1; x -= x / d * .8; z -= z / d * .8; b = distD(x, z)[1] } return [x, z] };
   const correr = (x, z) => { for (let n = 0; n < 60; n++) for (const p of pines) { const m = p.chico ? 5.4 : 7.4, dx = x - p.x, dz = (z - p.z) * .8, d = Math.hypot(dx, dz); if (d < m) { x += (dx || .1) / (d || 1) * .35; z += dz / (d || 1) * .2 } } return adentro(x, z) };   // los marrones no quedan tapados
-  const poner = (k, chico, i) => { let q = D.paradas[k === 'sma' && !chico ? 'sma' : k]; const [x, z] = chico ? correr(...adentro(q[0], q[1])) : adentro(q[0], q[1]), g = new THREE.Group(), eje = pin(chico ? 'cartel' : k, chico), e = chico ? 5.2 : 7.8; g.add(eje); g.rotation.x = -.62; g.scale.setScalar(e); g.position.set(x, piso(x, z, .5), z); E.add(g); manchaS(x, z, chico ? 6.4 : 10, chico ? 1.7 : 2.7); pines.push({ id: k, chico, g, eje, e, x, z, fase: i * 1.37 + (chico ? .4 : 0), sube: 0, objetivo: 0 }) };
+  // los rojos van al costado de la ruta, detrás del auto: cuando llega, no queda encima
+  const alLado = (qx, qz, r0 = 5, sep = 4.6, ap = 11) => { let m = null; for (let r = r0; r < 13; r += 1) for (let a = 0; a < 24; a++) { const x = qx + r * Math.cos(a * .2618), z = qz + r * Math.sin(a * .2618), [w, b] = distD(x, z); if ((r0 && w > -1.1) || b < 2.5) continue; let d = 99, tapa = 0; for (let i = 0; i < curvas.length; i += 4) { const dx = curvas[i][0] - x, dz = curvas[i][1] - z, l = Math.hypot(dx, dz); d = Math.min(d, l); if (Math.abs(dx) < 5 && dz < -1 && dz > -11) tapa++ } for (const p of pines) if (Math.hypot(p.x - x, (p.z - z) * .8) < (p.chico ? ap * .55 : ap)) tapa += 20; const c = r + Math.max(0, sep - d) * 6 + tapa * .5 + (z > qz ? 3 : 0); if (!m || c < m.c) m = { c, x, z } } return m ? [m.x, m.z] : [qx, qz] };
+  const poner = (k, chico, i) => { let q = D.paradas[k]; const [x, z] = chico ? alLado(...adentro(q[0], q[1]), 0, 4.4, 8.4) : k === 'frey' ? adentro(q[0], q[1]) : alLado(q[0], q[1]), g = new THREE.Group(), eje = pin(chico ? 'cartel' : k, chico, celular), e = chico ? 5.2 : 7.8; g.add(eje); g.rotation.x = -.62; g.scale.setScalar(e); g.position.set(x, piso(x, z, .5), z); E.add(g); manchaS(x, z, chico ? 6.4 : 10, chico ? 1.7 : 2.7); pines.push({ id: k, chico, g, eje, e, x, z, fase: i * 1.37 + (chico ? .4 : 0), sube: 0, objetivo: 0 }) };
   destinos.forEach((k, i) => poner(k, false, i)); desvios.forEach((k, i) => poner(k, true, i));
   tSombra.needsUpdate = true;
 
   // ---------- árboles, piedras y matas
   const az = azar(41), puestos = [], cumbres = ['lanin', 'tronador'].map(k => D.paradas[k]);
-  const tapa = (x, z, h) => {            // ¿un árbol de altura h en (x,z) taparía la ruta, un pin o una cumbre?
+  const lejosRuta = (x, z, m) => { for (let i = 0; i < curvas.length; i += 5) if ((curvas[i][0] - x) ** 2 + (curvas[i][1] - z) ** 2 < m * m) return false; return true };
+  const tapa = (x, z, h) => { if (!lejosRuta(x, z, 4.2)) return true;           // ¿un árbol de altura h en (x,z) taparía la ruta, un pin o una cumbre?
     for (let i = 0; i <= NR; i += 6) { const dx = Math.abs(rutaP[i][0] - x), dz = z - rutaP[i][1]; if ((dx < 3 && dz > -3 && dz < h * .85) || (i < 30 && dx < 6 && dz > -5 && dz < 11)) return true }
     for (let i = 0; i <= 200; i += 10) { const dx = Math.abs(freyP[i][0] - x), dz = z - freyP[i][1]; if (dx < 2.6 && dz > -2 && dz < h * .95) return true }
     for (const p of pines) { const dx = Math.abs(p.x - x), dz = z - p.z; if (dx < p.e * .62 && dz > -p.e * .5 && dz < h * .8) return true }
     for (const c of cumbres) if (Math.hypot((c[0] - x) / 11, (z - c[1]) / (z > c[1] ? 13 : 7)) < 1) return true;
     return false };
-  const sep = celular ? 5.4 : 4.6, tope = celular ? 190 : 300, tipos = { cip: [], coi: [], len: [] };
+  const sep = celular ? 5.4 : 4.6, tope = celular ? 165 : 250, tipos = { cip: [], coi: [], len: [] };
   for (const [x, z, p, este] of D.arboles) {
-    if (puestos.length >= tope) break; const grupo = Math.sin(x * .085 + 1.9) * Math.sin(z * .13 + .4) + .55 * Math.sin(x * .21 + z * .16) - z * .007; if (grupo < .16 + (z < -22 ? .22 : 0) && az() < .93) continue; const s = sep * (grupo > .5 ? .74 : grupo > .1 ? 1 : 1.5); if (puestos.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < s * s)) continue;
+    if (puestos.length >= tope) break; const grupo = Math.sin(x * .085 + 1.9) * Math.sin(z * .13 + .4) + .55 * Math.sin(x * .21 + z * .16) - z * .007; if (grupo < .20 + (z < -20 ? .34 : 0) && az() < .93) continue; const s = sep * (grupo > .5 ? .74 : grupo > .1 ? 1 : 1.5); if (puestos.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < s * s)) continue;
     const u = az(), t = u < .46 + este * .25 ? 'cip' : u < .76 ? 'len' : 'coi', h = (t === 'cip' ? 6.2 + az() * 3.6 : 4.6 + az() * 2.0) * (.86 + .22 * p); if (tapa(x, z, h)) continue;
     let ag = 0; for (let d = 1.5; d < h * .9; d += 1.3) if (distD(x, z - d)[0] > 0) ag++; if (ag > 1 && az() < .72) continue;      // que no escondan los lagos
     if (distD(x, z)[1] < 1.6) continue; puestos.push([x, z]); tipos[t].push([x, z, h]);
@@ -137,73 +148,78 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   mA.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal=normalize(vNormal+vec3(0.,1e-4,1e-4));') };   // las dos caras con la misma luz
   const sembrar = (geos, lista, f) => geos.forEach((g, k) => { const l = lista.filter((_, i) => i % geos.length === k); if (!l.length) return; const m = new THREE.InstancedMesh(g, mA, l.length); l.forEach((q, i) => { f(q); O.updateMatrix(); m.setMatrixAt(i, O.matrix); const v = .84 + az() * .36; m.setColorAt(i, col.setRGB(v * (1 + (az() - .5) * .16), v, v * .94)) }); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; E.add(m) });
   const arbol = q => { O.position.set(q[0], alto(q[0], q[1]) - .12, q[1]); O.rotation.set(-.30 + (az() - .5) * .10, az() * 6.28, (az() - .5) * .10, 'XYZ'); O.scale.set(q[2] * (.95 + az() * .25), q[2], q[2] * (.95 + az() * .25)) };
-  const den = celular ? .7 : 1;
+  const den = celular ? .5 : 1;
   sembrar([cipres(3, 17 * den | 0, 10), cipres(8, 15 * den | 0, 10), cipres(21, 19 * den | 0, 9)], tipos.cip, arbol); sembrar([copa(9, 'coihue', 60 * den | 0), copa(14, 'coihue', 66 * den | 0)], tipos.coi, arbol); sembrar([copa(4, 'lenga', 64 * den | 0), copa(6, 'lenga', 56 * den | 0)], tipos.len, arbol);
   const suelto = (n, f) => { const l = []; for (let i = 0; i < n * 6 && l.length < n; i++) { const x = (az() - .5) * LX, z = (az() - .5) * LZ, [a, b] = distD(x, z); if (a > -.7 || b < 1.4 || tapa(x, z, 1)) continue; if (f(x, z)) l.push([x, z]) } return l };
   sembrar([piedra(2), piedra(5), piedra(11)], suelto(celular ? 70 : 150, () => true), q => { O.position.set(q[0], alto(...q) - .05, q[1]); O.rotation.set(0, az() * 6.28, (az() - .5) * .5); O.scale.setScalar(.38 + az() * az() * .85) });
   sembrar([coiron(3), coiron(7)], suelto(celular ? 110 : 240, (x, z) => z > -12 || az() < .25), q => { O.position.set(q[0], alto(...q) - .05, q[1]); O.rotation.set(0, az() * 6.28, 0); O.scale.setScalar(1.1 + az() * 1.1) });
 
   // ---------- autos
-  const autos = { cronos: auto('cronos'), basalt: auto('basalt') }, coche = new THREE.Group(); let cual = 'cronos';
-  for (const k in autos) { autos[k].scale.setScalar(2.45); autos[k].visible = k === cual; coche.add(autos[k]) } E.add(coche);
+  const autos = { cronos: auto('cronos', celular), basalt: auto('basalt', celular) }, coche = new THREE.Group(); let cual = 'cronos';
+  for (const k in autos) { autos[k].scale.setScalar(2.45); autos[k].visible = k === cual; coche.add(autos[k]) } E.add(coche); coche.rotation.order = 'YZX';
   coche.traverse(o => { if (o.isMesh) o.castShadow = false });
+  // polvo: solo donde el suelo es de estepa
+  const NPO = celular ? 36 : 64, po = { p: new Float32Array(NPO * 3).fill(-99), v: new Float32Array(NPO * 3), e: new Float32Array(NPO), i: 0, d: 0 }, gPo = new THREE.BufferGeometry(), azP = azar(77);
+  gPo.setAttribute('position', new THREE.BufferAttribute(po.p, 3)); gPo.setAttribute('edad', new THREE.BufferAttribute(po.e, 1));
+  const mPo = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { esc: { value: 1 } }, vertexShader: 'attribute float edad; uniform float esc; varying float vE; void main(){ vE=edad; vec4 q=modelViewMatrix*vec4(position,1.); gl_PointSize=(edad>0.&&edad<1.)?esc*(.9+2.6*edad)/-q.z:0.; gl_Position=projectionMatrix*q; }', fragmentShader: 'varying float vE; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=smoothstep(1.,.1,d)*.42*(1.-vE)*smoothstep(0.,.12,vE); gl_FragColor=vec4(vec3(.80,.56,.34),a); }' });
+  { const m = new THREE.Points(gPo, mPo); m.frustumCulled = false; E.add(m) }
+  const polvo = (dt, e) => { po.d += e.v * dt; const seco = suave(8, 20, e.z); while (po.d > .55) { po.d -= .55; if (e.v > 5 && azP() < seco * .9 && distD(e.x, e.z)[0] < 0) { const i = po.i++ % NPO, l = azP() < .5 ? 1 : -1, c = Math.cos(e.rumbo), s = Math.sin(e.rumbo), x = e.x - c * 3.8 - s * 1.7 * l, z = e.z - s * 3.8 + c * 1.7 * l; po.p.set([x, altoS(x, z) + .15, z], i * 3); po.v.set([-c * e.v * .05 + (azP() - .5) * .9, .55 + azP() * .5, -s * e.v * .05 + (azP() - .5) * .9], i * 3); po.e[i] = .001 } } for (let i = 0; i < NPO; i++) if (po.e[i] > 0) { po.e[i] += dt * 1.05; if (po.e[i] >= 1) po.e[i] = 0; for (let k = 0; k < 3; k++) po.p[i * 3 + k] += po.v[i * 3 + k] * dt } gPo.attributes.position.needsUpdate = gPo.attributes.edad.needsUpdate = true };
   paso();
 
   // ---------- cámara y avance
-  const est = { avance: 0, meta: 0, zoom: 0, zoomMeta: celular ? 1 : 0, w: 1, h: 1, foco: new THREE.Vector3(), rumbo: null, activo: true, giro: 0 };
+  const e0 = andar.est, est = { get avance() { return e0.t }, get meta() { return andar.meta }, zoom: celular ? 1 : 0, zoomMeta: celular ? 1 : 0, w: 1, h: 1, foco: new THREE.Vector3(), auto: e0 };
   const enRuta = t => { const f = lim(t, 0, 1) * NR, i = Math.min(NR - 1, f | 0); return ruta3[i].clone().lerp(ruta3[i + 1], f - i) };
-  const suaveY = v => { let h = 0; for (const [a, b] of [[0, 0], [2, 0], [-2, 0], [0, 1.6], [0, -1.6]]) h = Math.max(h, alto(v.x + a, v.z + b)); return h };
-  let yAuto = null;
+  // resorte con amortiguación crítica, resuelto exacto: no depende de los cuadros por segundo
+  const resorte = w => { let x = null, v = 0; return (meta, dt) => { if (x === null || dt > .5) { x = meta; v = 0; return x } const d = x - meta, k = Math.exp(-w * dt), t = (v + w * d) * dt; x = meta + (d + t) * k; v = (v - w * t) * k; return x } }, rX = resorte(4.6), rZ = resorte(4.6), rK = resorte(2.4), rAx = resorte(3.2), rAz = resorte(3.2);
+  const pisar = e => { const A = apoyar(e, altoS), a = autos[cual], cj = a.userData.caja; coche.position.set(e.x, A.y + .03, e.z); coche.rotation.set(-A.rolido, -e.rumbo, A.cabeceo); cj.rotation.set(-e.rolido, 0, e.cabeceo); cj.position.y = -Math.abs(e.cabeceo) * .3; for (const r of a.children) if (r.userData.rueda) { const i = (r.userData.delantera ? 0 : 2) + (r.userData.lado > 0 ? 0 : 1); r.position.y = r.userData.radio + A.susp[i] / 2.45; r.rotation.y = r.userData.delantera ? -e.doblar : 0; r.rotation.z = -e.dist / (r.userData.radio * 2.45) } uAuto.value.set(e.x, e.z, Math.cos(e.rumbo), Math.sin(e.rumbo)) };
   const ubicar = dt => {
-    est.avance += (est.meta - est.avance) * (1 - Math.exp(-dt * 6)); est.zoom += (est.zoomMeta - est.zoom) * (1 - Math.exp(-dt * 2.6));
-    const p = enRuta(est.avance), a = enRuta(est.avance - .006), b = enRuta(est.avance + .006), y = suaveY(p); yAuto = yAuto === null ? y : yAuto + (y - yAuto) * (1 - Math.exp(-dt * 5));
-    const r = Math.atan2(-(b.z - a.z), b.x - a.x); if (est.rumbo === null) est.rumbo = r; let d = r - est.rumbo; d = Math.atan2(Math.sin(d), Math.cos(d)); est.rumbo += d * (1 - Math.exp(-dt * 7));
-    coche.position.set(p.x, yAuto + .1, p.z); coche.rotation.y = est.rumbo; uAuto.value.set(p.x, p.z, Math.cos(est.rumbo), -Math.sin(est.rumbo));
-    const v = (est.meta - est.avance) * 60; coche.rotation.z = lim(v * .01, -.03, .03); autos[cual].children.forEach(o => { if (o.userData.rueda) o.rotation.z -= v * dt * 6 });
-    // encuadre: toda la maqueta o cerca del auto
-    const asp = est.w / est.h, k = est.zoom, vert = asp < 1, ancho0 = vert ? 92 : 200, ancho1 = vert ? 62 : 108, ancho = ancho0 + (ancho1 - ancho0) * k, inc = THREE.MathUtils.lerp(63, 53, k) * Math.PI / 180;
-    const tx = THREE.MathUtils.lerp(lim(p.x * .06, -5, 5) - 1, lim(p.x, -LX / 2 + ancho * .36, LX / 2 - ancho * .36), vert ? 1 : k), tz = THREE.MathUtils.lerp(vert ? 2 : 4, lim(p.z, vert ? -4 : -26, 24), k);
-    est.foco.lerp(new THREE.Vector3(tx, 0, tz), est.listo ? 1 - Math.exp(-dt * 4) : 1); est.listo = true;
+    const e = andar.mover(dt); pisar(e); if (!quieto && dt < .5) polvo(dt, e);
+    est.zoom = rK(est.zoomMeta, dt);
+    // encuadre: toda la maqueta o cerca del auto. Mira un poco hacia adelante y acompaña con un leve retraso
+    const asp = est.w / est.h, k = est.zoom, vert = asp < 1, ancho0 = vert ? 58 : 200, ancho1 = vert ? 46 : 108, ancho = ancho0 + (ancho1 - ancho0) * k, inc = THREE.MathUtils.lerp(vert ? 64 : 63, vert ? 60 : 53, k) * Math.PI / 180;
+    const ax = rAx(lim(e.v * .30, 0, 9) * Math.cos(e.rumbo), dt), az = rAz(lim(e.v * .30, 0, 9) * Math.sin(e.rumbo), dt), px = e.x + ax, pz = e.z + az, alto2 = ancho / asp / Math.sin(inc) / 2;
+    const tx = THREE.MathUtils.lerp(lim(px * .06, -5, 5) - 1, lim(px, -LX / 2 + ancho * .36, LX / 2 - ancho * .36), vert ? 1 : k), tz = vert ? lim(pz, Math.min(-2, -50 + alto2 * .92), Math.max(-2, 44 - alto2 * .74)) : THREE.MathUtils.lerp(4, lim(pz, -26, 24), k);
+    est.foco.set(rX(tx, dt), 0, rZ(tz, dt));
     const dist = ancho / 2 / (Math.tan(cam.fov / 2 * Math.PI / 180) * asp); cam.position.set(est.foco.x, est.foco.y + Math.sin(inc) * dist, est.foco.z + Math.cos(inc) * dist); cam.lookAt(est.foco); cam.updateMatrixWorld();
   };
 
   // ---------- salida: tilt-shift, tono y viñeta
   const rt = new THREE.WebGLRenderTarget(4, 4, { samples: celular ? 2 : 4, type: THREE.HalfFloatType }), FS = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const mF = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: rt.texture }, px: { value: new THREE.Vector2() }, radio: { value: 1 }, foco: { value: .5 }, banda: { value: .2 } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',
-    fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float radio,foco,banda; varying vec2 v; const int N=${celular ? 16 : 40};
+  const mF = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: rt.texture }, px: { value: new THREE.Vector2() }, radio: { value: 1 }, foco: { value: .5 }, banda: { value: .2 }, uGan: { value: 1.76 }, uSat: { value: .885 } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',
+    fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float radio,foco,banda,uGan,uSat; varying vec2 v; const int N=${celular ? 16 : 40};
     void main(){ float d=v.y-foco; float r=radio*smoothstep(banda,banda+.40,abs(d))*(d>0.?1.:.86); vec3 c=texture2D(t,v).rgb; if(!(c.r<20.&&c.g<20.&&c.b<20.)) c=vec3(.10,.12,.04);
       if(r>.4){ vec3 s=c; float w=1.; float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*6.283*${celular ? '1.' : '.15'};
         for(int i=0;i<N;i++){ float k=sqrt((float(i)+.5)/float(N)), a=float(i)*2.39996+g; vec3 q=texture2D(t,v+vec2(cos(a),sin(a))*k*r*px).rgb; if(!(q.r<20.&&q.g<20.&&q.b<20.)) continue; q=min(q,vec3(1.6)); float l=dot(q,vec3(.3,.6,.1)); float p=1.+smoothstep(.45,1.1,l)*3.2; s+=q*p; w+=p; } c=s/w; }
-      c=clamp(c,0.,20.)*1.20; float L=dot(c,vec3(.3,.59,.11)); c=mix(vec3(L),c,1.0); c=c/(1.+c*.16); c*=vec3(1.05,1.0,.92);                                // tono cálido
+      c=clamp(c,0.,20.)*uGan; float L=dot(c,vec3(.3,.59,.11)); float ro=smoothstep(.25,.6,(c.r-max(c.g,c.b)*1.9)/(c.r+.02)); c=mix(vec3(L),c,mix(uSat,1.,ro)); c*=mix(1.,.62,ro); c=c/(1.+c*.16); c*=vec3(1.04,1.0,.93);                                // tono cálido
       vec2 q=v-.5; c*=1.-smoothstep(.28,.86,length(q*vec2(.95,1.05)))*.42; c=mix(c,c*vec3(.80,.78,.86)+vec3(.012,.010,.012),smoothstep(.30,.0,v.y)*.55);
       c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); c=mix(c,c*c*(3.-2.*c),.16)+vec3(.020,.015,.004); gl_FragColor=vec4(c,1.); }` });
   const esc = new THREE.Scene(); esc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mF));
-  const medir = () => { const w = lienzo.clientWidth || 1, h = lienzo.clientHeight || 1; est.w = w; est.h = h; R.setPixelRatio(dpr); R.setSize(w, h, false); rt.setSize(Math.round(w * dpr), Math.round(h * dpr)); cam.aspect = w / h; cam.updateProjectionMatrix(); mF.uniforms.px.value.set(1 / (w * dpr), 1 / (h * dpr)); mF.uniforms.radio.value = lim(w / 1440, .62, 1.3) * 6.6 * dpr };
+  const medir = () => { const w = lienzo.clientWidth || 1, h = lienzo.clientHeight || 1; est.w = w; est.h = h; R.setPixelRatio(dpr); R.setSize(w, h, false); rt.setSize(Math.round(w * dpr), Math.round(h * dpr)); cam.aspect = w / h; mPo.uniforms.esc.value = h * dpr / Math.tan(cam.fov / 2 * Math.PI / 180) * .5; cam.updateProjectionMatrix(); mF.uniforms.px.value.set(1 / (w * dpr), 1 / (h * dpr)); mF.uniforms.radio.value = lim(w / 1440, .62, 1.3) * 6.6 * dpr };
   medir(); new ResizeObserver(() => { medir(); if (quieto) cuadro(.016) }).observe(lienzo);
   const V = new THREE.Vector3(), proy = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x * .5 + .5) * est.w, (-V.y * .5 + .5) * est.h] };
   let sobre = null, alCuadro = null;
   const cuadro = dt => {
     dt = Math.max(0, dt);
     reloj.value += quieto ? 0 : dt; ubicar(dt);
-    for (const p of pines) { p.objetivo = sobre === p.id ? 1 : 0; p.sube += (p.objetivo - p.sube) * (1 - Math.exp(-dt * 9)); if (!quieto) p.fase += dt * (.62 + (p.chico ? .1 : 0)) * (1 - p.sube); const s = Math.sin(p.fase) * 1.25, frente = 0; p.eje.rotation.y = s * (1 - p.sube) + frente * p.sube; p.g.position.y = piso(p.x, p.z, .5) + p.sube * .9 + (quieto ? 0 : Math.sin(p.fase * 1.7) * .05); p.g.scale.setScalar(p.e * (1 + p.sube * .14)) }
+    for (const p of pines) { p.objetivo = sobre === p.id ? 1 : 0; const junto = p.chico ? 0 : suave(15, 8, Math.hypot(p.x - e0.x, p.z - e0.z)); p.junto = (p.junto || 0) + (junto - (p.junto || 0)) * (1 - Math.exp(-dt * 5)); p.sube += (p.objetivo - p.sube) * (1 - Math.exp(-dt * 9)); if (!quieto) p.fase += dt * (.62 + (p.chico ? .1 : 0)) * (1 - p.sube); const s = Math.sin(p.fase) * 1.25, frente = 0; p.eje.rotation.y = s * (1 - p.sube) + frente * p.sube; p.g.position.y = (p.y0 ??= piso(p.x, p.z, .5)) + p.sube * .9 + p.junto * 1.6 + (quieto ? 0 : Math.sin(p.fase * 1.7) * .05); p.g.scale.setScalar(p.e * (1 + p.sube * .14)) }
     const yF = proy(est.foco.x, 0, est.foco.z)[1] / est.h; mF.uniforms.foco.value = 1 - THREE.MathUtils.lerp(.55, lim(proy(coche.position.x, coche.position.y, coche.position.z)[1] / est.h, .36, .62), est.zoom); mF.uniforms.banda.value = est.w < est.h ? .16 : .13;
     R.setRenderTarget(rt); R.render(E, cam); R.setRenderTarget(null); R.render(esc, FS);
-    if (alCuadro) alCuadro(pines.map(p => { const e = p.e, a = proy(p.x, p.g.position.y + e * .71, p.z), b = proy(p.x, p.g.position.y + e * 1.22, p.z); return { id: p.id, x: a[0], y: a[1], r: Math.max(14, (a[1] - b[1]) * 1.15), z: p.z } }));
+    if (alCuadro) alCuadro(pines.map(p => { const e = p.e, a = proy(p.x, p.g.position.y + e * .58, p.z - e * .41), b = proy(p.x, p.g.position.y + e * 1.02, p.z - e * .73); return { id: p.id, x: a[0], y: a[1], r: Math.max(14, (a[1] - b[1]) * 1.06), z: p.z, junto: p.junto, rx: Math.abs(proy(p.x + p.e * .56, p.g.position.y + e * .6, p.z)[0] - a[0]) } }));
   };
-  R.shadowMap.needsUpdate = true; ubicar(1); await R.compileAsync(E, cam).catch(() => { }); cuadro(.016);
+  andar.poner(0, .05); R.shadowMap.needsUpdate = true; ubicar(1); await R.compileAsync(E, cam).catch(() => { }); cuadro(.016);
 
   // miniaturas de la interfaz: se dibujan con la misma maqueta
   const mini = (escena, c, w, h) => { const t = new THREE.WebGLRenderTarget(w, h, { samples: 4 }); t.texture.colorSpace = THREE.SRGBColorSpace; R.setRenderTarget(t); const o = R.getClearAlpha(); R.setClearColor(0, 0); R.clear(); R.render(escena, c); const b = new Uint8Array(w * h * 4); R.readRenderTargetPixels(t, 0, 0, w, h, b); R.setRenderTarget(null); R.setClearAlpha(o); t.dispose(); const k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d'), im = x.createImageData(w, h); for (let y = 0; y < h; y++) im.data.set(b.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); x.putImageData(im, 0, 0); return k };
   const lineal = k => { const x = k.getContext('2d'), d = x.getImageData(0, 0, k.width, k.height); for (let i = 0; i < d.data.length; i += 4) for (let c = 0; c < 3; c++) { const v = d.data[i + c] / 255; d.data[i + c] = 255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055) } x.putImageData(d, 0, 0); return k };
   return {
-    pines, est, D, renderer: R, cerca,
-    avanzar(d) { est.meta = lim(est.meta + d, 0, 1); if (est.zoomMeta < .6 && !est.lejos) est.zoomMeta = 1 }, ir(t) { est.meta = lim(t, 0, 1) }, acercar(z) { est.zoomMeta = lim(z, 0, 1) },
-    kmPorPixel() { return (est.w < est.h ? 80 : THREE.MathUtils.lerp(200, 108, est.zoom)) / est.w },
-    senalar(id) { sobre = id }, alCuadro(f) { alCuadro = f }, cuadro, saltar() { ubicar(30); ubicar(30) },
+    pines, est, D, renderer: R, cerca, andar, proy, alto,
+    avanzar(d) { andar.arrastrar(d); if (est.zoomMeta < .6) est.zoomMeta = 1 }, soltar() { andar.soltar() }, ir(t) { return andar.ir(t) }, acercar(z) { est.zoomMeta = lim(z, 0, 1) },
+    kmPorPixel() { return (est.w < est.h ? 46 : THREE.MathUtils.lerp(200, 108, est.zoom)) / est.w },
+    senalar(id) { sobre = id }, alCuadro(f) { alCuadro = f }, cuadro, saltar(t = andar.meta, hacia) { andar.poner(t, hacia); ubicar(1); ubicar(1) },
     cambiarAuto(k) { cual = k; for (const n in autos) autos[n].visible = n === k }, autoActual: () => cual,
     girarPines(f) { pines.forEach((p, i) => p.fase = f + i * 1.37) },
     retrato(k, w = 320, h = 200, ang = .62) { const s = new THREE.Scene(); s.environment = E.environment; s.environmentIntensity = .4; const a = auto(k); a.rotation.y = ang; s.add(a); const l = new THREE.DirectionalLight('#ffe6bd', 2.1); l.position.set(5, 8, 6); s.add(l, new THREE.HemisphereLight('#dfe8f5', '#8d7a58', .8)); const c = new THREE.PerspectiveCamera(15.5, w / h, .1, 60); c.position.set(0, 4.6, 11.6); c.lookAt(0, .62, 0); return lineal(mini(s, c, w, h)) },
-    vistaChica(t, w = 200, h = 200) { const p = enRuta(t), c = new THREE.PerspectiveCamera(30, w / h, 5, 500); c.position.set(p.x, 58, p.z + 46); c.lookAt(p.x, 0, p.z); const m = coche.position.clone(), r = coche.rotation.y, a = enRuta(t - .006), b = enRuta(t + .006); coche.position.set(p.x, suaveY(p) + .1, p.z); coche.rotation.y = Math.atan2(-(b.z - a.z), b.x - a.x); const u = uAuto.value.clone(); uAuto.value.set(p.x, p.z, Math.cos(coche.rotation.y), -Math.sin(coche.rotation.y)); const k = lineal(mini(E, c, w, h)); coche.position.copy(m); coche.rotation.y = r; uAuto.value.copy(u); return k },
+    vistaChica(t, w = 200, h = 200) { const p = enRuta(t), c = new THREE.PerspectiveCamera(30, w / h, 5, 500); c.position.set(p.x, 58, p.z + 46); c.lookAt(p.x, 0, p.z); const o = andar.est.t; andar.poner(t); pisar(andar.mover(0)); const k = lineal(mini(E, c, w, h)); andar.poner(o); pisar(andar.mover(0)); return k },
     calidad(v) { if (v) { dpr = v; medir() } return dpr }
   };
 }

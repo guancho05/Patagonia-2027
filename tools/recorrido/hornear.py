@@ -123,6 +123,7 @@ caja = -(np.hypot(np.maximum(qx, 0), np.maximum(qz, 0)) + np.minimum(np.maximum(
 n_co = ruido(260, 6, 9); borde = np.minimum(caja + n_x * 2.6 + n_co * 1.3, np.minimum(LX / 2 - np.abs(X), LZ / 2 - np.abs(Z)) - 1.8 + n_co * .5)
 tierra = borde > 0
 lab, k = nd.label(tierra); tierra = lab == (1 + np.argmax(nd.sum(tierra, lab, range(1, k + 1)))); tierra = nd.binary_fill_holes(tierra)
+tierra = nd.gaussian_filter(tierra.astype(np.float32), .85 / (LX / tierra.shape[1])) > .5      # sin escalones en el borde
 s_borde = sdf(tierra)
 agua = np.where(s_borde < 1.8, 0, agua); s_agua = sdf(agua > .5)      # ningún lago toca el canto
 agua_in = tierra & (agua > .5)
