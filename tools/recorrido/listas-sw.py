@@ -2,7 +2,7 @@
 """Escribe sw.js con las listas de archivos para usar la web sin señal. Correr desde la raíz del repo."""
 import glob,os,re
 arch=['./','index.html','404.html','manifest.webmanifest','js/datos.js','data/mapa.svg','img/icono.svg','img/icono-192.png','img/icono-180.png']+sorted(glob.glob('viaje/*.js')+glob.glob('viaje/*.css')+glob.glob('mapa/*.js')+glob.glob('mapa/fuentes/*.woff2'))+['vendor/recorrido/three.module.min.js','vendor/recorrido/three.core.min.js','viaje/datos/curvas.webp','viaje/datos/ruta.json','viaje/pelicula/intro-v.jpg','viaje/pelicula/intro.jpg','mapa/respaldo.jpg']
-resto=['viaje/fotos/'+k for k in []]+sorted(glob.glob('viaje/fotos/casas/*')+glob.glob('viaje/fotos/auto-*'))+sorted(glob.glob('viaje/datos/*.json')+glob.glob('viaje/datos/*.webp')+glob.glob('mapa/fotos/*'))+['mapa/datos/'+f for f in ('maqueta.json','color-m.webp','normal-m.webp','dist.png','alturas.png')]+sorted(glob.glob('viaje/fotos/*.webp'))
+resto=['viaje/fotos/'+k for k in []]+sorted(glob.glob('viaje/fotos/casas/*')+glob.glob('viaje/fotos/auto-*'))+sorted(glob.glob('viaje/datos/*.json')+glob.glob('viaje/datos/*.webp')+glob.glob('mapa/fotos/*'))+['mapa/datos/'+f for f in ('maqueta.json','color-m.webp','normal-m.webp','dist.png','alturas.png')]+sorted(glob.glob('viaje/fotos/*.webp')+glob.glob('viaje/fotos/act/*.webp'))
 resto=[x for i,x in enumerate(resto) if x not in arch and x not in resto[:i]]
 tam=lambda l:sum(os.path.getsize(x) for x in l if os.path.isfile(x))/1e6
 def js(l):
@@ -12,7 +12,7 @@ def js(l):
         if len(ln+q)>150: o+=ln.rstrip()+'\n';ln='  '
         ln+=q
     return '[\n'+o+ln.rstrip(', ')+'\n]'
-v=re.search(r"VERSION = '(.*?)'",open('sw.js').read()).group(1); v='pat27-v11' if v=='pat27-v10' else v
+v=re.search(r"VERSION = '(.*?)'",open('sw.js').read()).group(1)
 open('sw.js','w').write('''/* Patagonia 2027 · service worker: después de abrirla una vez con señal, la web queda completa en el teléfono.
    - Al instalar guarda BASE: página, estilos, scripts, datos, tipografías y mapa plano.
    - Después la página manda "guardar" y se baja RESTO: maqueta 3D, tramos y fotos (retoma donde quedó si se corta).

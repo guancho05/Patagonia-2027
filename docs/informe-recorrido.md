@@ -430,3 +430,16 @@ Después: los otros cinco destinos en orden de viaje (el Frey va a pie). Integra
 - Fluidez en un celular real: este entorno no tiene GPU.
 - Trayecto Villa Catedral → Bariloche: "a confirmar" en `LEGS`.
 - Construcciones, muelles y árboles de las miniaturas son ilustrativos; ruta, lagos y calles son reales.
+
+## Ajustes de la revisión (24/12)
+Capturas en `docs/capturas/44-ajustes-revision/`.
+- **Rueda del mouse:** en el mapa y en el tramo en 3D avanza y retrocede el auto. Ctrl + rueda (o pellizco) acerca el mapa.
+- **Auto sobre la ruta:** el tramo en 3D usa `crearCarril` (`mapa/coche.js`). Antes, al volver un poco, la vuelta en U lo sacaba hasta 10 unidades de la línea; ahora, como mucho 1,8 (el auto mide unas 9), medido con una simulación. Para volver, gira en el lugar.
+- **Ícono de la casa:** solo se ve en el tramo en 3D, al llegar, debajo del encabezado.
+- **Orden del destino:** Llegada, Días, Actividades, Cómo llegar, Casa o Camping, tramo en 3D. Al 3D se entra solo desde ese último botón (o con el link `/3d`).
+- **Fotos de actividades:** `viaje/fotos/act/`, con `FOTO_ACT`, `COLLA` y `CARPA` en `viaje/datos.js`. Se recortan con `tools/recorrido/fotos-act.py`.
+  - Parques Nacionales, páginas de [Nahuel Huapi](https://www.argentina.gob.ar/parquesnacionales/regionpatagonia/parque-nacional-nahuel-huapi), [Lanín](https://www.argentina.gob.ar/parquesnacionales/regionpatagonia/parque-nacional-lanin) y [Los Arrayanes](https://www.argentina.gob.ar/parquesnacionales/regionpatagonia/parque-nacional-los-arrayanes): contenido CC BY 4.0, con crédito en cada destino.
+  - Unsplash: las que ya usaba la web.
+  - Las que muestran la actividad pero no el lugar exacto dicen "Foto de referencia".
+- **Lo que no se consiguió:** fotos libres del cerro Falkner, la cascada Vuliñanco, el Caleufú y Coa Có. Wikimedia Commons y Flickr tienen algunas, pero no dejan bajarlas desde este entorno; las de nahuelhuapi.gov.ar tienen copyright. La portada del Falkner sigue siendo la ilustración 3D.
+- **Pruebas:** `flujo.cjs` pc, cel, sin y quieto; `flujo-plan.cjs` plan, menu y destinos en 390 px; sin señal y paso desde la web anterior. Todo bien. `destinos` conviene correrla sola: junto con otras pruebas se pasa de tiempo.

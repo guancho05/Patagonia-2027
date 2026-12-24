@@ -19,7 +19,7 @@ export function crearDestino({ raiz, R, conseguir, contar, volver, ir, abrirMini
   let k, d, act = false, oC, oP, T, El = {}, dib = null, ult = -1, ro;
   const vecino = s => { const i = RECORRIDO.indexOf(k) + s; return i < 0 || i >= RECORRIDO.length ? null : RECORRIDO[i] };
   async function preparar(id) {
-    k = id; d = DESTINOS[k]; const L = LEGS[d.leg], ds = d.dias.map(x => DAYS.find(q => q.d === x)), h = d.ciudad && CITIES.find(c => c.k === d.ciudad).h.find(x => x.n === STAY[d.base]), F = i => `viaje/fotos/${k}-${i}.webp`, acts = d.titActs || 'Opcionales', dorm = h ? 'Casa' : d.dorm, an = vecino(-1), si = vecino(1); T = await fetch(`viaje/datos/tramo-${k}.json`).then(r => r.json());
+    k = id; d = DESTINOS[k]; const L = LEGS[d.leg], ds = d.dias.map(x => DAYS.find(q => q.d === x)), h = d.ciudad && CITIES.find(c => c.k === d.ciudad).h.find(x => x.n === STAY[d.base]), F = i => `viaje/fotos/${k}-${i}.webp`, acts = 'Actividades', dorm = h ? 'Casa' : d.dorm, an = vecino(-1), si = vecino(1); T = await fetch(`viaje/datos/tramo-${k}.json`).then(r => r.json());
     raiz.style.setProperty('--color', `rgb(${d.color})`);
     raiz.innerHTML = `<div class="barra2" aria-hidden="true"><button class="b2m" tabindex="-1"><img src="mapa/fotos/${k}.webp" alt=""><span>Recorriendo<b>${d.completo}</b></span></button><div class="b2l"><i></i>${['Llegada', 'Días', acts, dorm].map((n, i) => `<button tabindex="-1" data-p="${i}"><s></s>${n}</button>`).join('')}</div><a class="b2g" tabindex="-1" target="_blank" rel="noopener" href="${llegar(L.o, L.d)}">Abrir<br>en Maps <em>↗</em></a></div>
     <div class="rollo" tabindex="0"><div class="tira"><div class="escena">

@@ -97,3 +97,5 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-12-24 | `checkpoint/40-correcciones-y-seis-destinos` | Las 7 correcciones contra las capturas y los seis destinos con la plantilla; el Frey, a pie. |
 | 2026-12-24 | `checkpoint/41-antes-integracion` | Antes de pasar la web nueva a la raíz: el inicio todavía es la web anterior. |
 | 2026-12-24 | `checkpoint/42-web-completa-lista` | La web nueva es el inicio, con Días, Mapa, Casas, Autos, Gastos y Pesca, sin conexión y sin Otto Meiling. |
+| 2026-12-24 | `checkpoint/43-antes-ajustes-revision` | Igual a la 42: antes de los ajustes de la revisión de Juan. |
+| 2026-12-24 | `checkpoint/44-ajustes-revision-listo` | La rueda mueve el auto, el auto no se sale de la ruta, actividades con fotos, casa o camping al final y una sola entrada al 3D. |
