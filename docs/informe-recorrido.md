@@ -452,5 +452,5 @@ Pedidos de Juan: el auto se salía del camino, poca maniobra, un mar que no exis
 - **Mapa:** 35 % más grande y auto más chico. El auto va siempre sobre la línea dibujada (diferencia 0,00 al andar; hasta 1,6 unidades mientras da la vuelta). El terreno real sigue hasta el horizonte en lugar del mar.
 - **Fotos:** el Lago Falkner tiene fotos reales (Pexels y argentina.gob.ar). La postal del Cerro Falkner muestra los cerros sobre el lago; no está verificado que sea exactamente ese pico.
 - **Tramos en 3D (los seis):** relieve real en metros (Copernicus GLO-30), perfil de altura con el punto donde va el auto o la caminata, y arroyos, lagos, miradores y cumbres con el nombre de OpenStreetMap. En el Frey hay una marca cada 100 m: sale a ≈1.050 m y llega a ≈1.750 m. Las alturas son del modelo de terreno, redondeadas a 10 m.
-- **Inicio:** película generada en 3D del tramo real de la RN40 junto al lago Villarino. Cómo se hace: `tools/recorrido/LEEME.md`.
+- **Inicio (en curso, todavía no está en la rama):** película generada en 3D del tramo real de la RN40 junto al lago Villarino. `viaje/pelicula/` sigue con el vuelo a Bariloche hasta que terminen los cuadros. Cómo se hace: `tools/recorrido/LEEME.md`.
 - **Sin medir:** los cuadros por segundo en un celular real (acá no hay placa de video).
