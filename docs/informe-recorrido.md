@@ -382,3 +382,8 @@ Los otros cinco destinos usan esta misma plantilla. No se hicieron porque faltan
 - Fluidez en un celular real (este entorno no tiene GPU).
 - Parecido con las seis capturas que no llegaron.
 - La ubicación de casas, muelles y árboles de la miniatura es ilustrativa; ruta, lagos y calles son reales, con el pueblo ampliado unas tres veces.
+
+## Entrega del 24/12/2026
+- Capturas, comparaciones y videos: `docs/capturas/38-recorrido-completo/` (`comparacion.jpg`, `pantallas-1440.jpg`, `pantallas-390.jpg`, `auto-san-martin-traful.mp4`, `la-angostura-completa.mp4`). La comparación del mapa está en `docs/capturas/35-auto-y-mapa/comparacion.jpg`.
+- Checkpoint: `checkpoint/38-la-angostura-lista`.
+- Para seguir: recibir las seis capturas que faltan, corregir la plantilla y recién después repetirla en los otros destinos.
