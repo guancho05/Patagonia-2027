@@ -45,8 +45,8 @@ for k in KS:
     json.dump({'centro': cen, 'calles': calles}, open(f'{OUT}/pueblo-{k}.json', 'w'), separators=(',', ':'))
     bx = [min(p[0] for p in t), max(p[0] for p in t), min(p[1] for p in t), max(p[1] for p in t)]; cx, cy = (bx[0] + bx[1]) / 2, (bx[2] + bx[3]) / 2; MX = 42 / ESC; ax = (bx[1] - bx[0]) * KX + 2 * MX; az = (bx[3] - bx[2]) * KY + 2 * MX; lo0, lo1, la0, la1 = cx - ax / 2 / KX, cx + ax / 2 / KX, cy + az / 2 / KY, cy - az / 2 / KY
     costa(f'costa-mini-{k}', agua, la0, la1, lo0, lo1, 1152 if ax > az * .8 else 768, 6.72 / ESC, True); m = max(ax / 1.4, az) / 2 * 1.25; costa(f'costa-{k}', agua, cy + m / KY, cy - m / KY, cx - m * 1.4 / KX, cx + m * 1.4 / KX, 640, 0, False)
-    a, b = r(la0, lo0), r(la1, lo1); z = np.asarray(Image.fromarray(geo0[max(0, a[0]):b[0], max(0, a[1]):b[1]]).resize((448, int(448 * az / ax)), Image.BICUBIC)); z = nd.gaussian_filter(z, 2.5); base = np.percentile([geo0[min(h - 1, max(0, r(p[1], p[0])[0])), min(w - 1, max(0, r(p[1], p[0])[1]))] for p in o], 60)
-    Image.fromarray((np.clip((z - base) / 1400, 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/alto-mini-{k}.webp', quality=86); q = lambda p: [round((p[0] - cx) * KX * ESC, 2), round((cy - p[1]) * KY * ESC, 2)]
+    a, b = r(la0, lo0), r(la1, lo1)
+    q = lambda p: [round((p[0] - cx) * KX * ESC, 2), round((cy - p[1]) * KY * ESC, 2)]
     json.dump({'esc': ESC, 'lx': round(ax * ESC, 2), 'lz': round(az * ESC, 2), 'rango': 6.72, 'km': round(km[-1], 1), 'ruta': [q(p) for p in o]}, open(f'{OUT}/mini-{k}.json', 'w'), separators=(',', ':'))
     lag = {}; paso = max(1, len(t) // 220); T = t[::paso]
     for e in agua + loc:
