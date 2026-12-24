@@ -1,6 +1,7 @@
 // Maqueta 3D: terreno pintado, agua, árboles, ruta, pines, auto, cámara y desenfoque tilt-shift.
 import * as THREE from 'three';
 import { azar, cipres, copa, piedra, coiron, pin, auto, entorno, conBrillo, ROJO } from './modelos.js';
+import { fila } from '../viaje/caminante.js';
 import { crearAndar, banquina, apoyar, RADIO } from './coche.js';
 
 const SOL = new THREE.Vector3(.62, .56, -.52).normalize();      // tarde de verano: noroeste, arriba a la derecha
@@ -129,7 +130,9 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   const freyP = pulir(D.frey, .25, 200), LF = freyP.reduce((s, p, i) => i ? s + Math.hypot(p[0] - freyP[i - 1][0], p[1] - freyP[i - 1][1]) : 0, 0);
   { const n = Math.round(LF / .85), g = new THREE.SphereGeometry(.27, 10, 8), m = new THREE.InstancedMesh(g, mRuta, n + 1), o = new THREE.Object3D(); for (let i = 0; i <= n; i++) { const p = freyP[Math.round(i / n * 200)]; o.position.set(p[0], piso(p[0], p[1], .3) + .12, p[1]); o.scale.set(1, .7, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix) } E.add(m) }
   // avance (0 a 1) de cada parada sobre la ruta
-  const cerca = k => { const q = D.paradas[k]; let m = 1e9, r = 0; rutaP.forEach((p, i) => { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (d < m) { m = d; r = i } }); return r / NR };
+  // el auto frena en el punto más cercano donde entra entero en tierra (la huella no pisa el agua)
+  const moja = i => { const p = rutaP[i], a = rutaP[Math.max(0, i - 6)], b = rutaP[Math.min(NR, i + 6)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, c = (b[0] - a[0]) / l, s = (b[1] - a[1]) / l; let n = 0; for (const u of [-3.6, -1.8, 0, 1.8, 3.6]) for (const v of [-1.9, 0, 1.9]) if (distD(p[0] + c * u - s * v, p[1] + s * u + c * v)[0] > -.12) n++; return n };
+  const frenos = {}, cerca = k => frenos[k] ??= (() => { const q = D.paradas[k]; let m = 1e9, r = 0; rutaP.forEach((p, i) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d > 16) return; const c = d + moja(i) * 3; if (c < m) { m = c; r = i } }); return r / NR })();
 
   // ---------- pines
   const pines = [], adentro = (x, z) => { let [, b] = distD(x, z); for (let i = 0; i < 80 && b < 3; i++) { const d = Math.hypot(x, z) || 1; x -= x / d * .8; z -= z / d * .8; b = distD(x, z)[1] } return [x, z] };
@@ -222,7 +225,7 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
     senalar(id) { sobre = id }, alCuadro(f) { alCuadro = f }, cuadro, saltar(t = andar.meta, hacia) { andar.poner(t, hacia); ubicar(1); ubicar(1) },
     cambiarAuto(k) { cual = k; for (const n in autos) autos[n].visible = n === k }, autoActual: () => cual,
     girarPines(f) { pines.forEach((p, i) => p.fase = f + i * 1.37) },
-    retrato(k, w = 320, h = 200, ang = .62, cam = [4.6, 11.6, .62, 15.5]) { const s = new THREE.Scene(); s.environment = E.environment; s.environmentIntensity = .4; const a = auto(k); a.rotation.y = ang; s.add(a); const l = new THREE.DirectionalLight('#ffe6bd', 2.1); l.position.set(5, 8, 6); s.add(l, new THREE.HemisphereLight('#dfe8f5', '#8d7a58', .8)); const c = new THREE.PerspectiveCamera(cam[3], w / h, .1, 60); c.position.set(0, cam[0], cam[1]); c.lookAt(0, cam[2], 0); return lineal(mini(s, c, w, h)) },
+    retrato(k, w = 320, h = 200, ang = .62, cam = [4.6, 11.6, .62, 15.5]) { const s = new THREE.Scene(); s.environment = E.environment; s.environmentIntensity = .4; const a = k === 'pie' ? fila() : auto(k); a.rotation.y = ang; if (k === 'pie') { const f = ang > 1 ? 1 : 1.35; a.scale.setScalar(f) } s.add(a); const l = new THREE.DirectionalLight('#ffe6bd', 2.1); l.position.set(5, 8, 6); s.add(l, new THREE.HemisphereLight('#dfe8f5', '#8d7a58', .8)); const c = new THREE.PerspectiveCamera(cam[3], w / h, .1, 60); c.position.set(0, cam[0], cam[1]); c.lookAt(0, cam[2], 0); return lineal(mini(s, c, w, h)) },
     vistaChica(t, w = 200, h = 200) { const p = enRuta(t), c = new THREE.PerspectiveCamera(30, w / h, 5, 500); c.position.set(p.x, 58, p.z + 46); c.lookAt(p.x, 0, p.z); const o = andar.est.t; andar.poner(t); pisar(andar.mover(0)); const k = lineal(mini(E, c, w, h)); andar.poner(o); pisar(andar.mover(0)); return k },
     calidad(v) { if (v) { dpr = v; medir() } return dpr }
   };
