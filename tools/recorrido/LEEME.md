@@ -11,9 +11,22 @@ El bosque sale de ESA WorldCover 10 m 2021 (se lee directo por red).
 
 Créditos: Copernicus DEM GLO-30 (ESA/Airbus) · © colaboradores de OpenStreetMap (ODbL) · ESA WorldCover (CC BY 4.0) · OSRM.
 
+## Relieve y nombres de los tramos en 3D
+
+`python3 tools/recorrido/relieve.py CARPETA_GEO viaje/datos`, después de `tramos.py`. Escribe `rel-mini-*.png` (metros, 16 bits en rojo y verde) y `puntos.json` (nombre, tipo, posición y altura). La lista de lugares está arriba del script; los que no encuentra en OpenStreetMap los avisa.
+
+## Película del inicio (ruta 40 junto al lago Villarino)
+
+En `tools/recorrido/pelicula/`, con Blender como módulo de Python (`pip install bpy`), en una carpeta de trabajo `r40/` con `../ph/` al lado para los modelos:
+1. `geo.py` (ruta y agua de OpenStreetMap), `dem.py` (relieve y bosque), `ruta.py` (une la RN40).
+2. `modelos.py` desde la carpeta de arriba: árboles, texturas y cielo de Poly Haven (CC0).
+3. `campo.py 23.6`: arma el terreno alrededor del km 23,6 del tramo bajado. `camara.py`: el vuelo para PC y para celular.
+4. `escena.py kp/ 1920 1080 12 cam-pc.json 0 221 5` y `escena.py kc/ 720 1280 12 cam-cel.json 0 221 5`: un cuadro cada cinco, con profundidad (≈2 min cada uno en 4 núcleos).
+5. `entre.py`: calcula los cuadros intermedios con esa profundidad. Después ffmpeg une el final con el principio.
+
 ## Medir el movimiento del auto
 
-`python3 tools/recorrido/bins.py mapa/datos /tmp` y después `node tools/recorrido/medir-auto.mjs /tmp/alt.bin /tmp/dist.bin`. Compara el movimiento anterior con el actual en los mismos viajes, a 30 y a 60 cuadros por segundo.
+`node tools/recorrido/medir-auto.mjs`: recorre los viajes del mapa y muestra cuánto se aparta el auto de la línea, el giro, el deslizamiento y la duración.
 
 ## Prueba del recorrido completo
 

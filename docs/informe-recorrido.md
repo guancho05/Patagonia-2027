@@ -444,3 +444,13 @@ Capturas en `docs/capturas/44-ajustes-revision/`.
 - **Lo que no se consiguió:** fotos libres del cerro Falkner, la cascada Vuliñanco, el Caleufú y Coa Có. Wikimedia Commons y Flickr tienen algunas, pero no dejan bajarlas desde este entorno; las de nahuelhuapi.gov.ar tienen copyright. La portada del Falkner sigue siendo la ilustración 3D.
 - **Pruebas:** `flujo.cjs` pc, cel, sin y quieto; `flujo-plan.cjs` plan, menu y destinos en 390 px; sin señal y paso desde la web anterior. Todo bien. `destinos` conviene correrla sola: junto con otras pruebas se pasa de tiempo.
 - **Sección de color sin auto:** a pedido de Juan, se sacó el auto (y los caminantes del Frey) que tapaba los nombres. Quedan los nombres y las fotos.
+
+## Etapa 46: mapa, tramos en 3D e inicio (24/12)
+
+Pedidos de Juan: el auto se salía del camino, poca maniobra, un mar que no existe, el Frey sin subida, capturas del 3D donde iban fotos y un inicio sobre una ruta con lago y montaña.
+
+- **Mapa:** 35 % más grande y auto más chico. El auto va siempre sobre la línea dibujada (diferencia 0,00 al andar; hasta 1,6 unidades mientras da la vuelta). El terreno real sigue hasta el horizonte en lugar del mar.
+- **Fotos:** el Lago Falkner tiene fotos reales (Pexels y argentina.gob.ar). La postal del Cerro Falkner muestra los cerros sobre el lago; no está verificado que sea exactamente ese pico.
+- **Tramos en 3D (los seis):** relieve real en metros (Copernicus GLO-30), perfil de altura con el punto donde va el auto o la caminata, y arroyos, lagos, miradores y cumbres con el nombre de OpenStreetMap. En el Frey hay una marca cada 100 m: sale a ≈1.050 m y llega a ≈1.750 m. Las alturas son del modelo de terreno, redondeadas a 10 m.
+- **Inicio:** película generada en 3D del tramo real de la RN40 junto al lago Villarino. Cómo se hace: `tools/recorrido/LEEME.md`.
+- **Sin medir:** los cuadros por segundo en un celular real (acá no hay placa de video).

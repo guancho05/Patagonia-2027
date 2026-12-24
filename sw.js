@@ -3,7 +3,7 @@
    - Después la página manda "guardar" y se baja RESTO: maqueta 3D, tramos y fotos (retoma donde quedó si se corta).
    - No se guardan los videos de la intro (queda la foto), los mapas de Google ni las fotos de las casas descartadas.
    Las listas las escribe tools/recorrido/listas-sw.py. Para publicar cambios: correrlo y subir VERSION. */
-const VERSION = 'pat27-v13', CACHE = VERSION;
+const VERSION = 'pat27-v14', CACHE = VERSION;
 const BASE = [
   './', 'index.html', '404.html', 'manifest.webmanifest', 'js/datos.js', 'data/mapa.svg', 'img/icono.svg', 'img/icono-192.png', 'img/icono-180.png',
   'mapa/autos.js', 'mapa/coche.js', 'mapa/fuentes/Barlow-800.woff2', 'mapa/fuentes/KronaOne-400.woff2', 'mapa/fuentes/LeagueSpartan-900.woff2',
@@ -22,31 +22,31 @@ const RESTO = [
   'viaje/fotos/casas/vla-6.webp', 'viaje/fotos/casas/vla-7.webp', 'viaje/fotos/casas/vla-8.webp', 'mapa/fotos/angostura.webp',
   'mapa/fotos/arrayanes.webp', 'mapa/fotos/bariloche.webp', 'mapa/fotos/cfalkner.webp', 'mapa/fotos/circuito.webp', 'mapa/fotos/falkner.webp',
   'mapa/fotos/frey.webp', 'mapa/fotos/manso.webp', 'mapa/fotos/sma.webp', 'mapa/fotos/sumergido.webp', 'mapa/fotos/traful.webp',
-  'mapa/fotos/yuco.webp', 'viaje/datos/alto-mini-angostura.webp', 'viaje/datos/alto-mini-bariloche.webp', 'viaje/datos/alto-mini-falkner.webp',
-  'viaje/datos/alto-mini-frey.webp', 'viaje/datos/alto-mini-sma.webp', 'viaje/datos/alto-mini-traful.webp', 'viaje/datos/costa-angostura.webp',
-  'viaje/datos/costa-bariloche.webp', 'viaje/datos/costa-falkner.webp', 'viaje/datos/costa-frey.webp', 'viaje/datos/costa-mini-angostura.webp',
-  'viaje/datos/costa-mini-bariloche.webp', 'viaje/datos/costa-mini-falkner.webp', 'viaje/datos/costa-mini-frey.webp',
-  'viaje/datos/costa-mini-sma.webp', 'viaje/datos/costa-mini-traful.webp', 'viaje/datos/costa-sma.webp', 'viaje/datos/costa-traful.webp',
-  'viaje/datos/mini-angostura.json', 'viaje/datos/mini-bariloche.json', 'viaje/datos/mini-falkner.json', 'viaje/datos/mini-frey.json',
-  'viaje/datos/mini-sma.json', 'viaje/datos/mini-traful.json', 'viaje/datos/pueblo-angostura.json', 'viaje/datos/pueblo-bariloche.json',
-  'viaje/datos/pueblo-falkner.json', 'viaje/datos/pueblo-frey.json', 'viaje/datos/pueblo-sma.json', 'viaje/datos/pueblo-traful.json',
-  'viaje/datos/tramo-angostura.json', 'viaje/datos/tramo-bariloche.json', 'viaje/datos/tramo-falkner.json', 'viaje/datos/tramo-frey.json',
-  'viaje/datos/tramo-sma.json', 'viaje/datos/tramo-traful.json', 'mapa/datos/maqueta.json', 'mapa/datos/color-m.webp', 'mapa/datos/normal-m.webp',
-  'mapa/datos/dist.png', 'mapa/datos/alturas.png', 'viaje/fotos/act/angostura-mirador.webp', 'viaje/fotos/act/arrayanes-bici.webp',
-  'viaje/fotos/act/arrayanes.webp', 'viaje/fotos/act/bahia.webp', 'viaje/fotos/act/bandurrias.webp', 'viaje/fotos/act/bosque.webp',
-  'viaje/fotos/act/camping-bici.webp', 'viaje/fotos/act/camping-playa.webp', 'viaje/fotos/act/circuito.webp', 'viaje/fotos/act/frey-agujas.webp',
-  'viaje/fotos/act/frey-laguna.webp', 'viaje/fotos/act/kayak.webp', 'viaje/fotos/act/lacar.webp', 'viaje/fotos/act/lopez.webp',
-  'viaje/fotos/act/mirador-bici.webp', 'viaje/fotos/act/pesca-costa.webp', 'viaje/fotos/act/pesca-rio.webp', 'viaje/fotos/act/playa.webp',
-  'viaje/fotos/act/puente.webp', 'viaje/fotos/act/rafting.webp', 'viaje/fotos/act/rio.webp', 'viaje/fotos/act/sendero.webp',
-  'viaje/fotos/act/sup.webp', 'viaje/fotos/act/traful-muelle.webp', 'viaje/fotos/act/traful-pesca.webp', 'viaje/fotos/angostura-2.webp',
-  'viaje/fotos/angostura-3.webp', 'viaje/fotos/angostura-3d.webp', 'viaje/fotos/angostura-4.webp', 'viaje/fotos/angostura-m.webp',
-  'viaje/fotos/angostura.webp', 'viaje/fotos/bariloche-2.webp', 'viaje/fotos/bariloche-3.webp', 'viaje/fotos/bariloche-3d.webp',
-  'viaje/fotos/bariloche-4.webp', 'viaje/fotos/bariloche-m.webp', 'viaje/fotos/bariloche.webp', 'viaje/fotos/falkner-2.webp',
-  'viaje/fotos/falkner-3.webp', 'viaje/fotos/falkner-3d.webp', 'viaje/fotos/falkner-4.webp', 'viaje/fotos/falkner-m.webp',
-  'viaje/fotos/falkner.webp', 'viaje/fotos/frey-2.webp', 'viaje/fotos/frey-3.webp', 'viaje/fotos/frey-3d.webp', 'viaje/fotos/frey-4.webp',
-  'viaje/fotos/frey-m.webp', 'viaje/fotos/frey.webp', 'viaje/fotos/sma-2.webp', 'viaje/fotos/sma-3.webp', 'viaje/fotos/sma-3d.webp',
-  'viaje/fotos/sma-4.webp', 'viaje/fotos/sma-m.webp', 'viaje/fotos/sma.webp', 'viaje/fotos/traful-2.webp', 'viaje/fotos/traful-3.webp',
-  'viaje/fotos/traful-3d.webp', 'viaje/fotos/traful-4.webp', 'viaje/fotos/traful-m.webp', 'viaje/fotos/traful.webp'
+  'mapa/fotos/yuco.webp', 'viaje/datos/costa-angostura.webp', 'viaje/datos/costa-bariloche.webp', 'viaje/datos/costa-falkner.webp',
+  'viaje/datos/costa-frey.webp', 'viaje/datos/costa-mini-angostura.webp', 'viaje/datos/costa-mini-bariloche.webp',
+  'viaje/datos/costa-mini-falkner.webp', 'viaje/datos/costa-mini-frey.webp', 'viaje/datos/costa-mini-sma.webp', 'viaje/datos/costa-mini-traful.webp',
+  'viaje/datos/costa-sma.webp', 'viaje/datos/costa-traful.webp', 'viaje/datos/mini-angostura.json', 'viaje/datos/mini-bariloche.json',
+  'viaje/datos/mini-falkner.json', 'viaje/datos/mini-frey.json', 'viaje/datos/mini-sma.json', 'viaje/datos/mini-traful.json',
+  'viaje/datos/pueblo-angostura.json', 'viaje/datos/pueblo-bariloche.json', 'viaje/datos/pueblo-falkner.json', 'viaje/datos/pueblo-frey.json',
+  'viaje/datos/pueblo-sma.json', 'viaje/datos/pueblo-traful.json', 'viaje/datos/puntos.json', 'viaje/datos/tramo-angostura.json',
+  'viaje/datos/tramo-bariloche.json', 'viaje/datos/tramo-falkner.json', 'viaje/datos/tramo-frey.json', 'viaje/datos/tramo-sma.json',
+  'viaje/datos/tramo-traful.json', 'mapa/datos/maqueta.json', 'mapa/datos/color-m.webp', 'mapa/datos/normal-m.webp', 'mapa/datos/dist.png',
+  'mapa/datos/alturas.png', 'viaje/fotos/act/angostura-mirador.webp', 'viaje/fotos/act/arrayanes-bici.webp', 'viaje/fotos/act/arrayanes.webp',
+  'viaje/fotos/act/bahia.webp', 'viaje/fotos/act/bandurrias.webp', 'viaje/fotos/act/bosque.webp', 'viaje/fotos/act/camping-bici.webp',
+  'viaje/fotos/act/camping-playa.webp', 'viaje/fotos/act/circuito.webp', 'viaje/fotos/act/falkner-cartel.webp',
+  'viaje/fotos/act/falkner-cerros.webp', 'viaje/fotos/act/frey-agujas.webp', 'viaje/fotos/act/frey-laguna.webp', 'viaje/fotos/act/kayak.webp',
+  'viaje/fotos/act/lacar.webp', 'viaje/fotos/act/lopez.webp', 'viaje/fotos/act/mirador-bici.webp', 'viaje/fotos/act/pesca-costa.webp',
+  'viaje/fotos/act/pesca-rio.webp', 'viaje/fotos/act/playa.webp', 'viaje/fotos/act/puente.webp', 'viaje/fotos/act/rafting.webp',
+  'viaje/fotos/act/rio.webp', 'viaje/fotos/act/sendero.webp', 'viaje/fotos/act/sup.webp', 'viaje/fotos/act/traful-muelle.webp',
+  'viaje/fotos/act/traful-pesca.webp', 'viaje/fotos/angostura-2.webp', 'viaje/fotos/angostura-3.webp', 'viaje/fotos/angostura-3d.webp',
+  'viaje/fotos/angostura-4.webp', 'viaje/fotos/angostura-m.webp', 'viaje/fotos/angostura.webp', 'viaje/fotos/bariloche-2.webp',
+  'viaje/fotos/bariloche-3.webp', 'viaje/fotos/bariloche-3d.webp', 'viaje/fotos/bariloche-4.webp', 'viaje/fotos/bariloche-m.webp',
+  'viaje/fotos/bariloche.webp', 'viaje/fotos/falkner-2.webp', 'viaje/fotos/falkner-3.webp', 'viaje/fotos/falkner-3d.webp',
+  'viaje/fotos/falkner-4.webp', 'viaje/fotos/falkner-m.webp', 'viaje/fotos/falkner.webp', 'viaje/fotos/frey-2.webp', 'viaje/fotos/frey-3.webp',
+  'viaje/fotos/frey-3d.webp', 'viaje/fotos/frey-4.webp', 'viaje/fotos/frey-m.webp', 'viaje/fotos/frey.webp', 'viaje/fotos/sma-2.webp',
+  'viaje/fotos/sma-3.webp', 'viaje/fotos/sma-3d.webp', 'viaje/fotos/sma-4.webp', 'viaje/fotos/sma-m.webp', 'viaje/fotos/sma.webp',
+  'viaje/fotos/traful-2.webp', 'viaje/fotos/traful-3.webp', 'viaje/fotos/traful-3d.webp', 'viaje/fotos/traful-4.webp', 'viaje/fotos/traful-m.webp',
+  'viaje/fotos/traful.webp'
 ];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
