@@ -321,3 +321,28 @@ Diferencias que quedan: el relieve andino es más quebrado que el de EE.UU.; hay
 - Sonido de bosque: hoy hay viento y motor sintetizados, y arranca apagado.
 - Fotos propias para Pozones del Caleufú, Filo del Belvedere y Cerro Otto (usan una de la zona).
 - Colores reales de los autos.
+
+# Noche del 24/12/2026 (modo autónomo)
+
+## Parte 1 · Mapa y auto
+
+**Movimiento** (`tools/recorrido/medir-auto.mjs`, 12 viajes y un arrastre; "antes" es la versión de la fase 1):
+
+| | Antes | Ahora | Pedido |
+|---|---|---|---|
+| Duración San Martín → Traful | 0,4 s | 4,9 s | 2,5 a 6 s |
+| Duración San Martín → Falkner / todo el mapa | 0,4 / 0,4 s | 3,3 / 6,1 s | 2,5 a 6 s |
+| Velocidad en el primer cuadro (San Martín → Traful) | 280 u/s | 0,1 u/s | arranque suave |
+| Giro máximo | 1.183 °/s | 115 °/s | ≈120 °/s |
+| Deslizamiento lateral máximo | 90° | 3,6° | menos de 5° |
+| Ángulo máximo entre el frente y el avance | 180° (marcha atrás) | 3,6° | vuelta en U |
+| Rueda al piso, máximo | 1,58 u | 0,000 u | 0 |
+| Diferencia de trayectoria entre 30 y 60 fps | sin medir | 0,0000 u | 0 |
+| Arrastre: velocidad y giro máximos | sin límite | 37 u/s · 105 °/s | con tope |
+
+1 u = 1 km de la maqueta. Al cruzar bordes de lago angostos el auto pisa la banquina alisada: se separa hasta 0,5 u del agua dibujada.
+
+**Color:** saturación 0,475 y brillo 0,468 (referencia, medida igual: 0,507 y 0,538). **Celular:** 212.950 triángulos y 27 llamadas (tope 350.000 y 80). PC: 744.572 y 41.
+**Composición:** pines al costado de la ruta, nombre de cada destino sin choques, ayuda más chica que se cierra al primer arrastre, borde de tierra alisado en el horneado.
+**Sin medir:** cuadros por segundo en un celular real (este entorno no tiene GPU).
+Capturas en `docs/capturas/35-auto-y-mapa/`.

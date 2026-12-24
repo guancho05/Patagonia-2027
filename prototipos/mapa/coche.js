@@ -88,7 +88,7 @@ export function crearAndar({ ruta, agua = () => -9, sigma = 3.2 }) {
     /* Viaje a un destino: dura entre 2,5 y 6 s según la distancia */
     ir(t1) {
       t1 = lim(t1, 0, 1); meta = t1; if (Math.abs(t1 - e.t) * LARGO < 2) { return 0 }
-      const v0 = e.v; let a = 30; planear(t1, true, a); const s1 = P.L - LARGO_COLA, Lv = s1 - e.s, T = lim(1.9 + Lv * .036, 2.5, 5.75); let q = perfil(P, e.s, s1, v0, 200, a); while (q.T > T && a < 84) { a += 6; q = perfil(P, e.s, s1, v0, 200, a) }
+      const v0 = e.v; let a = 30; planear(t1, true, a); const s1 = P.L - LARGO_COLA, Lv = s1 - e.s, T = lim(1.9 + Lv * .036, 2.5, 5.75); let q = perfil(P, e.s, s1, v0, 200, a); while (q.T > T && a < 100) { a += 6; q = perfil(P, e.s, s1, v0, 200, a) }
       if (q.T < T) { let lo = 4, hi = 200; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; (perfil(P, e.s, s1, v0, m, a).T > T ? lo = m : hi = m) } q = perfil(P, e.s, s1, v0, hi, a) }
       // s(t) cada 1/240 s, con un promedio de 0,25 s para que la aceleración no salte
       const n = Math.ceil(q.T / PASO), s = new Float64Array(n + 1); let j = 0; for (let i = 0; i <= n; i++) { const t = i * PASO; while (j < q.t.length - 2 && q.t[j + 1] < t) j++; s[i] = (q.i0 + j + lim((t - q.t[j]) / (q.t[j + 1] - q.t[j] || 1), 0, 1)) * DS }

@@ -88,3 +88,6 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-11-23 | (rama `recorrido-3d`) | Fase 0 (v2) con la referencia de Route 66: plan en `docs/informe-recorrido.md` y en el artifact https://claude.ai/artifact/HL7Gj71o68WYX44ht7SPjW. Sin cambios en la web. Esperando OK. |
 | 2026-12-24 | `checkpoint/32-antes-mapa-y-estilo` | `recorrido-3d` con `main` traído, antes de la fase 1 del brief de Route 66. |
 | 2026-12-24 | (rama `recorrido-3d`) | Fase 1: prototipo del mapa 3D en `prototipos/31-mapa.html`. La web no cambia. Esperando OK. |
+| 2026-12-24 | `checkpoint/33-mapa-y-estilo-aprobado` | Fase 1 aprobada. |
+| 2026-12-24 | `checkpoint/34-antes-auto-y-mapa` | Antes de corregir el auto y el mapa. |
+| 2026-12-24 | `checkpoint/35-auto-y-mapa-listo` | Auto con trayectoria propia, color, nombres, 390 px y menos triángulos. |
