@@ -133,7 +133,7 @@ talla = h.copy()
 talla -= .22 * np.exp(-(d_lim / .16) ** 2)                 # límites grabados
 talla -= .35 * paso(-.22, .12, s_agua)                      # la orilla cae al agua
 talla += (n_fi * .020 + n_me * .05) * (1 - paso(-.2, 0, s_agua))
-F = 1.55   # la luz se dibuja más marcada que la malla, como los pliegues pintados de la referencia
+F = 1.12   # la luz se dibuja más marcada que la malla, como los pliegues pintados de la referencia
 gx, gz = np.gradient(talla, PX, axis=1) * F, np.gradient(talla, PX, axis=0) * F
 gx[agua > .5] = 0; gz[agua > .5] = 0
 inv = 1 / np.sqrt(gx ** 2 + gz ** 2 + 1)
@@ -160,27 +160,27 @@ matas = nd.gaussian_filter((cob == 20).astype(np.float32), 9)
 este = paso(-.15, .75, (Z / (LZ / 2)) + n_gr * .16 + (X / LX) * .55)          # estepa: al este y al noreste
 seco = np.clip(este * (1 - .75 * bosque) + .10 * n_me, 0, 1)
 alta = alt / 1000
-base = mez(mez(C('#5d7426'), C('#8b9a38'), paso(-1.1, 1.2, n_me)), C('#37531f'), paso(.25, .85, bosque + n_x * .07))
-base = mez(base, C('#b0a748'), paso(.5, 2.0, n_x) * .75 * (1 - bosque))
-est = mez(mez(C('#c98743'), C('#dba959'), paso(-1.2, 1.0, n_me)), C('#b45a2b'), paso(.0, 1.7, n_gr) * .85)
+base = mez(mez(C('#7f8a35'), C('#a9a94c'), paso(-1.1, 1.2, n_me)), C('#5d7030'), paso(.25, .85, bosque + n_x * .07))
+base = mez(base, C('#d2c06a'), paso(.5, 2.0, n_x) * .75 * (1 - bosque))
+est = mez(mez(C('#cb9258'), C('#e0b878'), paso(-1.2, 1.0, n_me)), C('#c27046'), paso(-.3, 1.5, n_gr) * .85)
 est = mez(est, C('#8d8a3c'), paso(.6, 1.9, n_x) * .55)
 col = mez(base, est, paso(.30, .66, seco))
 pend = np.hypot(gx, gz) / F
-col = mez(col, mez(C('#c79a63'), C('#a5764c'), paso(-1, 1, n_me)), paso(.38, .85, pend + n_fi * .06) * .60)        # laderas peladas
+col = mez(col, mez(C('#d3aa72'), C('#b58658'), paso(-1, 1, n_me)), paso(.38, .85, pend + n_fi * .06) * .52)        # laderas peladas
 roca = paso(1.55, 1.95, alta + n_me * .07 + pend * .10)
-col = mez(col, mez(C('#a98a6c'), C('#7c6a5a'), paso(-1, 1, n_fi + n_me)), roca * .92)
+col = mez(col, mez(C('#c0a07e'), C('#94806c'), paso(-1, 1, n_fi + n_me)), roca * .92)
 nieve = np.clip(paso(1.92, 2.22, alta + n_me * .06 - pend * .08) + hielo * .95, 0, 1)
 col = mez(col, C('#f4f0e6'), nieve)
 # manchas de pincel: dos tintas que cambian por parches, y grano grueso
 pinc = nd.gaussian_filter(np.sign(n_fi) * .5 + np.sign(ruido(60, 3, 12, .6)) * .5, 1.6)
 col *= (1 + pinc * .055 * (1 - nieve))[..., None]
 col = mez(col, C('#efcb86') * 1.0, loma * .45 * (1 - nieve))                 # filos iluminados
-col *= (1 - np.clip(oc, 0, 1) * .55)[..., None]
-col = mez(col, col * np.array([.42, .40, .47], np.float32), som * .85)
+col *= (1 - np.clip(oc, 0, 1) * .36)[..., None]
+col = mez(col, col * np.array([.42, .40, .47], np.float32), som * .55)
 rio = nd.gaussian_filter(rios.astype(np.float32), .8); col = mez(col, C('#3f86c9'), np.clip(rio * 1.2, 0, 1) * (1 - paso(-.1, .1, s_agua)))
 col = mez(col, C('#2a1a10'), np.exp(-(d_lim / .15) ** 2) * .88)               # surcos de los límites
 col = mez(col, C('#4a2d1a'), paso(-.42, -.02, s_agua) * .72)                  # barranca
-g = col.mean(-1, keepdims=True); col = np.clip(g + (col - g) * 1.14, 0, 1)
+g = col.mean(-1, keepdims=True); col = np.clip(g + (col - g) * 1.0, 0, 1)
 Image.fromarray((col * 255).astype(np.uint8)).save(OUT + '/color.webp', quality=84, method=5)
 Image.fromarray((col * 255).astype(np.uint8)).resize((2048, TH // 2), Image.LANCZOS).save(OUT + '/color-m.webp', quality=82, method=5)
 nn = ((nor * .5 + .5) * 255).round().astype(np.uint8)

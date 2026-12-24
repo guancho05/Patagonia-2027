@@ -21,7 +21,7 @@ class Malla {   // junta triángulos con color y normal por vértice
 
 /* Ciprés: ramas caídas en pisos, puntas claras y corazón oscuro. Altura 1 */
 export function cipres(semilla, pisos = 17, ramas = 10) {
-  const r = azar(semilla), m = new Malla(), osc = C('#0f1a0b'), med = C('#36501a'), cla = C('#a9bd48');
+  const r = azar(semilla), m = new Malla(), osc = C('#0a0f08'), med = C('#2c3d1d'), cla = C('#b4bf62');
   m.tronco(.2, .028, .024, C('#4a2f1c'));
   for (let i = 0; i < pisos; i++) {
     const t = i / (pisos - 1), y = .13 + t * .83, R = (.23 * Math.pow(1 - t, .78) + .016) * (.82 + r() * .34), n = Math.max(5, Math.round(ramas * (1 - t * .45)));
@@ -38,8 +38,8 @@ export function cipres(semilla, pisos = 17, ramas = 10) {
 }
 
 /* Coihue y lenga: copa de almohadillas sobre ramas. forma: 'lenga' (redonda) o 'coihue' (en mesetas) */
-export function copa(semilla, forma, cant = 34) {
-  const r = azar(semilla), m = new Malla(), osc = C('#10180a'), med = C(forma === 'lenga' ? '#46591c' : '#33491a'), cla = C(forma === 'lenga' ? '#a3a840' : '#7f9438');
+export function copa(semilla, forma, cant = 58) {
+  const r = azar(semilla), m = new Malla(), osc = C('#0b1008'), med = C(forma === 'lenga' ? '#2f3a17' : '#263316'), cla = C(forma === 'lenga' ? '#b3b25c' : '#95a04e');
   const tr = C('#4b3322'); m.tronco(.36, .036, .026, tr, 0, 0, .02, 0);
   for (let i = 0; i < 5; i++) { const a = i * 1.257 + r(); m.tronco(.22, .020, .009, tr, .02, 0, Math.cos(a) * .2, Math.sin(a) * .2, .30) }
   const ico = new THREE.IcosahedronGeometry(1, 0).attributes.position, cen = V(0, .62, 0);
@@ -47,14 +47,14 @@ export function copa(semilla, forma, cant = 34) {
     const u = (i + .5) / cant, fi = i * 2.39996 + r() * .5; let c;
     if (forma === 'coihue') { const piso = i % 4, R = [.34, .30, .22, .10][piso] * Math.sqrt(.25 + r() * .8); c = V(Math.cos(fi) * R + (piso % 2 ? .05 : -.04), .43 + piso * .155 + r() * .03, Math.sin(fi) * R) }
     else { const y = 1 - 1.62 * u, q = Math.sqrt(Math.max(0, 1 - y * y)); c = V(Math.cos(fi) * q * .33, .62 + y * .27, Math.sin(fi) * q * .33).add(V((r() - .5) * .05, (r() - .5) * .05, (r() - .5) * .05)) }
-    const s = (.105 + r() * .05) * (forma === 'coihue' ? 1.08 : 1), out = c.clone().sub(cen).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), out.clone().add(V(0, forma === 'coihue' ? 2.2 : .75, 0)).normalize());
+    const s = (.078 + r() * .038) * (forma === 'coihue' ? 1.1 : 1), out = c.clone().sub(cen).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), out.clone().add(V(0, forma === 'coihue' ? 2.2 : .75, 0)).normalize());
     const h = Math.min(1, Math.max(0, (c.y - .36) / .56)), tono = r() * .3;
     for (let k = 0; k < 60; k += 3) {
       const v = [0, 1, 2].map(j => V(ico.getX(k + j), ico.getY(k + j), ico.getZ(k + j)));
       if (v[0].y + v[1].y + v[2].y < -1.2) continue;
       const pos = v.map(p => p.clone().multiply(V(s * 1.12, s * .50, s * 1.12)).applyQuaternion(q).add(c));
       const nor = v.map(p => p.clone().applyQuaternion(q).multiplyScalar(.8).add(out.clone().multiplyScalar(.55)).add(V(0, .25, 0)).normalize());
-      const col = v.map(p => mezcla(osc, mezcla(med, cla, h * .55 + tono), (p.y * .5 + .5) * (.35 + h * .8)));
+      const col = v.map(p => mezcla(osc, mezcla(med, cla, h * .55 + tono), (p.y * .5 + .5) * (.12 + h * .95)));
       m.tri(...pos, ...nor, ...col);
     }
   }
@@ -95,7 +95,7 @@ export function pin(tipo, chico) {
   const e = new THREE.Shape(), R = .5;               // arriba redondo, abajo en punta
   e.moveTo(0, 0); e.quadraticCurveTo(.05, .03, .12, .10); e.lineTo(.43, .40); e.quadraticCurveTo(.5, .47, R, .62); e.absarc(0, .72, R, -.10, Math.PI + .10); e.quadraticCurveTo(-.5, .47, -.43, .40); e.lineTo(-.12, .10); e.quadraticCurveTo(-.05, .03, 0, 0);
   const g = new THREE.ExtrudeGeometry(e, { depth: .07, bevelEnabled: true, bevelThickness: .025, bevelSize: .025, bevelSegments: 3, curveSegments: 28 }); g.translate(0, 0, -.035);
-  const gr = new THREE.Group(), base = new THREE.MeshStandardMaterial({ color: chico ? '#4b3b31' : '#a8291c', roughness: .62, metalness: .0 }), rel = new THREE.MeshStandardMaterial({ color: chico ? '#d9cdb4' : '#fbeecb', roughness: .7, emissive: chico ? '#000' : '#5a4a2a', emissiveIntensity: .35 });
+  const gr = new THREE.Group(), base = new THREE.MeshStandardMaterial({ color: chico ? '#4b3b31' : '#a8291c', roughness: .62, emissive: chico ? '#4b3b31' : '#a8291c', emissiveIntensity: chico ? .16 : .38 }), rel = new THREE.MeshStandardMaterial({ color: chico ? '#d9cdb4' : '#fbeecb', roughness: .7, emissive: chico ? '#d9cdb4' : '#fbeecb', emissiveIntensity: chico ? .20 : .42 });
   gr.add(new THREE.Mesh(g, base));
   const ig = new THREE.ExtrudeGeometry((ICONOS[tipo] || ICONOS.cartel)(), { depth: .035, bevelEnabled: true, bevelThickness: .01, bevelSize: .008, bevelSegments: 2, curveSegments: 14 });
   for (const s of [0, Math.PI]) { const i = new THREE.Mesh(ig, rel); i.scale.setScalar(.66); i.position.set(0, .71, 0); i.rotation.y = s; i.translateZ(.058); gr.add(i) }

@@ -11,10 +11,10 @@ uniform sampler2D tRuido; uniform float tiempo;
 vec3 aguaColor(vec2 p, float orilla){                          // orilla: km hasta la costa
   float t=tiempo; vec2 w=(texture2D(tRuido,p*.011+vec2(t*.0011,-t*.0008)).rg-.5)*2., w2=(texture2D(tRuido,p*.031-vec2(t*.0016,t*.0007)).gb-.5)*2.;
   float a=texture2D(tRuido,p*.0065+w*.05).r, b=texture2D(tRuido,p*vec2(.022,.030)+w*.10).g, c=texture2D(tRuido,p*vec2(.10,.14)+w2*.12).b;
-  vec3 col=mix(vec3(.018,.110,.42),vec3(.040,.245,.72),smoothstep(.30,.66,a*.6+b*.4)); col=mix(col,vec3(.11,.42,.88),smoothstep(.52,.78,b*.6+c*.4)*.55); col*=.90+.22*c;
-  vec2 q=p*.050+w*.16+w2*.045; float r1=abs(texture2D(tRuido,q).r-.5), r2=abs(texture2D(tRuido,q*1.9+.37).g-.5);
-  float zona=smoothstep(.50,.66,texture2D(tRuido,p*.019+vec2(-t*.0012,.3)).b+.10*w2.x), corte=smoothstep(.44,.56,texture2D(tRuido,p*.21+w*.2).r);
-  float tr=max(smoothstep(.022,.006,r1)*zona, smoothstep(.030,.008,r2)*zona*.85)*corte;
+  vec3 col=mix(vec3(.022,.135,.50),vec3(.050,.270,.80),smoothstep(.30,.66,a*.6+b*.4)); col=mix(col,vec3(.15,.47,.93),smoothstep(.52,.78,b*.6+c*.4)*.55); col*=.90+.22*c;
+  vec2 q=p*.034+w*.13+w2*.050; float r1=abs(texture2D(tRuido,q).r-.5), r2=abs(texture2D(tRuido,q*1.9+.37).g-.5);
+  float zona=smoothstep(.44,.60,texture2D(tRuido,p*.019+vec2(-t*.0012,.3)).b+.10*w2.x), corte=smoothstep(.45,.55,texture2D(tRuido,p*.13+w*.2).r);
+  float tr=max(smoothstep(.034,.012,r1)*zona, smoothstep(.040,.014,r2)*zona*.85)*corte;
   float cr=smoothstep(.40,.15,orilla)*smoothstep(.03,.12,orilla)*smoothstep(.42,.60,texture2D(tRuido,p*.16+t*.004).g);
   return mix(col,vec3(.93,.96,1.),clamp(tr*.95+cr*.42,0.,1.)); }
 `;
@@ -95,7 +95,7 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   // ---------- agua de alrededor
   { const m = new THREE.MeshLambertMaterial(); m.onBeforeCompile = s => {
       Object.assign(s.uniforms, comun); s.vertexShader = 'varying vec3 vP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=(modelMatrix*vec4(position,1.)).xyz;');
-      s.fragmentShader = 'uniform sampler2D tDist; varying vec3 vP;\n' + AGUA + s.fragmentShader.replace('#include <map_fragment>', `vec2 uvM=vP.xz/vec2(${LX.toFixed(3)},${LZ.toFixed(3)})+.5; float o=-(texture2D(tDist,clamp(uvM,.001,.999)).g*2.-1.)*${D.rangoBorde.toFixed(1)}; vec2 f=max(abs(uvM-.5)-.5,0.)*vec2(${LX.toFixed(1)},${LZ.toFixed(1)}); o+=length(f); vec3 ag=aguaColor(vP.xz,max(o,0.)); diffuseColor.rgb=ag*mix(.42,1.,smoothstep(-.2,2.2,o));`) };
+      s.fragmentShader = 'uniform sampler2D tDist; varying vec3 vP;\n' + AGUA + s.fragmentShader.replace('#include <map_fragment>', `vec2 uvM=vP.xz/vec2(${LX.toFixed(3)},${LZ.toFixed(3)})+.5; float o=-(texture2D(tDist,clamp(uvM,.001,.999)).g*2.-1.)*${D.rangoBorde.toFixed(1)}; vec2 f=max(abs(uvM-.5)-.5,0.)*vec2(${LX.toFixed(1)},${LZ.toFixed(1)}); o+=length(f); vec3 ag=aguaColor(vP.xz,max(o,0.)); diffuseColor.rgb=ag*mix(.45,1.25,smoothstep(-.2,2.2,o));`) };
     const s = new THREE.Mesh(new THREE.PlaneGeometry(900, 620), m); s.rotation.x = -Math.PI / 2; s.position.y = BASE; s.receiveShadow = true; E.add(s) }
 
   // ---------- ruta
@@ -104,40 +104,40 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   const piso = (x, z, r) => { let h = -9; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * .7, r * .7], [-r * .7, -r * .7], [r * .7, -r * .7], [-r * .7, r * .7]]) h = Math.max(h, alto(x + a, z + b)); return h };
   const cinta = (pts, r, eleva) => { let ys = pts.map(p => piso(p[0], p[1], r * 1.2) + eleva); for (let k = 0; k < 3; k++) ys = ys.map((y, i) => Math.max(y, (ys[Math.max(0, i - 1)] + y + ys[Math.min(ys.length - 1, i + 1)]) / 3)); return pts.map((p, i) => new THREE.Vector3(p[0], ys[i], p[1])) };
   const NR = 1400, rutaP = pulir(D.ruta, .85, NR), ruta3 = cinta(rutaP, .42, .12), mRuta = new THREE.MeshStandardMaterial({ color: '#b32a1b', roughness: .55, emissive: '#7d160b', emissiveIntensity: .55 });
-  { const p = [], id = [], K = 8; ruta3.forEach((v, i) => { const a = ruta3[Math.max(0, i - 1)], b = ruta3[Math.min(NR, i + 1)], t = b.clone().sub(a).setY(0).normalize(), n = new THREE.Vector3(-t.z, 0, t.x); for (let k = 0; k <= K; k++) { const g = k / K * Math.PI; p.push(v.x + n.x * Math.cos(g) * .50, v.y - .16 + Math.sin(g) * .40, v.z + n.z * Math.cos(g) * .50) } if (i) for (let k = 0; k < K; k++) { const o = (i - 1) * (K + 1) + k; id.push(o, o + 1, o + K + 1, o + 1, o + K + 2, o + K + 1) } });
+  { const p = [], id = [], K = 8; ruta3.forEach((v, i) => { const a = ruta3[Math.max(0, i - 1)], b = ruta3[Math.min(NR, i + 1)], t = b.clone().sub(a).setY(0).normalize(), n = new THREE.Vector3(-t.z, 0, t.x); for (let k = 0; k <= K; k++) { const g = k / K * Math.PI; p.push(v.x + n.x * Math.cos(g) * .33, v.y - .16 + Math.sin(g) * .32, v.z + n.z * Math.cos(g) * .33) } if (i) for (let k = 0; k < K; k++) { const o = (i - 1) * (K + 1) + k; id.push(o, o + 1, o + K + 1, o + 1, o + K + 2, o + K + 1) } });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(id); g.computeVertexNormals(); const m = new THREE.Mesh(g, mRuta); m.material.side = THREE.DoubleSide; m.receiveShadow = true; E.add(m) }
   const freyP = pulir(D.frey, .25, 200), LF = freyP.reduce((s, p, i) => i ? s + Math.hypot(p[0] - freyP[i - 1][0], p[1] - freyP[i - 1][1]) : 0, 0);
-  { const n = Math.round(LF / 1.0), g = new THREE.SphereGeometry(.36, 10, 8), m = new THREE.InstancedMesh(g, mRuta, n + 1), o = new THREE.Object3D(); for (let i = 0; i <= n; i++) { const p = freyP[Math.round(i / n * 200)]; o.position.set(p[0], piso(p[0], p[1], .3) + .12, p[1]); o.scale.set(1, .7, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix) } E.add(m) }
+  { const n = Math.round(LF / .85), g = new THREE.SphereGeometry(.27, 10, 8), m = new THREE.InstancedMesh(g, mRuta, n + 1), o = new THREE.Object3D(); for (let i = 0; i <= n; i++) { const p = freyP[Math.round(i / n * 200)]; o.position.set(p[0], piso(p[0], p[1], .3) + .12, p[1]); o.scale.set(1, .7, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix) } E.add(m) }
   // avance (0 a 1) de cada parada sobre la ruta
   const cerca = k => { const q = D.paradas[k]; let m = 1e9, r = 0; rutaP.forEach((p, i) => { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (d < m) { m = d; r = i } }); return r / NR };
 
   // ---------- pines
   const pines = [], adentro = (x, z) => { let [, b] = distD(x, z); for (let i = 0; i < 80 && b < 3; i++) { const d = Math.hypot(x, z) || 1; x -= x / d * .8; z -= z / d * .8; b = distD(x, z)[1] } return [x, z] };
-  const poner = (k, chico, i) => { let q = D.paradas[k === 'sma' && !chico ? 'sma' : k]; const [x, z] = adentro(q[0], q[1]), g = pin(chico ? 'cartel' : k, chico), e = chico ? 5.3 : 8.2; g.scale.setScalar(e); g.position.set(x, piso(x, z, .5), z); E.add(g); manchaS(x, z, chico ? 6.4 : 10, chico ? 1.7 : 2.7); pines.push({ id: k, chico, g, e, x, z, fase: i * 1.37 + (chico ? .4 : 0), sube: 0, objetivo: 0 }) };
+  const poner = (k, chico, i) => { let q = D.paradas[k === 'sma' && !chico ? 'sma' : k]; const [x, z] = adentro(q[0], q[1]), g = new THREE.Group(), eje = pin(chico ? 'cartel' : k, chico), e = chico ? 5.2 : 7.8; g.add(eje); g.rotation.x = -.62; g.scale.setScalar(e); g.position.set(x, piso(x, z, .5), z); E.add(g); manchaS(x, z, chico ? 6.4 : 10, chico ? 1.7 : 2.7); pines.push({ id: k, chico, g, eje, e, x, z, fase: i * 1.37 + (chico ? .4 : 0), sube: 0, objetivo: 0 }) };
   destinos.forEach((k, i) => poner(k, false, i)); desvios.forEach((k, i) => poner(k, true, i));
   tSombra.needsUpdate = true;
 
   // ---------- árboles, piedras y matas
   const az = azar(41), puestos = [], cumbres = ['lanin', 'tronador'].map(k => D.paradas[k]);
   const tapa = (x, z, h) => {            // ¿un árbol de altura h en (x,z) taparía la ruta, un pin o una cumbre?
-    for (let i = 0; i <= NR; i += 6) { const dx = Math.abs(rutaP[i][0] - x), dz = z - rutaP[i][1]; if (dx < 2.3 && dz > -2.3 && dz < h * .95) return true }
+    for (let i = 0; i <= NR; i += 6) { const dx = Math.abs(rutaP[i][0] - x), dz = z - rutaP[i][1]; if ((dx < 3 && dz > -3 && dz < h * .85) || (i < 30 && dx < 6 && dz > -5 && dz < 11)) return true }
     for (let i = 0; i <= 200; i += 10) { const dx = Math.abs(freyP[i][0] - x), dz = z - freyP[i][1]; if (dx < 2.6 && dz > -2 && dz < h * .95) return true }
     for (const p of pines) { const dx = Math.abs(p.x - x), dz = z - p.z; if (dx < p.e * .62 && dz > -p.e * .5 && dz < h * .8) return true }
     for (const c of cumbres) if (Math.hypot((c[0] - x) / 11, (z - c[1]) / (z > c[1] ? 13 : 7)) < 1) return true;
     return false };
-  const sep = celular ? 4.6 : 3.7, tope = celular ? 260 : 520, tipos = { cip: [], coi: [], len: [] };
+  const sep = celular ? 5.4 : 4.6, tope = celular ? 190 : 300, tipos = { cip: [], coi: [], len: [] };
   for (const [x, z, p, este] of D.arboles) {
-    if (puestos.length >= tope) break; const grupo = .72 + .5 * Math.sin(x * .13 + 1.3) * Math.sin(z * .17 + .4), s = sep * (1.25 - .35 * p) * (1.32 - grupo * .5); if (puestos.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < s * s)) continue;
+    if (puestos.length >= tope) break; const grupo = Math.sin(x * .085 + 1.9) * Math.sin(z * .13 + .4) + .55 * Math.sin(x * .21 + z * .16) - z * .007; if (grupo < .08 && az() < .92) continue; const s = sep * (grupo > .5 ? .74 : grupo > .1 ? 1 : 1.5); if (puestos.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < s * s)) continue;
     const u = az(), t = u < .46 + este * .25 ? 'cip' : u < .76 ? 'len' : 'coi', h = (t === 'cip' ? 6.2 + az() * 3.6 : 4.6 + az() * 2.0) * (.86 + .22 * p); if (tapa(x, z, h)) continue;
     let ag = 0; for (let d = 1.5; d < h * .9; d += 1.3) if (distD(x, z - d)[0] > 0) ag++; if (ag > 1 && az() < .72) continue;      // que no escondan los lagos
     if (distD(x, z)[1] < 1.6) continue; puestos.push([x, z]); tipos[t].push([x, z, h]);
   }
   const mA = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), O = new THREE.Object3D(), col = new THREE.Color();
-  mA.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal=normalize(vNormal);') };   // las dos caras con la misma luz
+  mA.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal=normalize(vNormal+vec3(0.,1e-4,1e-4));') };   // las dos caras con la misma luz
   const sembrar = (geos, lista, f) => geos.forEach((g, k) => { const l = lista.filter((_, i) => i % geos.length === k); if (!l.length) return; const m = new THREE.InstancedMesh(g, mA, l.length); l.forEach((q, i) => { f(q); O.updateMatrix(); m.setMatrixAt(i, O.matrix); const v = .84 + az() * .36; m.setColorAt(i, col.setRGB(v * (1 + (az() - .5) * .16), v, v * .94)) }); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; E.add(m) });
-  const arbol = q => { O.position.set(q[0], alto(q[0], q[1]) - .12, q[1]); O.rotation.set((az() - .5) * .10, az() * 6.28, (az() - .5) * .10); O.scale.set(q[2] * (.95 + az() * .25), q[2], q[2] * (.95 + az() * .25)) };
+  const arbol = q => { O.position.set(q[0], alto(q[0], q[1]) - .12, q[1]); O.rotation.set(-.30 + (az() - .5) * .10, az() * 6.28, (az() - .5) * .10, 'XYZ'); O.scale.set(q[2] * (.95 + az() * .25), q[2], q[2] * (.95 + az() * .25)) };
   const den = celular ? .7 : 1;
-  sembrar([cipres(3, 17 * den | 0, 10), cipres(8, 15 * den | 0, 10), cipres(21, 19 * den | 0, 9)], tipos.cip, arbol); sembrar([copa(9, 'coihue', 40 * den | 0), copa(14, 'coihue', 44 * den | 0)], tipos.coi, arbol); sembrar([copa(4, 'lenga', 40 * den | 0), copa(6, 'lenga', 34 * den | 0)], tipos.len, arbol);
+  sembrar([cipres(3, 17 * den | 0, 10), cipres(8, 15 * den | 0, 10), cipres(21, 19 * den | 0, 9)], tipos.cip, arbol); sembrar([copa(9, 'coihue', 60 * den | 0), copa(14, 'coihue', 66 * den | 0)], tipos.coi, arbol); sembrar([copa(4, 'lenga', 64 * den | 0), copa(6, 'lenga', 56 * den | 0)], tipos.len, arbol);
   const suelto = (n, f) => { const l = []; for (let i = 0; i < n * 6 && l.length < n; i++) { const x = (az() - .5) * LX, z = (az() - .5) * LZ, [a, b] = distD(x, z); if (a > -.7 || b < 1.4 || tapa(x, z, 1)) continue; if (f(x, z)) l.push([x, z]) } return l };
   sembrar([piedra(2), piedra(5), piedra(11)], suelto(celular ? 70 : 150, () => true), q => { O.position.set(q[0], alto(...q) - .05, q[1]); O.rotation.set(0, az() * 6.28, (az() - .5) * .5); O.scale.setScalar(.38 + az() * az() * .85) });
   sembrar([coiron(3), coiron(7)], suelto(celular ? 110 : 240, (x, z) => z > -12 || az() < .25), q => { O.position.set(q[0], alto(...q) - .05, q[1]); O.rotation.set(0, az() * 6.28, 0); O.scale.setScalar(1.1 + az() * 1.1) });
@@ -160,8 +160,8 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
     coche.position.set(p.x, yAuto + .1, p.z); coche.rotation.y = est.rumbo; uAuto.value.set(p.x, p.z, Math.cos(est.rumbo), -Math.sin(est.rumbo));
     const v = (est.meta - est.avance) * 60; coche.rotation.z = lim(v * .01, -.03, .03); autos[cual].children.forEach(o => { if (o.userData.rueda) o.rotation.z -= v * dt * 6 });
     // encuadre: toda la maqueta o cerca del auto
-    const asp = est.w / est.h, k = est.zoom, vert = asp < 1, ancho0 = vert ? 96 : 208, ancho1 = vert ? 64 : 112, ancho = ancho0 + (ancho1 - ancho0) * k, inc = THREE.MathUtils.lerp(56, 49, k) * Math.PI / 180;
-    const tx = THREE.MathUtils.lerp(lim(p.x * .06, -5, 5) - 1, lim(p.x, -LX / 2 + ancho * .36, LX / 2 - ancho * .36), vert ? 1 : k), tz = THREE.MathUtils.lerp(vert ? 2 : 5.5, lim(p.z, -26, 24), k);
+    const asp = est.w / est.h, k = est.zoom, vert = asp < 1, ancho0 = vert ? 92 : 200, ancho1 = vert ? 62 : 108, ancho = ancho0 + (ancho1 - ancho0) * k, inc = THREE.MathUtils.lerp(66, 54, k) * Math.PI / 180;
+    const tx = THREE.MathUtils.lerp(lim(p.x * .06, -5, 5) - 1, lim(p.x, -LX / 2 + ancho * .36, LX / 2 - ancho * .36), vert ? 1 : k), tz = THREE.MathUtils.lerp(vert ? 2 : 6, lim(p.z, -26, 24), k);
     est.foco.lerp(new THREE.Vector3(tx, 0, tz), est.listo ? 1 - Math.exp(-dt * 4) : 1); est.listo = true;
     const dist = ancho / 2 / (Math.tan(cam.fov / 2 * Math.PI / 180) * asp); cam.position.set(est.foco.x, est.foco.y + Math.sin(inc) * dist, est.foco.z + Math.cos(inc) * dist); cam.lookAt(est.foco); cam.updateMatrixWorld();
   };
@@ -170,20 +170,20 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   const rt = new THREE.WebGLRenderTarget(4, 4, { samples: celular ? 2 : 4, type: THREE.HalfFloatType }), FS = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const mF = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: rt.texture }, px: { value: new THREE.Vector2() }, radio: { value: 1 }, foco: { value: .5 }, banda: { value: .2 } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',
     fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float radio,foco,banda; varying vec2 v; const int N=${celular ? 16 : 40};
-    void main(){ float d=v.y-foco; float r=radio*smoothstep(banda,banda+.40,abs(d))*(d>0.?1.:.86); vec3 c=texture2D(t,v).rgb;
+    void main(){ float d=v.y-foco; float r=radio*smoothstep(banda,banda+.40,abs(d))*(d>0.?1.:.86); vec3 c=clamp(texture2D(t,v).rgb,0.,20.);
       if(r>.4){ vec3 s=c; float w=1.; float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*6.283*${celular ? '1.' : '.15'};
-        for(int i=0;i<N;i++){ float k=sqrt((float(i)+.5)/float(N)), a=float(i)*2.39996+g; vec3 q=texture2D(t,v+vec2(cos(a),sin(a))*k*r*px).rgb; float l=dot(q,vec3(.3,.6,.1)); float p=1.+smoothstep(.45,1.1,l)*3.2; s+=q*p; w+=p; } c=s/w; }
-      c=max(c,0.); float L=dot(c,vec3(.3,.59,.11)); c=mix(vec3(L),c,1.10); c=c/(1.+c*.16); c*=vec3(1.05,1.0,.92);                                // tono cálido
+        for(int i=0;i<N;i++){ float k=sqrt((float(i)+.5)/float(N)), a=float(i)*2.39996+g; vec3 q=texture2D(t,v+vec2(cos(a),sin(a))*k*r*px).rgb; if(!(q.r<20.)) continue; float l=dot(q,vec3(.3,.6,.1)); float p=1.+smoothstep(.45,1.1,l)*3.2; s+=q*p; w+=p; } c=s/w; }
+      c=clamp(c,0.,20.)*1.20; float L=dot(c,vec3(.3,.59,.11)); c=mix(vec3(L),c,1.0); c=c/(1.+c*.16); c*=vec3(1.05,1.0,.92);                                // tono cálido
       vec2 q=v-.5; c*=1.-smoothstep(.28,.86,length(q*vec2(.95,1.05)))*.42; c=mix(c,c*vec3(.80,.78,.86)+vec3(.012,.010,.012),smoothstep(.30,.0,v.y)*.55);
-      c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); c=mix(c,c*c*(3.-2.*c),.16)+vec3(.010,.007,.0); gl_FragColor=vec4(c,1.); }` });
+      c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); c=mix(c,c*c*(3.-2.*c),.16)+vec3(.020,.015,.004); gl_FragColor=vec4(c,1.); }` });
   const esc = new THREE.Scene(); esc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mF));
-  const medir = () => { const w = lienzo.clientWidth || 1, h = lienzo.clientHeight || 1; est.w = w; est.h = h; R.setPixelRatio(dpr); R.setSize(w, h, false); rt.setSize(Math.round(w * dpr), Math.round(h * dpr)); cam.aspect = w / h; cam.updateProjectionMatrix(); mF.uniforms.px.value.set(1 / (w * dpr), 1 / (h * dpr)); mF.uniforms.radio.value = lim(w / 1440, .62, 1.3) * 9.5 * dpr };
+  const medir = () => { const w = lienzo.clientWidth || 1, h = lienzo.clientHeight || 1; est.w = w; est.h = h; R.setPixelRatio(dpr); R.setSize(w, h, false); rt.setSize(Math.round(w * dpr), Math.round(h * dpr)); cam.aspect = w / h; cam.updateProjectionMatrix(); mF.uniforms.px.value.set(1 / (w * dpr), 1 / (h * dpr)); mF.uniforms.radio.value = lim(w / 1440, .62, 1.3) * 8.2 * dpr };
   medir(); new ResizeObserver(() => { medir(); if (quieto) cuadro(.016) }).observe(lienzo);
   const V = new THREE.Vector3(), proy = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x * .5 + .5) * est.w, (-V.y * .5 + .5) * est.h] };
   let sobre = null, alCuadro = null;
   const cuadro = dt => {
     reloj.value += quieto ? 0 : dt; ubicar(dt);
-    for (const p of pines) { p.objetivo = sobre === p.id ? 1 : 0; p.sube += (p.objetivo - p.sube) * (1 - Math.exp(-dt * 9)); if (!quieto) p.fase += dt * (.62 + (p.chico ? .1 : 0)) * (1 - p.sube); const s = Math.sin(p.fase) * 1.25, frente = 0; p.g.rotation.y = s * (1 - p.sube) + frente * p.sube; p.g.position.y = piso(p.x, p.z, .5) + p.sube * .9 + (quieto ? 0 : Math.sin(p.fase * 1.7) * .05); p.g.scale.setScalar(p.e * (1 + p.sube * .14)) }
+    for (const p of pines) { p.objetivo = sobre === p.id ? 1 : 0; p.sube += (p.objetivo - p.sube) * (1 - Math.exp(-dt * 9)); if (!quieto) p.fase += dt * (.62 + (p.chico ? .1 : 0)) * (1 - p.sube); const s = Math.sin(p.fase) * 1.25, frente = 0; p.eje.rotation.y = s * (1 - p.sube) + frente * p.sube; p.g.position.y = piso(p.x, p.z, .5) + p.sube * .9 + (quieto ? 0 : Math.sin(p.fase * 1.7) * .05); p.g.scale.setScalar(p.e * (1 + p.sube * .14)) }
     const yF = proy(est.foco.x, 0, est.foco.z)[1] / est.h; mF.uniforms.foco.value = 1 - THREE.MathUtils.lerp(.55, lim(proy(coche.position.x, coche.position.y, coche.position.z)[1] / est.h, .36, .62), est.zoom); mF.uniforms.banda.value = est.w < est.h ? .16 : .13;
     R.setRenderTarget(rt); R.render(E, cam); R.setRenderTarget(null); R.render(esc, FS);
     if (alCuadro) alCuadro(pines.map(p => { const e = p.e, a = proy(p.x, p.g.position.y + e * .71, p.z), b = proy(p.x, p.g.position.y + e * 1.22, p.z); return { id: p.id, x: a[0], y: a[1], r: Math.max(14, (a[1] - b[1]) * 1.15), z: p.z } }));
@@ -196,7 +196,7 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   return {
     pines, est, D, renderer: R, cerca,
     avanzar(d) { est.meta = lim(est.meta + d, 0, 1); if (est.zoomMeta < .6 && !est.lejos) est.zoomMeta = 1 }, ir(t) { est.meta = lim(t, 0, 1) }, acercar(z) { est.zoomMeta = lim(z, 0, 1) },
-    kmPorPixel() { return (est.w < est.h ? 80 : THREE.MathUtils.lerp(208, 112, est.zoom)) / est.w },
+    kmPorPixel() { return (est.w < est.h ? 80 : THREE.MathUtils.lerp(200, 108, est.zoom)) / est.w },
     senalar(id) { sobre = id }, alCuadro(f) { alCuadro = f }, cuadro, saltar() { ubicar(30); ubicar(30) },
     cambiarAuto(k) { cual = k; for (const n in autos) autos[n].visible = n === k }, autoActual: () => cual,
     girarPines(f) { pines.forEach((p, i) => p.fase = f + i * 1.37) },

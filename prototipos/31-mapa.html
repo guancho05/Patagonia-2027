@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Patagonia 2027 · Mapa 3D</title>
+<meta name="claude:search" content="Maqueta 3D interactiva de la Ruta de los 7 Lagos, de San Martín de los Andes a Bariloche. Se arrastra el mapa y el auto avanza por la ruta; los pines abren una postal de cada destino. Prototipo de una web de viaje con estética de diorama pintado.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="mapa/fuentes/Barlow-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Titulo;src:url(mapa/fuentes/LeagueSpartan-900.woff2);font-weight:900;font-display:swap}
+@font-face{font-family:Numero;src:url(mapa/fuentes/Barlow-800.woff2);font-weight:800;font-display:swap}
+@font-face{font-family:Script;src:url(mapa/fuentes/Norican-400.woff2);font-display:swap}
+@font-face{font-family:Ancha;src:url(mapa/fuentes/KronaOne-400.woff2);font-display:swap}
+@font-face{font-family:Texto;src:url(mapa/fuentes/Outfit.woff2);font-weight:400 900;font-display:swap}
+:root{--papel:#f4edd5;--papel2:#ebe5d0;--claro:#faf5e6;--oscuro:#c1b79d;--tinta:#4b3d2e;--celda:#3d3125;--rojo:#9d2f23;--entra:cubic-bezier(.8,0,1,1);--sale:cubic-bezier(0,0,.2,1);--iyv:cubic-bezier(.33,0,.2,1);--barra:60px}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0c0b0a;overflow:hidden;overscroll-behavior:none}
+body{font:500 14px/1.35 Texto,system-ui,sans-serif;color:var(--tinta);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--celda)}
+.marco{position:fixed;inset:0;border-radius:0 0 16px 16px;overflow:hidden;background:var(--papel2)}
+#lienzo{position:absolute;inset:var(--barra) 0 0;width:100%;height:calc(100% - var(--barra));display:block;touch-action:none;cursor:grab;outline-offset:-6px}
+#lienzo.agarra{cursor:grabbing}
+.grano{position:absolute;inset:-128px;pointer-events:none;z-index:50;opacity:.13;mix-blend-mode:overlay;animation:grano .8s steps(1) infinite}
+@keyframes grano{0%{transform:none}20%{transform:translate(-61px,37px)}40%{transform:translate(43px,-71px)}60%{transform:translate(-23px,-47px)}80%{transform:translate(67px,53px)}}
+/* barra */
+.barra{position:absolute;inset:0 0 auto;height:var(--barra);background:var(--papel);display:flex;align-items:stretch;z-index:20;text-transform:uppercase;font-weight:800;font-size:11.5px;letter-spacing:.01em}
+.marca{display:flex;align-items:center;padding:0 24px;font:900 20px/1 Titulo;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+.marca span{padding-top:.24em}.marca b{font:800 19px/1 Numero;letter-spacing:0;margin-left:9px;padding-left:10px;border-left:1px solid var(--oscuro);height:30px;display:grid;place-items:center}
+.lema{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font:800 27px/1 Numero;text-transform:none;white-space:nowrap}
+.lema i{font:400 28px/1 Script;margin-left:3px;padding-top:4px}.lema svg{width:37px;height:43px;margin:0 3px}
+.celdas{margin-left:auto;display:flex}
+.celda{display:flex;align-items:center;gap:9px;padding:0 18px;border-left:1px solid #ddd3b8;text-transform:uppercase;text-decoration:none;font-weight:800;transition:background .25s var(--sale),color .25s;white-space:nowrap}
+.celda svg{width:23px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.celda:hover,.celda[aria-expanded=true]{background:var(--claro)}.celda[aria-current]{background:var(--celda);color:var(--papel);border-color:var(--celda)}
+.contador{background:var(--rojo);color:var(--papel);display:flex;align-items:center;gap:22px;padding:0 15px 0 16px;font-size:10.5px;line-height:1.08;text-align:left}
+.contador b{font:800 32px/1 Numero;letter-spacing:-.01em}.contador:hover{background:#ab3528}
+.despliega{position:relative;display:flex}.lista{position:absolute;top:100%;left:0;min-width:100%;background:var(--papel);display:grid;border-radius:0 0 12px 12px;overflow:hidden;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .35s var(--iyv),visibility 0s .35s}
+.lista.ab{clip-path:inset(0);visibility:visible;transition:clip-path .35s var(--iyv)}
+.lista a{padding:13px 18px;text-decoration:none;border-top:1px solid #ddd3b8}.lista a:hover{background:var(--claro)}
+#menu{display:none}
+/* piezas sobre el mapa */
+.ayuda{position:absolute;left:20px;bottom:54px;width:303px;min-height:102px;background:var(--papel);border-radius:12px;display:flex;gap:18px;padding:6px;align-items:center;z-index:8}
+.ayuda canvas{width:90px;height:90px;border-radius:9px;flex:none;background:var(--oscuro)}
+.mini{position:relative;flex:none;line-height:0}.mini::after{content:"";position:absolute;left:9px;bottom:7px;height:4px;width:52px;border-radius:2px;background:var(--rojo);transform-origin:left;animation:lleno 4.8s linear infinite}
+@keyframes lleno{from{transform:scaleX(0)}}
+.ayuda h2{font:800 17.5px/1.1 Texto;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:6px}.ayuda p{font-size:12.5px;line-height:1.35;padding-right:8px}.ayuda p b{font-weight:800}
+.sonido{position:absolute;left:14px;bottom:8px;height:44px;padding:0 6px;display:flex;align-items:center;gap:8px;color:var(--papel);font:800 10.5px/1 Texto;text-transform:uppercase;letter-spacing:.05em;z-index:8;text-shadow:0 1px 6px #0008}
+.sonido i{font:400 18px/1 Script;text-transform:none;letter-spacing:0}.sonido svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cambiar{position:absolute;right:18px;bottom:18px;z-index:9}
+.pildora{position:relative;display:flex;align-items:center;gap:12px;height:54px;padding:0 8px 0 68px;border-radius:27px;background:var(--papel);text-align:left;font:800 16px/.98 Texto;text-transform:uppercase;letter-spacing:-.015em}
+.pildora .foto{position:absolute;left:-1px;top:-1px;width:56px;height:56px;border-radius:50%;background:var(--tinta);border:2px solid var(--papel);overflow:hidden;display:grid;place-items:center}.foto canvas{width:78px;max-width:none}
+.pildora .flecha{width:24px;height:24px;border-radius:50%;background:var(--rojo);display:grid;place-items:center;margin-left:4px}.flecha svg{width:12px;stroke:var(--papel);stroke-width:2.4;fill:none;transition:transform .35s var(--iyv)}[aria-expanded=true] .flecha svg{transform:rotate(180deg)}
+.autos{position:absolute;right:0;bottom:64px;width:340px;background:var(--papel);border-radius:16px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;opacity:0;transform:translateY(14px) scale(.98);transform-origin:100% 100%;visibility:hidden;transition:opacity .25s,transform .4s var(--iyv),visibility 0s .4s}
+.autos.ab{opacity:1;transform:none;visibility:visible;transition:opacity .25s,transform .4s var(--sale)}
+.autos button{border-radius:11px;padding:8px;text-align:left;border:2px solid transparent;background:#e9e0c4}.autos button[aria-pressed=true]{border-color:var(--rojo);background:var(--claro)}
+.autos canvas{width:100%;display:block}.autos strong{display:block;font:800 15px/1.1 Texto;text-transform:uppercase}.autos span{font-size:12.5px}
+.autos a{grid-column:1/-1;display:grid;place-items:center;min-height:44px;font-weight:800;text-transform:uppercase;font-size:12px;border-radius:11px;background:var(--celda);color:var(--papel);text-decoration:none}
+/* pines: botones reales encima del 3D */
+.toques button{position:absolute;left:0;top:0;border-radius:50%;z-index:5;cursor:none;touch-action:none}
+/* postal */
+.postal{position:absolute;left:0;top:0;width:360px;height:236px;border-radius:15px;background:var(--papel);padding:5px;z-index:12;pointer-events:none;opacity:0;visibility:hidden;--e:.55;transform:translate(var(--x),var(--y)) rotate(-3deg) scale(var(--e));transition:opacity .16s,transform .3s var(--entra),visibility 0s .3s;box-shadow:0 10px 34px #0006}
+.postal.ab{opacity:1;visibility:visible;--e:1;transform:translate(var(--x),var(--y)) rotate(-10deg) scale(1);transition:opacity .14s,transform .55s cubic-bezier(.2,1.25,.35,1)}
+.postal div{position:relative;height:100%;border-radius:11px;overflow:hidden;color:var(--papel);text-align:center}
+.postal img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(.22) saturate(1.05) contrast(1.02);transform:scale(1.12);transition:transform 1.4s var(--sale)}.postal.ab img{transform:none}
+.postal div::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 38%,#1d120bd0)}
+.postal svg{position:absolute;left:14px;top:12px;width:20px;height:26px;z-index:2;opacity:.85}
+.postal p{position:absolute;inset:auto 6px 16px;z-index:2}.postal i{display:block;font:400 23px/1 Script;margin-bottom:1px}.postal b{display:block;font:900 45px/.86 Titulo;letter-spacing:-.025em;text-transform:uppercase;padding-top:.12em}.postal b.largo{font-size:32px}.postal b.muy{font-size:25px}
+.postal small{display:block;font:700 12px/1.2 Texto;margin-top:5px}
+.cursor{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;background:var(--rojo);z-index:30;pointer-events:none;display:grid;place-items:center;opacity:0;scale:.3;transition:opacity .15s,scale .3s var(--sale);box-shadow:0 0 0 3px #9d2f2355}.cursor.ab{opacity:1;scale:1}.cursor svg{width:15px;fill:var(--papel)}
+.aviso{position:absolute;left:50%;top:calc(var(--barra) + 16px);transform:translate(-50%,-90px);background:var(--celda);color:var(--papel);border-radius:24px;padding:12px 20px;z-index:19;transition:transform .45s var(--iyv);font-weight:700;max-width:calc(100% - 32px)}.aviso.ab{transform:translate(-50%,0)}
+/* carga mínima de esta fase */
+.carga{position:absolute;inset:0;z-index:40;background:var(--papel2);display:grid;place-content:center;justify-items:center;gap:20px;transition:clip-path .9s var(--iyv),visibility 0s .9s;clip-path:inset(0)}.carga.ya{clip-path:inset(0 0 100% 0);visibility:hidden}
+.carga p{font:800 40px/1 Numero}.carga p i{font:400 42px/1 Script}.carga svg{width:min(420px,70vw);overflow:visible}
+.sin3d{position:absolute;inset:var(--barra) 0 0;overflow:auto;padding:24px;display:grid;gap:10px;align-content:start;background:var(--papel2)}.sin3d[hidden]{display:none}.sin3d img{width:100%;border-radius:12px}.sin3d li{font-size:16px;padding:6px 0}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:1180px){.lema{display:none}}
+@media(max-width:760px){
+ :root{--barra:56px}.marca{padding:0 14px;font-size:17px}.marca b{font-size:16px;margin-left:7px;padding-left:8px}
+ .contador{gap:9px;padding:0 11px;font-size:9.5px}.contador b{font-size:25px}
+ #menu{display:grid;place-items:center;width:52px;border-left:1px solid #ddd3b8}#menu svg{width:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
+ .celdas{display:contents}.panel{position:absolute;top:100%;left:0;right:0;background:var(--papel);display:grid;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .4s var(--iyv),visibility 0s .4s;border-radius:0 0 14px 14px}.panel.ab{clip-path:inset(0);visibility:visible;transition:clip-path .4s var(--iyv)}
+ .panel .celda{min-height:52px;border-left:0;border-top:1px solid #ddd3b8}.despliega{display:block}.despliega>button{display:none}.lista{position:static;clip-path:none;visibility:inherit;grid-template-columns:1fr 1fr;border-radius:0 0 14px 14px;transition:none}.lista a{min-height:48px}
+ .contador{margin-left:auto;order:1}#menu{order:2}
+ .ayuda{left:12px;bottom:78px;width:264px;min-height:84px;gap:12px}.ayuda canvas{width:74px;height:74px}.mini::after{width:44px}.ayuda h2{font-size:15px;margin-bottom:3px}.ayuda p{font-size:12px}
+ .cambiar{right:12px;bottom:14px}.autos{width:min(340px,calc(100vw - 24px))}.sonido{left:8px;bottom:18px}
+ .toques button{cursor:pointer}
+ .postal{left:50%;top:auto;bottom:0;width:min(330px,88vw);height:218px;pointer-events:auto;transform:translate(-50%,120%) rotate(0deg);transition:transform .4s var(--entra),visibility 0s .4s;opacity:1;z-index:18}
+ .postal.ab{transform:translate(-50%,-34px) rotate(-5deg);transition:transform .6s cubic-bezier(.2,1.15,.35,1)}
+}
+@media(hover:none){.cursor{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+<script type="importmap">{"imports":{"three":"../vendor/recorrido/three.module.min.js"}}</script>
+</head>
+<body>
+<div class="marco">
+  <header class="barra">
+    <a class="marca" href="#mapa" aria-label="Patagonia 2027, mapa"><span>PATAGONIA</span><b>2027</b></a>
+    <div class="lema" aria-label="15 días, 6 destinos">15 <i>Días</i>
+      <svg viewBox="0 0 37 43" aria-hidden="true"><path d="M18.500 1.500c5 3 10.500 3.600 15.500 2.200 1.600 5 1.900 9.300.9 14.300-1.500 9.500-6.400 17.500-16.400 23.500C8.500 35.500 3.600 27.500 2.100 18 1.100 13 1.400 8.700 3 3.700c5 1.400 10.500.8 15.500-2.200z" fill="none" stroke="currentColor" stroke-width="2.600"/><path d="M6.500 23.500l5.600-8 3 3.700 5.200-9.200 4.300 7 2-2.400 4.400 8.900z" fill="currentColor"/><path d="M9 28.200c3 1.800 5 1.800 7.600.2 2.500-1.600 4.800-1.600 7.300 0 1.500 1 2.700 1.300 4 1.100M13.500 33c1.800.8 3.200.6 5-.4 1.600-.9 3-.9 4.700-.2" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg>
+      6 <i>Destinos</i></div>
+    <nav class="celdas panel" id="panel" aria-label="Secciones">
+      <button class="celda" data-pronto="Destinos llega en la fase 4">Destinos <svg viewBox="0 0 23 20" aria-hidden="true"><rect x="2" y="5" width="13" height="10" rx="1.500" transform="rotate(-9 8 10)"/><path d="M8 3.500 19 5a1.500 1.500 0 0 1 1.300 1.700l-1 8A1.500 1.500 0 0 1 17.600 16l-3-.4"/></svg></button>
+      <button class="celda" aria-current="page" id="verTodo">Mapa 3D <svg viewBox="0 0 23 20" aria-hidden="true"><path d="M2 4.500 8 2.500l7 2 6-2v13l-6 2-7-2-6 2zM8 2.500v13M15 4.500v13"/></svg></button>
+      <div class="despliega"><button class="celda" aria-expanded="false" aria-controls="viaje" id="bViaje">El viaje <svg viewBox="0 0 12 20" style="width:11px" aria-hidden="true"><path d="M2 8l4 4 4-4"/></svg></button>
+        <div class="lista" id="viaje"><a href="../index.html#casas">Casas</a><a href="../index.html#autos">Autos</a><a href="../index.html#gastos">Gastos</a><a href="../index.html#pesca">Pesca</a></div></div>
+    </nav>
+    <button class="contador" data-pronto="Los parches se consiguen al visitar cada destino (fase 3)"><span>Juntá<br>los parches</span><b>0/6</b></button>
+    <button id="menu" aria-label="Menú" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7h16M3 15h16"/></svg></button>
+  </header>
+  <canvas id="lienzo" tabindex="0" role="application" aria-label="Mapa 3D de la ruta. Con las flechas izquierda y derecha avanza el auto; con más y menos se acerca."></canvas>
+  <div class="toques" id="toques"></div>
+  <section class="ayuda"><div class="mini"><canvas id="mini" width="180" height="180" aria-hidden="true"></canvas></div><div><h2>Recorré la ruta</h2><p><b>Arrastrá</b> el mapa y avanzá por los 7 Lagos.</p></div></section>
+  <button class="sonido" id="sonido" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6v4h2.500L8 13V3L4.500 6z"/><path class="on" d="M10.500 5.500a3.500 3.500 0 0 1 0 5M12.500 3.500a6.300 6.300 0 0 1 0 9"/></svg><span>Prender</span> <i>Sonido</i></button>
+  <div class="cambiar"><div class="autos" id="autos" role="group" aria-label="Elegí el auto"></div>
+    <button class="pildora" id="bAuto" aria-expanded="false" aria-controls="autos"><span class="foto" id="fotoAuto"></span><span>Cambiar<br>de auto</span><span class="flecha"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></span></button></div>
+  <a class="postal" id="postal" aria-hidden="true" tabindex="-1"><div><img alt=""><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 26 1.500 18A10 10 0 1 1 18.500 18z" fill="#f4edd5"/><path d="M4.500 14.500 8.500 8l2 3L12.500 7l3 7.500z" fill="#9d2f23"/></svg><p><i></i><b></b><small></small></p></div></a>
+  <div class="cursor" id="cursor"><svg viewBox="0 0 15 15" aria-hidden="true"><path d="M7.500 0 14 15 7.500 11.500 1 15z"/></svg></div>
+  <div class="aviso" id="aviso" role="status"></div>
+  <div class="sin3d" id="sin3d" hidden></div>
+  <div class="carga" id="carga" role="progressbar" aria-label="Cargando el mapa" aria-valuemin="0" aria-valuemax="100"><p>15 <i>Días</i> 6 <i>Destinos</i></p><svg viewBox="0 0 420 60" aria-hidden="true"><path d="M10 34C60 4 92 58 146 32s70-22 110 4 90 14 154-8" pathLength="1" fill="none" stroke="#c1b79d" stroke-width="3"/><path id="trazo" d="M10 34C60 4 92 58 146 32s70-22 110 4 90 14 154-8" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" fill="none" stroke="#9d2f23" stroke-width="4" style="transition:stroke-dashoffset .5s"/><circle cx="10" cy="34" r="6" fill="#9d2f23"/><circle cx="410" cy="28" r="6" fill="#ebe5d0" stroke="#9d2f23" stroke-width="3"/></svg></div>
+  <div class="grano" id="grano"></div>
+</div>
+<script type="module">
+const $ = i => document.getElementById(i), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, chico = matchMedia('(max-width:760px)'), Q = new URLSearchParams(location.search);
+// textos y fechas del brief y de js/datos.js
+const DEST = { sma: ['San Martín', '28 y 29/12'], falkner: ['Lago Falkner', '30 y 31/12'], traful: ['Villa Traful', '1 y 2/1'], angostura: ['La Angostura', '3 y 4/1'], frey: ['Refugio Frey', '5/1 · a pie desde Catedral'], bariloche: ['Bariloche', '6 al 10/1'] };
+const DESV = { yuco: 'Playa Yuco', caleufu: 'Pozones del Caleufú', cfalkner: 'Cerro Falkner', sumergido: 'Bosque sumergido', belvedere: 'Filo del Belvedere', arrayanes: 'Bosque de Arrayanes', circuito: 'Circuito Chico', manso: 'Rafting en el Manso', otto: 'Cerro Otto' };
+const FOTO = { caleufu: 'yuco', belvedere: 'angostura', otto: 'bariloche' };   // sin foto propia todavía: se usa la de la zona
+{ const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), d = x.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 150; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255 } x.putImageData(d, 0, 0); $('grano').style.background = `url(${c.toDataURL()}) 0 0/170px` }
+let tAviso; const avisar = t => { $('aviso').textContent = t; $('aviso').classList.add('ab'); clearTimeout(tAviso); tAviso = setTimeout(() => $('aviso').classList.remove('ab'), 2800) };
+document.querySelectorAll('[data-pronto]').forEach(b => b.onclick = () => avisar(b.dataset.pronto));
+const abre = (b, p) => { const v = f => { b.setAttribute('aria-expanded', f); p.classList.toggle('ab', f) }; b.addEventListener('click', e => { e.stopPropagation(); v(b.getAttribute('aria-expanded') !== 'true') }); addEventListener('click', e => { if (!p.contains(e.target)) v(false) }); addEventListener('keydown', e => { if (e.key === 'Escape' && p.classList.contains('ab')) { v(false); b.focus() } }) };
+abre($('bViaje'), $('viaje')); abre($('menu'), $('panel')); abre($('bAuto'), $('autos'));
+const carga = p => { $('trazo').style.strokeDashoffset = 1 - p; $('carga').setAttribute('aria-valuenow', Math.round(p * 100)) };
+const sin3d = () => { const s = $('sin3d'); s.hidden = false; s.innerHTML = '<img src="mapa/respaldo.jpg" alt="La ruta de San Martín a Bariloche sobre la maqueta"><ol>' + Object.values(DEST).map(d => `<li><b>${d[0]}</b> · ${d[1]}</li>`).join('') + '</ol>'; document.querySelectorAll('.ayuda,.cambiar,.sonido,#lienzo').forEach(e => e.style.display = 'none'); $('carga').classList.add('ya') };
+let M; try { if (Q.has('sin3d')) throw 0; const { crearMapa } = await import('./mapa/mapa.js'); M = await crearMapa({ lienzo: $('lienzo'), base: 'mapa/datos/', destinos: Object.keys(DEST), desvios: Object.keys(DESV), alCargar: carga, celular: chico.matches, quieto, calidad: +Q.get('dpr') || 0 }) } catch (e) { if (e) console.warn('Mapa 3D no disponible:', e.message); sin3d() }
+if (M) {
+  // --- pines
+  const bot = {}; for (const p of M.pines) { const b = document.createElement('button'); b.setAttribute('aria-label', p.chico ? `Actividad: ${DESV[p.id]}` : `Destino: ${DEST[p.id][0]}, ${DEST[p.id][1]}`); bot[p.id] = b; b._p = p }
+  M.pines.slice().sort((a, b) => (a.chico - b.chico)).forEach(p => $('toques').append(bot[p.id]));
+  const barra = () => $('lienzo').offsetTop; let activo = null, ult = {};
+  const mostrar = id => { if (activo === id) return; activo = id; M.senalar(id); const P = $('postal'); if (!id) { P.classList.remove('ab'); $('cursor').classList.remove('ab'); return }
+    const d = DEST[id], n = d ? d[0] : DESV[id]; P.querySelector('img').src = `mapa/fotos/${FOTO[id] || id}.webp`; P.querySelector('i').textContent = d ? 'Destino' : 'Actividad'; const b = P.querySelector('b'); b.textContent = n; b.className = n.length > 15 ? 'muy' : n.length > 10 ? 'largo' : ''; P.querySelector('small').textContent = d ? d[1] : '';
+    if (!chico.matches) { const o = ult[id], W = innerWidth, H = innerHeight; let x = o.x + 26, y = o.y + barra() - 118; if (x + 380 > W) x = o.x - 386; P.style.setProperty('--x', Math.max(20, x) + 'px'); P.style.setProperty('--y', Math.min(H - 275, Math.max(barra() + 34, y)) + 'px') }
+    P.classList.add('ab') };
+  const entrar = id => { M.ir(M.cerca(id === 'frey' ? 'catedral' : id)); M.acercar(1); mostrar(null); avisar(DEST[id] ? `La pantalla de ${DEST[id][0]} llega en la fase 3` : `${DESV[id]}: el detalle llega en la fase 3`) };
+  for (const id in bot) { const b = bot[id]; b.onpointerenter = e => { if (e.pointerType === 'mouse') { mostrar(id); $('cursor').classList.add('ab') } }; b.onpointerleave = e => { if (e.pointerType === 'mouse') mostrar(null) }; b.onfocus = () => b.matches(':focus-visible') && mostrar(id); b.onblur = () => activo === id && mostrar(null); b.onclick = e => { if (movio) return; if (e.pointerType === 'touch' && activo !== id) return mostrar(id); entrar(id) } }
+  $('postal').onclick = () => activo && entrar(activo);
+  addEventListener('pointermove', e => $('cursor').style.transform = `translate(${e.clientX}px,${e.clientY}px)`);
+  M.alCuadro(ps => { for (const p of ps) { ult[p.id] = p; const r = Math.max(p.r, chico.matches ? 22 : 16), s = bot[p.id].style; s.width = s.height = r * 2 + 'px'; s.transform = `translate(${(p.x - r).toFixed(1)}px,${(p.y + barra() - r).toFixed(1)}px)`; s.zIndex = 5; bot[p.id].style.visibility = p.y < 6 || p.x < -10 || p.x > innerWidth + 10 ? 'hidden' : '' } });
+  // --- arrastre: hacia la derecha se avanza de San Martín a Bariloche. Con inercia
+  let ag = null, movio = false, vel = 0; const L = $('lienzo'), LARGO = 306;
+  const toma = e => { if (e.button) return; ag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; movio = false; vel = 0 };
+  L.addEventListener('pointerdown', e => { toma(e); L.classList.add('agarra'); if (chico.matches) mostrar(null) }); $('toques').addEventListener('pointerdown', toma);
+  addEventListener('pointermove', e => { if (!ag) return; if (!movio && Math.hypot(e.clientX - ag.x0, e.clientY - ag.y0) < 6) return; if (!movio) { movio = true; mostrar(null) } const d = ((e.clientX - ag.x) - (e.clientY - ag.y) * .35) * M.kmPorPixel() / LARGO * 1.25; ag.x = e.clientX; ag.y = e.clientY; vel = vel * .6 + d * .4; M.avanzar(d) });
+  const suelta = () => { if (!ag) return; ag = null; L.classList.remove('agarra'); if (movio && !quieto) { const k = () => { if (ag || Math.abs(vel) < 2e-5) return; M.avanzar(vel); vel *= .93; requestAnimationFrame(k) }; k() } setTimeout(() => movio = false, 60) };
+  addEventListener('pointerup', suelta); addEventListener('pointercancel', suelta);
+  L.addEventListener('wheel', e => { e.preventDefault(); M.acercar(M.est.zoomMeta - e.deltaY * .0016) }, { passive: false });
+  L.addEventListener('keydown', e => { const k = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[e.key]; if (k) { e.preventDefault(); M.avanzar(k * .02) } else if (e.key === '+') M.acercar(1); else if (e.key === '-' || e.key === 'Escape') M.acercar(0) });
+  $('verTodo').onclick = () => { M.acercar(chico.matches ? 1 : 0); L.focus({ preventScroll: true }) };
+  // --- autos
+  const AU = { cronos: ['Fiat Cronos', 'USD 833'], basalt: ['Citroën Basalt', 'USD 903'] }, G = $('autos');
+  for (const k in AU) { const b = document.createElement('button'); b.dataset.k = k; b.setAttribute('aria-pressed', k === 'cronos'); b.append(M.retrato(k, 320, 190)); b.insertAdjacentHTML('beforeend', `<strong>${AU[k][0]}</strong><span>${AU[k][1]} · 13 días</span>`); b.onclick = () => { M.cambiarAuto(k); G.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b)); $('fotoAuto').replaceChildren(M.retrato(k, 200, 150, .7)) }; G.append(b) }
+  G.insertAdjacentHTML('beforeend', '<a href="../index.html#autos">Ver los autos</a>'); $('fotoAuto').append(M.retrato('cronos', 200, 150, .7));
+  // --- miniatura animada de la ayuda
+  const nC = quieto ? 1 : 14, cu = Array.from({ length: nC }, (_, i) => M.vistaChica(.30 + i * .007, 180, 180)), x = $('mini').getContext('2d'); let ic = 0; const pinta = () => { x.drawImage(cu[ic < nC ? ic : 2 * nC - 2 - ic], 0, 0); ic = (ic + 1) % Math.max(1, 2 * nC - 2) }; pinta(); if (!quieto) setInterval(pinta, 170);
+  // --- sonido: viento y motor suave, sintetizados (sin archivos de terceros)
+  let au; $('sonido').onclick = () => { if (!au) { const C = new AudioContext(), n = C.createBuffer(1, C.sampleRate * 4, C.sampleRate), d = n.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = b * .985 + (Math.random() * 2 - 1) * .015; d[i] = b * 6 } const s = C.createBufferSource(); s.buffer = n; s.loop = true; const f = C.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = .6; const g = C.createGain(); g.gain.value = .22; const lf = C.createOscillator(), lg = C.createGain(); lf.frequency.value = .09; lg.gain.value = 190; lf.connect(lg).connect(f.frequency); lf.start(); const t = C.createGain(); t.gain.value = 0; s.connect(f).connect(g).connect(t).connect(C.destination); s.start(); const o = C.createOscillator(), og = C.createGain(), of = C.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = 46; of.type = 'lowpass'; of.frequency.value = 170; og.gain.value = 0; o.connect(of).connect(og).connect(t); o.start(); au = { C, t, o, og, on: false } }
+    au.on = !au.on; au.C.resume(); au.t.gain.setTargetAtTime(au.on ? 1 : 0, au.C.currentTime, .25); $('sonido').setAttribute('aria-pressed', au.on); $('sonido').querySelector('span').textContent = au.on ? 'Apagar' : 'Prender' };
+  // --- bucle, con calidad que se adapta a los cuadros por segundo
+  let ant = performance.now(), suma = 0, n = 0; window.FPS = 0; const fija = Q.has('dpr');
+  const bucle = t => { const dt = Math.min(.05, (t - ant) / 1000); suma += t - ant; ant = t; if (++n === 60) { window.FPS = 60000 / suma; if (!fija && !document.hidden) { const q = M.calidad(); if (FPS < (chico.matches ? 29 : 50) && q > .75) M.calidad(Math.max(.75, q * .82)) } n = suma = 0 } if (au?.on) { const v = Math.min(1, Math.abs(M.est.meta - M.est.avance) * 40); au.og.gain.setTargetAtTime(.02 + v * .06, au.C.currentTime, .1); au.o.frequency.setTargetAtTime(44 + v * 46, au.C.currentTime, .15) } M.cuadro(dt); requestAnimationFrame(bucle) };
+  window.M = M; if (Q.has('foto')) { M.girarPines(.25); M.cuadro(.016) } else requestAnimationFrame(bucle);
+  window.mostrar = mostrar; setTimeout(() => $('carga').classList.add('ya'), 250);
+}
+window.listo = 1;
+</script>
+</body>
+</html>
