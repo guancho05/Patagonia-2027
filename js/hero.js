@@ -28,9 +28,7 @@ const PATH = [
   [-41.045, -71.245, 5600, -41.125, -71.315, 800],    // sobre el Nahuel Huapi, mirando Bariloche desde arriba
   [-41.095, -71.345, 5400, -41.165, -71.430, 1200],
   [-41.142, -71.447, 5200, -41.183, -71.463, 1400],   // encima del sendero Villa Catedral → Refugio Frey, completo
-  [-41.170, -71.560, 5600, -41.200, -71.660, 1500],   // hacia el oeste
-  [-41.215, -71.690, 6600, -41.205, -71.785, 1700],
-  [-41.272, -71.738, 7800, -41.203, -71.796, 1500]    // final: sendero Pampa Linda → Refugio Otto Meiling, con el Tronador atrás
+  [-41.163, -71.432, 4300, -41.200, -71.490, 1750]    // final: el Refugio Frey y las agujas del Catedral
 ]
 const ACCEL = 0.14;   // fracción del recorrido para acelerar y para frenar
 const HOLD = 0.92;    // la cámara llega al Catedral al 92 % del scroll y se queda quieta
@@ -231,7 +229,7 @@ async function start() {
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('h0', new THREE.BufferAttribute(h0, 1));
       g.setIndex(indices(Cq, 1)); g.computeBoundingSphere(); g.boundingSphere.radius += 3;
       const m = new THREE.Mesh(g, cMat); m.frustumCulled = true;
-      const hasTrail = (meta.senderos || []).some(t => t.pts.some(([la, lo]) => { const x = X(lo), z = Zc(la); return x >= x0 - 2 && x <= x0 + Cq * dxw + 2 && z >= z0 - 2 && z <= z0 + Cq * dzw + 2; }));
+      const hasTrail = (meta.senderos || []).some(t => t.name !== 'meiling' && t.pts.some(([la, lo]) => { const x = X(lo), z = Zc(la); return x >= x0 - 2 && x <= x0 + Cq * dxw + 2 && z >= z0 - 2 && z <= z0 + Cq * dzw + 2; }));
       list.push({ mesh: m, c: new THREE.Vector3(x0 + Cq * dxw / 2, g.boundingSphere.center.y, z0 + Cq * dzw / 2), Cq, step: 1, size: Cq * dxw, trail: hasTrail });
       if (list.length % 4 === 0) await ceder();
     }
@@ -280,10 +278,8 @@ async function start() {
     const m = { el, box: el.firstElementChild, stem, top, key, lift, parts, near: dot ? 95 : 260, trail: el.querySelector('.tr'), bw: 0, bh: 0, on: false };
     sizeObs.observe(m.box); markers.push(m);
   }
-  marker('meiling', 'pin', 9, true);
   marker('frey', 'pinFrey', 4, true);
   marker('tronador', 'pinTronador', 2, false);
-  marker('pampa', 'pinPampa', 2, false);
   marker('bariloche', 'pinBariloche', 6, true);
   // lagos: etiquetas creadas desde los datos (punto más alejado de la costa, calculado con OSM)
   for (const l of meta.lagos || []) {
@@ -327,6 +323,7 @@ async function start() {
   function addTrails() {
     trails.splice(0).forEach(m => { scene.remove(m); m.geometry.dispose(); });
     for (const t of meta.senderos || []) {
+      if (t.name === 'meiling') continue;   // el Otto Meiling ya no está en el plan
       const g = buildTrail(t);
       const m = new THREE.Mesh(g, trailVis); m.renderOrder = 3; m.frustumCulled = false; scene.add(m); trails.push(m);
     }
