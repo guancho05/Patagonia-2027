@@ -387,3 +387,17 @@ Los otros cinco destinos usan esta misma plantilla. No se hicieron porque faltan
 - Capturas, comparaciones y videos: `docs/capturas/38-recorrido-completo/` (`comparacion.jpg`, `pantallas-1440.jpg`, `pantallas-390.jpg`, `auto-san-martin-traful.mp4`, `la-angostura-completa.mp4`). La comparación del mapa está en `docs/capturas/35-auto-y-mapa/comparacion.jpg`.
 - Checkpoint: `checkpoint/38-la-angostura-lista`.
 - Para seguir: recibir las seis capturas que faltan, corregir la plantilla y recién después repetirla en los otros destinos.
+
+## Pedido del 24/12/2026 (tarde) — textual resumido, para retomar
+Llegaron las 6 capturas (PDF). "Corregí la plantilla contra las capturas y después seguí de corrido con los otros cinco destinos, sin esperarme."
+1. Transición: auto de atrás, casi a la altura del piso, grande y detallado, sobre asfalto que se difumina en el papel.
+2. Autos: que se reconozcan el Fiat Cronos y el Citroën Basalt (faros, parrilla, espejos, molduras, llantas, patente, vidrios con reflejo).
+3. Borde de costa: recorte nítido, sin sombra, entrantes finos e islitas sueltas adelante.
+4. Entre la sección de color y "Días" la pantalla vacía dura demasiado: acortar.
+5. Collage: el auto tapa el título; que pase por detrás de unas letras y delante de otras, o se corra.
+6. Miniatura 3D: más densidad (postes con cables, construcciones, matas, cartelería), sombras largas; el auto no tapa carteles.
+7. Mapa: en Traful el auto frena en tierra, no sobre el lago. La tarjeta de ayuda también se cierra al tocar un destino.
+
+Respuestas: 3/1 = 57 km; usar siempre LEGS y corregir los textos de DAYS que no coincidan (también 75 km a Traful → 55). Fotos: las que hay, bien elegidas y del lugar correcto. Autos: blancos los dos. Sonido: se queda, apagado por defecto. Título de la intro: queda.
+
+Después: los otros cinco destinos en orden de viaje (el Frey va a pie). Integración en la web de la rama: Destinos, Casas, Autos, Gastos y Pesca con este estilo, parches, sin conexión y sin Otto Meiling. **Prioridad: que el sábado 26/12 al mediodía esté todo usable en el celular y sin señal**, aunque queden detalles. Nada a `main` sin OK. Commits y push seguido, informe al día.
