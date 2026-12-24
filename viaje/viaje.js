@@ -40,7 +40,7 @@ const intro = directo ? null : crearIntro($('intro'), R, quieto); if (intro) { $
 
 // --- transición: del mapa a un destino y entre destinos
 const lTrans = lineaRuta($('lTrans'), R, { paradas: ['sma', 'falkner', 'traful', 'angostura', 'catedral', 'bariloche'] }), av = k => lTrans.en(k === 'frey' ? 'catedral' : k); let ocupada = false, actual = null, D = null;
-const deAtras = {}, retrato = pie => mapa?.M.retrato(pie ? 'pie' : mapa.M.autoActual(), 900, 560, -.62), retratoAtras = pie => { const M = mapa?.M; if (!M) return; const k = pie ? 'pie' : M.autoActual(); $('autoAtras').replaceWith(Object.assign(deAtras[k] ||= M.retrato(k, 760, 640, Math.PI / 2, pie ? [1.7, 21, .92, 6.0] : [1.5, 21, .74, 5.6]), { id: 'autoAtras' })) };
+const deAtras = {}, retratoAtras = pie => { const M = mapa?.M; if (!M) return; const k = pie ? 'pie' : M.autoActual(); $('autoAtras').replaceWith(Object.assign(deAtras[k] ||= M.retrato(k, 760, 640, Math.PI / 2, pie ? [1.7, 21, .92, 6.0] : [1.5, 21, .74, 5.6]), { id: 'autoAtras' })) };
 // asfalto: un óvalo que se funde en el papel, con la línea amarilla que pasa por debajo del auto
 const asfalto = (() => {
   const c = $('asfalto'), x = c.getContext('2d'), W = c.width = 1040, H = c.height = 300, base = document.createElement('canvas'); base.width = W; base.height = H; const b = base.getContext('2d'), d = b.createImageData(W, H), hz = 46;
@@ -54,7 +54,7 @@ export async function transicion(k, cambiar) {
   T.classList.add('chau'); await espera(quieto ? 0 : 300); frente.poner(0, 1); T.classList.remove('ab', 'viva', 'chau'); asfalto.parar(); actual = k; await destapar(950); ocupada = false;
 }
 async function irA(k, sub) {
-  const m = await barraLista; if (!m) return avisar('No se pudo abrir el destino'); D ||= m.crearDestino({ raiz: $('destino'), R, conseguir, contar, volver, ir, abrirMini, retrato, quieto, foto }); if (ocupada) return;
+  const m = await barraLista; if (!m) return avisar('No se pudo abrir el destino'); D ||= m.crearDestino({ raiz: $('destino'), R, conseguir, contar, volver, ir, abrirMini, quieto, foto }); if (ocupada) return;
   await transicion(k, async () => { await D.preparar(k); $('destino').classList.add('ab'); pantalla = 'destino' }); poner('#' + HASH[k]); D.entrar();
 }
 const HASH = { sma: 'san-martin', falkner: 'lago-falkner', traful: 'villa-traful', angostura: 'la-angostura', frey: 'refugio-frey', bariloche: 'bariloche' }, deHash = h => Object.keys(HASH).find(k => HASH[k] === h), poner = h => { if (location.hash !== h) history.replaceState(null, '', h) };
@@ -82,7 +82,7 @@ $('autos').addEventListener('click', e => { if (e.target.closest('a')) { e.preve
 addEventListener('hashchange', () => { const k = location.hash.slice(1); if (SECC[k] || ALIAS[k]) S.abrir(k) });
 
 // --- links directos: #mapa, #destinos, #la-angostura, #la-angostura/3d
-if (alPlan) { pantalla = 'carga'; S.abrir(destinoDe[0]) } else if (directo) { pantalla = 'carga'; await terminarCarga(); const kd = deHash(destinoDe[0]); if (kd) { const m = await barraLista; D = m.crearDestino({ raiz: $('destino'), R, conseguir, contar, volver, ir, abrirMini, retrato, quieto, foto }); await D.preparar(kd); mapa?.pausar(); $('destino').classList.add('ab'); $('carga').classList.remove('ab'); actual = kd; pantalla = 'destino'; D.entrar(); if (destinoDe[1] === '3d') await abrirMini(kd) } else { await abrirMapa(); if (destinoDe[0] === 'destinos') abrirDestinos() } }
+if (alPlan) { pantalla = 'carga'; S.abrir(destinoDe[0]) } else if (directo) { pantalla = 'carga'; await terminarCarga(); const kd = deHash(destinoDe[0]); if (kd) { const m = await barraLista; D = m.crearDestino({ raiz: $('destino'), R, conseguir, contar, volver, ir, abrirMini, quieto, foto }); await D.preparar(kd); mapa?.pausar(); $('destino').classList.add('ab'); $('carga').classList.remove('ab'); actual = kd; pantalla = 'destino'; D.entrar(); if (destinoDe[1] === '3d') await abrirMini(kd) } else { await abrirMapa(); if (destinoDe[0] === 'destinos') abrirDestinos() } }
 Object.assign(window, { VIAJE_UI: { ir: irA, volver, abrirMini, empezar, frente, get pantalla() { return pantalla }, get mini() { return mini }, get destino() { return D } }, M: mapa?.M }); cargaMapa.then(m => { window.M = m?.M; window.listo = 1 });
 
 // --- sin conexión: guarda la web completa en el teléfono y avisa cuándo termina

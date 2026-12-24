@@ -443,3 +443,4 @@ Capturas en `docs/capturas/44-ajustes-revision/`.
   - Las que muestran la actividad pero no el lugar exacto dicen "Foto de referencia".
 - **Lo que no se consiguió:** fotos libres del cerro Falkner, la cascada Vuliñanco, el Caleufú y Coa Có. Wikimedia Commons y Flickr tienen algunas, pero no dejan bajarlas desde este entorno; las de nahuelhuapi.gov.ar tienen copyright. La portada del Falkner sigue siendo la ilustración 3D.
 - **Pruebas:** `flujo.cjs` pc, cel, sin y quieto; `flujo-plan.cjs` plan, menu y destinos en 390 px; sin señal y paso desde la web anterior. Todo bien. `destinos` conviene correrla sola: junto con otras pruebas se pasa de tiempo.
+- **Sección de color sin auto:** a pedido de Juan, se sacó el auto (y los caminantes del Frey) que tapaba los nombres. Quedan los nombres y las fotos.

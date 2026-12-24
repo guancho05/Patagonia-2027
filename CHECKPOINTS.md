@@ -99,3 +99,4 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-12-24 | `checkpoint/42-web-completa-lista` | La web nueva es el inicio, con Días, Mapa, Casas, Autos, Gastos y Pesca, sin conexión y sin Otto Meiling. |
 | 2026-12-24 | `checkpoint/43-antes-ajustes-revision` | Igual a la 42: antes de los ajustes de la revisión de Juan. |
 | 2026-12-24 | `checkpoint/44-ajustes-revision-listo` | La rueda mueve el auto, el auto no se sale de la ruta, actividades con fotos, casa o camping al final y una sola entrada al 3D. |
+| 2026-12-24 | `checkpoint/45-sin-auto-en-color` | Igual a la 44, sin el auto que tapaba los nombres en la sección de color. |
