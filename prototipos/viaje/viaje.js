@@ -26,7 +26,7 @@ const directo = destinoDe[0] !== '' || foto; if (directo) $('intro').remove(); e
 const cargaMapa = montarMapa({ alCargar: p => real = p * .82, destinoListo: k => !!DESTINOS[k]?.listo, alEntrar: k => irA(k) }).then(m => { mapa = m; real = 1; if (m && !directo) m.pausar(); return m });
 const dibujarCarga = () => new Promise(r => { const t0 = performance.now(); let ant = t0; const paso = t => { const dt = Math.min(.1, (t - ant) / 1000); ant = t; const tope = quieto || foto ? 1 : Math.min(1, (t - t0) / 1500); visto += Math.max(0, Math.min(real, tope) - visto) * (1 - Math.exp(-dt * 9)); if (real >= 1 && tope >= 1 && visto > .994) visto = 1; lCarga.poner(visto); $('carga').setAttribute('aria-valuenow', Math.round(visto * 100)); visto < 1 ? requestAnimationFrame(paso) : r() }; requestAnimationFrame(paso) });
 
-let pantalla = 'intro'; const barraLista = import('./destino.js').catch(e => (console.warn(e), null));
+const sin3D = !document.createElement('canvas').getContext('webgl2'); document.documentElement.classList.toggle('sin3d', sin3D); let pantalla = 'intro'; const barraLista = import('./destino.js').catch(e => (console.warn(e), null));
 const abrirMapa = async () => { mapa?.seguir(); $('carga').classList.remove('ab'); frente.color(PAPEL2); frente.poner(0, 1); pantalla = 'mapa'; await destapar(1000); frente.color(PAPEL); if (!foto) mapa?.M && $('lienzo').focus({ preventScroll: true }) };
 const terminarCarga = async () => { await dibujarCarga(); await cargaMapa; await espera(quieto ? 0 : 260) };
 const empezar = async conSonido => {
@@ -54,7 +54,7 @@ async function volver(k = actual) {   // del destino al mapa
 async function ir(k) { if (DESTINOS[k]?.listo) return irA(k); await volver(k); avisar(`La pantalla de ${DESTINOS[k].corto} todavía no está hecha`) }
 let mini = null; async function abrirMini(k) {
   if (ocupada) return; ocupada = true; await tapar(800); D?.pausar(); $('mini3d').classList.add('ab'); $('mini3d').querySelector('#miniCarga') || $('mini3d').insertAdjacentHTML('afterbegin', '<p id="miniCarga">Armando el tramo</p>'); $('miniCarga').hidden = false; frente.poner(0, 1);
-  const m = await import('./miniatura.js'); mini ||= await m.crearMiniatura({ raiz: $('mini3d'), k, auto: mapa?.M.autoActual() || 'cronos', cerrar: cerrarMini, quieto, foto, dpr: +Q.get('dpr') || 0 }); mini.entrar(); $('miniCarga').hidden = true; pantalla = 'mini'; poner('#la-angostura/3d'); await destapar(900); ocupada = false;
+  try { const m = await import('./miniatura.js'); mini ||= await m.crearMiniatura({ raiz: $('mini3d'), k, auto: mapa?.M.autoActual() || 'cronos', cerrar: cerrarMini, quieto, foto, dpr: +Q.get('dpr') || 0 }) } catch (e) { console.warn(e); await tapar(400); $('mini3d').classList.remove('ab'); D?.seguir(); frente.poner(0, 1); await destapar(700); ocupada = false; return avisar('Este equipo no puede mostrar el 3D') } mini.entrar(); $('miniCarga').hidden = true; pantalla = 'mini'; poner('#la-angostura/3d'); await destapar(900); ocupada = false;
 }
 async function cerrarMini() { if (ocupada) return; ocupada = true; await tapar(700); mini.salir(); $('mini3d').classList.remove('ab'); D?.seguir(); pantalla = 'destino'; poner('#la-angostura'); frente.poner(0, 1); await destapar(800); ocupada = false }
 

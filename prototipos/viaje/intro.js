@@ -19,7 +19,8 @@ export function crearIntro(raiz, R, quieto) {
   return { salir() { raiz.classList.add('fuera') }, quitar() { v.pause?.(); v.removeAttribute('src'); v.load?.(); raiz.remove() } };
 }
 // Línea de la ruta con las paradas: la usan la carga y la transición. poner(0 a 1) dibuja el avance.
-export function lineaRuta(svg, R, { paradas = [], nombres = {}, margen = 14, extra = 0 } = {}) {
+export function lineaRuta(svg, R0, { paradas = [], nombres = {}, margen = 14, extra = 0 } = {}) {
+  const c0 = R0.paradas.sma, l0 = R0.linea.slice(c0), x0 = Math.min(...l0.map(p => p[0])), a0 = Math.max(...l0.map(p => p[0])) - x0, y0 = Math.min(...l0.map(p => p[1])), R = { alto: (Math.max(...l0.map(p => p[1])) - y0) / a0, linea: l0.map(p => [(p[0] - x0) / a0, (p[1] - y0) / a0]), paradas: Object.fromEntries(Object.entries(R0.paradas).map(([k, i]) => [k, Math.max(0, i - c0)])) };
   const W = 520, h = W * R.alto * .92, k = (W - margen * 2), d = R.linea.map((p, i) => (i ? 'L' : 'M') + (margen + p[0] * k).toFixed(1) + ' ' + (margen + p[1] / R.alto * h).toFixed(1)).join(''), ac = [0]; R.linea.forEach((p, i) => i && ac.push(ac[i - 1] + Math.hypot((p[0] - R.linea[i - 1][0]) * k, (p[1] - R.linea[i - 1][1]) / R.alto * h))); const L = ac[ac.length - 1];
   svg.setAttribute('viewBox', `0 0 ${W} ${h + margen * 2 + extra}`); svg.innerHTML = `<path class="base" d="${d}"/><path class="r" d="${d}" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="1"/>` + paradas.map(q => { const p = R.linea[R.paradas[q]], x = margen + p[0] * k, y = margen + p[1] / R.alto * h; return `<circle data-q="${q}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${paradas.length < 3 ? 7 : 5.5}"/>` }).join('');
   const r = svg.querySelector('.r'), en = q => ac[R.paradas[q]] / L; return { en, poner(f) { r.style.strokeDashoffset = 1 - f; svg.querySelectorAll('circle').forEach(c => c.classList.toggle('ok', f >= en(c.dataset.q) - .002)) } };

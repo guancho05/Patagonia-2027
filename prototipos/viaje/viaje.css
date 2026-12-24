@@ -21,12 +21,12 @@
 .ida{position:absolute;left:26px;bottom:22px;padding-left:10px;border-left:1.5px solid var(--rojo);font:800 17.5px/1.04 Texto;letter-spacing:-.01em;text-transform:uppercase}
 .solo{position:absolute;right:20px;bottom:12px;height:44px;padding:0 8px;color:#f4edd5b8;font:700 10.5px/1 Texto;letter-spacing:.06em;text-transform:uppercase}
 .intro .sube{opacity:0;translate:0 14px;transition:opacity .7s var(--sale),translate .9s var(--sale);transition-delay:var(--d,0s)}.intro.viva .sube{opacity:1;translate:0 0}
-.sobre,.bajo,.anio,.titulo{text-shadow:0 1px 26px #1d140c52}
+.bajo,.titulo{text-shadow:0 1px 26px #1d140c52}.sobre,.anio{text-shadow:0 0 16px #1d140c8c,0 1px 3px #1d140c59}
 .titulo span{opacity:0;translate:0 .22em;transition:opacity .5s var(--sale),translate .8s var(--sale)}.intro.viva .titulo span{opacity:1;translate:0 0}
 .intro.fuera .titulo,.intro.fuera .sube,.intro.fuera .linea,.intro.fuera button{opacity:0!important;transition:opacity .35s var(--entra)!important;transition-delay:0s!important}
 /* ---- carga ---- */
 .carga{z-index:41;background:var(--papel2);display:grid;place-content:center;justify-items:center}.carga.papel::before{opacity:.085}
-.carga .dd{font-size:78px;position:relative}.carga .linea{position:relative;inset:auto;width:min(520px,78vw);height:auto;margin-top:26px}
+.carga .dd{font-size:65px;position:relative}.carga .linea{position:relative;inset:auto;width:min(520px,78vw);height:auto;margin-top:26px}
 .carga .base{stroke:#c1b79d;stroke-width:2.6}.carga .r{stroke:var(--rojo);stroke-width:4}.carga circle{fill:var(--papel2);stroke:#c1b79d;stroke-width:3}.carga circle.ok{fill:var(--rojo);stroke:var(--rojo)}
 .sabias{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);text-align:center;width:min(560px,86vw)}.sabias b{display:block;font:400 11px/1 Ancha;margin-bottom:11px}.sabias p{font:600 14.5px/1.42 Texto}
 .entraC>*{animation:entraC .6s var(--sale) both}.entraC>*:nth-child(2){animation-delay:.08s}.entraC>*:nth-child(3){animation-delay:.16s}@keyframes entraC{from{opacity:0;translate:0 16px}}
@@ -44,6 +44,6 @@
  .titulo{font-size:17.2vw;top:41%}.anio{font-size:15px;top:calc(41% - 11.2vw)}.anio.a{right:auto;left:5.4vw}.anio.b{left:auto;right:5.4vw}
  .sobre{font-size:16px;gap:8px;bottom:calc(59% + 16.4vw)}.sobre svg{width:17px;height:17px}.bajo{top:calc(41% + 9.4vw);gap:14px}.intro .dd{font-size:44px}.chicas{font-size:9.5px}
  .arrancar{top:82%}.callado{top:calc(82% + 28px)}.ida{left:16px;bottom:18px;font-size:13px}.solo{right:8px;bottom:8px;font-size:9.5px}.linea .r{stroke-width:3.4}
- .carga .dd{font-size:52px}.trans .num{font-size:84px}.trans .rumbo{font-size:min(8.2vw,34px)}
+ .carga .dd{font-size:43px}.sabias p{font-size:13px;text-wrap:balance}.sabias br{display:none}.trans .num{font-size:84px}.trans .rumbo{font-size:min(8.2vw,34px)}
 }
 @media(max-height:560px){.sabias{bottom:20px}.trans .centro{scale:.8}}
