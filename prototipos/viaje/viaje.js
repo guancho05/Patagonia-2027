@@ -7,7 +7,7 @@ import { animar, espera } from './util.js';
 import { DATO, DESTINOS, RECORRIDO } from './datos.js';
 const $ = i => document.getElementById(i), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, Q = new URLSearchParams(location.search), foto = Q.has('foto'), PAPEL = [244, 237, 213], PAPEL2 = [235, 229, 208];
 { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), d = x.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 150; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255 } x.putImageData(d, 0, 0); $('grano').style.background = `url(${c.toDataURL()}) 0 0/170px` }
-const R = await fetch('viaje/datos/ruta.json').then(r => r.json());
+const lim01 = v => Math.min(1, Math.max(0, v)), R = await fetch('viaje/datos/ruta.json').then(r => r.json());
 
 // --- parches
 const leer = () => { try { return JSON.parse(localStorage.getItem('pat-parches') || '[]') } catch { return [] } }; const parches = new Set(leer().filter(k => DESTINOS[k])), contar = () => document.querySelectorAll('.contador b').forEach(b => b.textContent = parches.size + '/6'); contar();
@@ -37,11 +37,18 @@ const intro = directo ? null : crearIntro($('intro'), R, quieto); if (intro) { $
 
 // --- transición: del mapa a un destino y entre destinos
 const lTrans = lineaRuta($('lTrans'), R, { paradas: ['sma', 'falkner', 'traful', 'angostura', 'catedral', 'bariloche'] }), av = k => lTrans.en(k === 'frey' ? 'catedral' : k); let ocupada = false, actual = null, D = null;
-const retratoAtras = () => { const M = mapa?.M; if (M) $('autoAtras').replaceWith(Object.assign(M.retrato(M.autoActual(), 528, 440, Math.PI / 2), { id: 'autoAtras' })) };
+const deAtras = {}, retratoAtras = () => { const M = mapa?.M; if (!M) return; const k = M.autoActual(); $('autoAtras').replaceWith(Object.assign(deAtras[k] ||= M.retrato(k, 760, 640, Math.PI / 2, [1.5, 21, .74, 5.6]), { id: 'autoAtras' })) };
+// asfalto: un óvalo que se funde en el papel, con la línea amarilla que pasa por debajo del auto
+const asfalto = (() => {
+  const c = $('asfalto'), x = c.getContext('2d'), W = c.width = 1040, H = c.height = 300, base = document.createElement('canvas'); base.width = W; base.height = H; const b = base.getContext('2d'), d = b.createImageData(W, H), hz = 46;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const u = (i - W / 2) / (W / 2), v = (j - hz) / (H - hz), arriba = lim01((j - hz + 26 * (1 - u * u) - 4) / 15), r = Math.hypot(u * 1.02, Math.max(0, v) * 1.12), n = Math.random(), a = arriba * Math.pow(lim01((1 - r) / .74), 1.25) * (.90 + n * .2), g = 84 + (n - .5) * 46 + (1 - v) * -14, o = (j * W + i) * 4; const s = Math.max(0, 1 - Math.hypot(u / .40, (j - hz - 12) / 34)); d.data[o] = g * (1 - s * .75) + 4; d.data[o + 1] = g * .93 * (1 - s * .75); d.data[o + 2] = g * .95 * (1 - s * .72) + 3; d.data[o + 3] = Math.min(255, a * 268) }
+  b.putImageData(d, 0, 0); let vivo = 0, f = 0; const pinta = () => { x.clearRect(0, 0, W, H); x.drawImage(base, 0, 0); for (let i = 0; i < 5; i++) { const z = k => { const q = lim01(k); return hz + 12 + Math.pow(q, 1.9) * (H - hz - 30) }, t = ((i + f) % 5) / 4.2, y0 = z(t), y1 = z(t + .115), an = y => 11 + (y - hz) * .115; if (t > .9) continue; x.globalAlpha = lim01(t * 9) * lim01((.92 - t) * 3.4); x.fillStyle = '#f1cf7c'; x.beginPath(); x.moveTo(W / 2 - an(y0), y0); x.lineTo(W / 2 + an(y0), y0); x.lineTo(W / 2 + an(y1), y1); x.lineTo(W / 2 - an(y1), y1); x.fill() } x.globalAlpha = 1 };
+  return { andar() { vivo = 1; let a = performance.now(); const paso = t => { f = (f + (quieto || foto ? 0 : (t - a) / 340)) % 5; a = t; pinta(); vivo && !quieto && !foto && requestAnimationFrame(paso) }; f = .35; pinta(); requestAnimationFrame(paso) }, parar() { vivo = 0 } };
+})();
 export async function transicion(k, cambiar) {
-  if (ocupada) return; ocupada = true; const i = RECORRIDO.indexOf(k), d = DESTINOS[k], T = $('trans'), de = actual ? av(actual) : i ? av(RECORRIDO[i - 1]) : 0, a = av(k); retratoAtras(); $('tNum').textContent = i + 1; $('tNom').textContent = d.completo || d.nombre.join(' '); lTrans.poner(de); T.classList.remove('viva', 'chau');
+  if (ocupada) return; ocupada = true; const i = RECORRIDO.indexOf(k), d = DESTINOS[k], T = $('trans'), de = actual ? av(actual) : i ? av(RECORRIDO[i - 1]) : 0, a = av(k); retratoAtras(); asfalto.andar(); $('tNum').textContent = i + 1; $('tNom').textContent = d.completo || d.nombre.join(' '); lTrans.poner(de); T.classList.remove('viva', 'chau');
   await espera(quieto ? 0 : 420); await tapar(900); mapa?.pausar(); T.classList.add('ab'); frente.poner(0); void T.offsetWidth; T.classList.add('viva'); const t0 = performance.now(), listo = cambiar(); await espera(quieto ? 0 : 300); await Promise.all([listo, animar(1500, f => lTrans.poner(de + (a - de) * f))]); await espera(quieto ? 200 : Math.max(250, 2300 - (performance.now() - t0)));
-  T.classList.add('chau'); await espera(quieto ? 0 : 300); frente.poner(0, 1); T.classList.remove('ab', 'viva', 'chau'); actual = k; await destapar(950); ocupada = false;
+  T.classList.add('chau'); await espera(quieto ? 0 : 300); frente.poner(0, 1); T.classList.remove('ab', 'viva', 'chau'); asfalto.parar(); actual = k; await destapar(950); ocupada = false;
 }
 async function irA(k, sub) {
   const m = await barraLista; if (!m) return avisar('No se pudo abrir el destino'); D ||= m.crearDestino({ raiz: $('destino'), R, conseguir, contar, volver, ir, abrirMini, retrato: () => mapa?.M.retrato(mapa.M.autoActual(), 900, 560, -.62), quieto, foto }); if (ocupada) return;

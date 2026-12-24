@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Autos</title><style>@font-face{font-family:Numero;src:url(fuentes/Barlow-800.woff2)}body{margin:0;background:#8d8a80}</style><canvas id="c"></canvas>
+<script type="importmap">{"imports":{"three":"../../vendor/recorrido/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three'; import {auto,entorno} from './modelos.js';
+const Q=new URLSearchParams(location.search),W=innerWidth,H=innerHeight; await document.fonts.load('800 40px Numero');
+const r=new THREE.WebGLRenderer({canvas:c,antialias:true}); r.setSize(W,H); r.toneMapping=THREE.ACESFilmicToneMapping; r.setScissorTest(true); const e=entorno(r); const vs=(Q.get('v')||'.62,2.6,-1.57,0').split(',').map(Number),ks=(Q.get('k')||'cronos,basalt').split(','),el=+(Q.get('e')||.28),fv=+(Q.get('f')||16);
+ks.forEach((k,j)=>{const s=new THREE.Scene();s.background=new THREE.Color('#a8a497');s.environment=e;s.environmentIntensity=.55;const a=auto(k,Q.has('l'));s.add(a);const l=new THREE.DirectionalLight('#ffe6bd',2.6);l.position.set(4,8,7);s.add(l,new THREE.HemisphereLight('#dfe8f5','#8d7a58',.7));
+if(Q.has('tex')&&!j){let m;a.traverse(o=>{if(o.material?.roughnessMap)m=o.material});document.body.innerHTML='';document.body.append(m.map.image);return}
+vs.forEach((v,i)=>{const w=W/vs.length,h=H/ks.length,cam=new THREE.PerspectiveCamera(fv,w/h,.1,80),d=1/Math.tan(fv/2*Math.PI/180)*2.55/(w/h)*1.0;cam.position.set(Math.cos(v)*Math.cos(el)*d,.7+Math.sin(el)*d,Math.sin(v)*Math.cos(el)*d);cam.lookAt(0,.7,0);r.setViewport(i*w,H-(j+1)*h,w,h);r.setScissor(i*w,H-(j+1)*h,w,h);r.render(s,cam)})}); window.ok=1;
+</script>

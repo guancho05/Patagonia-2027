@@ -32,11 +32,11 @@
 .entraC>*{animation:entraC .6s var(--sale) both}.entraC>*:nth-child(2){animation-delay:.08s}.entraC>*:nth-child(3){animation-delay:.16s}@keyframes entraC{from{opacity:0;translate:0 16px}}
 /* ---- transición ---- */
 .trans{z-index:44;overflow:hidden}
-.trans .centro{position:absolute;left:50%;top:39%;transform:translate(-50%,-50%);display:grid;justify-items:center;width:100%}
-.asfalto{position:relative;width:260px;height:206px}.asfalto svg{position:absolute;inset:0;width:100%;height:100%}.asfalto .lin{animation:lin .42s linear infinite}@keyframes lin{to{stroke-dashoffset:-60}}
-.asfalto canvas{position:absolute;left:50%;top:14px;width:176px;margin-left:-88px;animation:anda .46s ease-in-out infinite alternate}@keyframes anda{from{transform:translateY(-1px) rotate(-.35deg)}to{transform:translateY(1.2px) rotate(.35deg)}}
-.trans .num{font:800 96px/.8 Numero;letter-spacing:-.02em;margin-top:12px}.trans .rumbo{font:900 40px/1 Titulo;text-transform:uppercase;letter-spacing:-.025em;display:flex;align-items:baseline;gap:.22em;margin-top:16px;white-space:nowrap}.trans .rumbo i{font:400 1.05em/1 Script;text-transform:none;letter-spacing:0}
-.trans .linea{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(390px,80vw);height:auto}.trans .linea .base{stroke:#c1b79d;stroke-width:2.4}.trans .linea .r{stroke:var(--rojo);stroke-width:4}.trans .linea circle{fill:var(--papel);stroke:#c1b79d;stroke-width:2.6}.trans .linea circle.ok{fill:var(--rojo);stroke:var(--rojo)}
+.trans .centro{position:absolute;left:50%;top:calc(50% - 26px);transform:translate(-50%,-50%);display:grid;justify-items:center;width:100%}
+.asfalto{position:relative;width:360px;height:218px}.asfalto #asfalto{position:absolute;left:0;bottom:0;width:360px;height:104px}
+.asfalto #autoAtras{position:absolute;left:50%;top:-14px;width:228px;height:192px;margin-left:-114px;animation:anda .46s ease-in-out infinite alternate}@keyframes anda{from{transform:translateY(-.8px) rotate(-.25deg)}to{transform:translateY(1px) rotate(.25deg)}}
+.trans .num{font:800 64px/.76 Numero;letter-spacing:-.01em;margin-top:2px}.trans .rumbo{font:800 19px/1 Numero;text-transform:uppercase;letter-spacing:-.005em;display:flex;align-items:baseline;gap:.26em;margin-top:15px;white-space:nowrap}.trans .rumbo i{font:400 1.30em/.7 Script;text-transform:none;letter-spacing:0}
+.trans .linea{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(410px,80vw);height:auto}.trans .linea .base{stroke:#c1b79d;stroke-width:2.4}.trans .linea .r{stroke:var(--rojo);stroke-width:4}.trans .linea circle{fill:var(--papel);stroke:#c1b79d;stroke-width:2.6}.trans .linea circle.ok{fill:var(--rojo);stroke:var(--rojo)}
 .trans .linea text{font:800 11px Texto;fill:var(--tinta);text-anchor:middle;text-transform:uppercase}
 .trans .centro>*{opacity:0;translate:0 26px}.trans.viva .centro>*{opacity:1;translate:0 0;transition:opacity .4s var(--sale),translate .65s var(--sale)}.trans.viva .centro>*:nth-child(2){transition-delay:.08s}.trans.viva .centro>*:nth-child(3){transition-delay:.15s}
 .trans.chau .centro>*{opacity:0;translate:0 -26px;transition:opacity .28s var(--entra),translate .36s var(--entra)}.trans .linea{transition:opacity .3s;opacity:0}.trans.viva .linea{opacity:1}.trans.chau .linea{opacity:0}
@@ -44,7 +44,7 @@
  .titulo{font-size:17.2vw;top:41%}.anio{font-size:15px;top:calc(41% - 11.2vw)}.anio.a{right:auto;left:5.4vw}.anio.b{left:auto;right:5.4vw}
  .sobre{font-size:16px;gap:8px;bottom:calc(59% + 16.4vw)}.sobre svg{width:17px;height:17px}.bajo{top:calc(41% + 9.4vw);gap:14px}.intro .dd{font-size:44px}.chicas{font-size:9.5px}
  .arrancar{top:82%}.callado{top:calc(82% + 28px)}.ida{left:16px;bottom:18px;font-size:13px}.solo{right:8px;bottom:8px;font-size:9.5px}.linea .r{stroke-width:3.4}
- .carga .dd{font-size:43px}.sabias p{font-size:13px;text-wrap:balance}.sabias br{display:none}.trans .num{font-size:84px}.trans .rumbo{font-size:min(6vw,34px)}
+ .carga .dd{font-size:43px}.sabias p{font-size:13px;text-wrap:balance}.sabias br{display:none}.trans .centro{top:calc(50% - 60px)}.trans .linea{bottom:64px}
 }
 @media(max-height:560px){.sabias{bottom:20px}.trans .centro{scale:.8}}
 /* ningún contenedor de afuera se desplaza al enfocar algo con el teclado */

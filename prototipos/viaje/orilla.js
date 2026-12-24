@@ -2,13 +2,15 @@
 const VS = 'attribute vec2 a; varying vec2 v; void main(){ v=a*.5+.5; gl_Position=vec4(a,0.,1.); }';
 const FS = `precision highp float; varying vec2 v; uniform sampler2D t; uniform vec2 res,tam,foco; uniform float p,sale,zoom; uniform vec3 color;
 float costa(vec2 q){ vec2 e=vec2(1.,-1.)/tam*.8; return (texture2D(t,q).r*2.+texture2D(t,q+e).r+texture2D(t,q-e).r+texture2D(t,q+e.yx).r+texture2D(t,q-e.xx).r)/6.*2.-1.; }
+float azar(vec2 q){ q=fract(q*vec2(123.34,456.21)); q+=dot(q,q+45.32); return fract(q.x*q.y); }
+float ruido(vec2 q){ vec2 i=floor(q),f=fract(q); f=f*f*(3.-2.*f); return mix(mix(azar(i),azar(i+vec2(1.,0.)),f.x),mix(azar(i+vec2(0.,1.)),azar(i+vec2(1.,1.)),f.x),f.y); }
+float quebrada(vec2 q){ float s=0.,a=.42; mat2 m=mat2(.80,.60,-.60,.80); for(int i=0;i<7;i++){ s+=a*ruido(q); q=m*q*2.07+7.3; a*=.62; } return s; }        // entrantes, penínsulas e islitas
 void main(){
   float A=res.x/res.y, B=tam.x/tam.y; vec2 k=A>B?vec2(1.,B/A):vec2(A/B,1.); k*=zoom; vec2 c=clamp(foco,k*.5,1.-k*.5);      // la textura cubre la pantalla
   vec2 q=c+(vec2(v.x,1.-v.y)-.5)*k; float s=costa(q);                                                                      // tierra +, agua -
-  float T=(v.y*.80+.18)-s*.37; float d=(mix(-.10,1.26,p)-T)*(1.-2.*sale);                                                  // lo que falta para que llegue la costa
-  float w=1.3/res.y+fwidth(d)*.6; float papel=smoothstep(-w,w,d);
-  vec3 col=mix(color*vec3(.80,.77,.72),color,smoothstep(0.,.012,d)); float som=smoothstep(-.050,0.,d)*.34*(1.-papel);        // canto y sombra del papel
-  float a=papel+som; gl_FragColor=vec4(col*papel,a); }`;
+  vec2 z=vec2(v.x*max(A,.9),v.y)*mix(5.6,4.6,step(1.,A))+foco*31.; float n=quebrada(z+vec2(ruido(z*.7),ruido(z*.7+9.))*.9)*.93-.5;
+  float T=v.y*.72+.17-s*.13-n*.50; float d=(mix(-.10,1.20,p)-T)*(1.-2.*sale);                                              // lo que falta para que llegue la costa
+  float w=fwidth(d)*.75+1e-5, a=smoothstep(-w,w,d); gl_FragColor=vec4(color*a,a); }`;                                      // recorte nítido, sin sombra
 export function crearOrilla(lienzo, { src, color = [244, 237, 213], foco = [.5, .5], zoom = .62 } = {}) {
   const gl = lienzo.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true }); if (!gl) return { poner(p) { lienzo.style.background = `rgb(${color})`; lienzo.style.clipPath = `inset(${(1 - p) * 100}% 0 0 0)` }, listo: Promise.resolve(), color() { } };
   gl.getExtension('OES_standard_derivatives'); const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o }, pr = gl.createProgram();
