@@ -401,3 +401,32 @@ Llegaron las 6 capturas (PDF). "Corregí la plantilla contra las capturas y desp
 Respuestas: 3/1 = 57 km; usar siempre LEGS y corregir los textos de DAYS que no coincidan (también 75 km a Traful → 55). Fotos: las que hay, bien elegidas y del lugar correcto. Autos: blancos los dos. Sonido: se queda, apagado por defecto. Título de la intro: queda.
 
 Después: los otros cinco destinos en orden de viaje (el Frey va a pie). Integración en la web de la rama: Destinos, Casas, Autos, Gastos y Pesca con este estilo, parches, sin conexión y sin Otto Meiling. **Prioridad: que el sábado 26/12 al mediodía esté todo usable en el celular y sin señal**, aunque queden detalles. Nada a `main` sin OK. Commits y push seguido, informe al día.
+
+# Correcciones, seis destinos e integración · 24/12/2026 (tarde)
+
+| Pedido | Qué quedó |
+|---|---|
+| 1. Transición | Auto de atrás, a la altura del piso, sobre asfalto que se funde en el papel. Al Frey van tres caminantes. |
+| 2. Autos | Cronos y Basalt modelados de nuevo, blancos. |
+| 3. Costa | Recorte nítido, sin sombra, con entrantes e islitas. |
+| 4. Pantalla vacía | "Días" sube encima del final de la sección de color. |
+| 5. Collage | Dos de cada tres letras van por delante del auto. |
+| 6. Miniatura | Postes con cables, construcciones, matas, cercos, carteles detrás del auto y sol bajo. |
+| 7. Mapa | El auto frena donde entra entero en tierra. La ayuda se cierra al tocar un destino. |
+| Distancias | 48, 55, 57 y 23 km, iguales a `LEGS`. |
+
+## Pruebas
+- `flujo.cjs` y `flujo-plan.cjs` en 1440 y 390 px: sin errores, sin scroll horizontal y con botones de 44 px o más.
+- **Sin señal:** se abre una vez, se apaga el servidor y se vuelve a abrir: intro, plan, casas, gastos, mapa plano, mapa 3D, destino y tramo 3D funcionan. No se guardan el video de la intro (queda la foto), los mapas de Google ni las fotos de las casas descartadas.
+- **Paso desde la web anterior:** un teléfono con la copia vieja ve los datos nuevos en la primera visita.
+- Capturas: `docs/capturas/42-web-completa/`.
+
+## Fotos
+- La que figuraba como "Lago Falkner" es el Lácar con San Martín de los Andes: pasó a San Martín.
+- La de "Año Nuevo en el Lago Falkner" es la zona de Llao Llao: se sacó.
+- No hay ninguna foto correcta del Falkner: esa pantalla usa una imagen de nuestra maqueta 3D.
+
+## Sin verificar o a confirmar
+- Fluidez en un celular real: este entorno no tiene GPU.
+- Trayecto Villa Catedral → Bariloche: "a confirmar" en `LEGS`.
+- Construcciones, muelles y árboles de las miniaturas son ilustrativos; ruta, lagos y calles son reales.

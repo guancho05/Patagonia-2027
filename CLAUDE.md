@@ -2,39 +2,20 @@
 
 Web del viaje de 8 amigos a la Patagonia: 27/12/2026 → 10/01/2027 (Buenos Aires, San Martín de los Andes, Lago Falkner, Villa Traful, Villa La Angostura, Refugio Frey, Bariloche y, opcional, el Refugio Otto Meiling en el Tronador). La usan los 8 desde el celular para ver el plan, también sin señal.
 
-## Cómo está hoy (19/11/2026)
-- Sitio estático sin paso de build. Archivos:
-  - `index.html`: solo el marcado (portada, resumen, las seis secciones, pie) y el contenido fijo de Autos y Pesca.
-  - `css/estilos.css`: todos los estilos, con índice arriba. Tokens en `:root` (paleta, tipografía, espaciado), tema claro y oscuro (`prefers-color-scheme` y `data-theme`).
-  - `js/datos.js`: **único lugar con los datos del viaje** (ver abajo). Para cambiar el plan se edita solo este archivo.
-  - `js/app.js`: dibuja todo desde los datos (itinerario, casas, gastos, pesca, resumen, mapa plano, barra de secciones, visor de fotos, aviso sin conexión).
-  - `js/hero.js`: portada 3D (ES module, carga diferida y por partes). Usa `vendor/three.module.min.js` (licencia en `vendor/three-LICENSE.txt`). Si no hay WebGL2, hay `prefers-reduced-motion`, Save-Data o poca memoria, queda la foto fija (`.hero.static`).
-  - `sw.js`: service worker. Guarda la web, los datos, el mapa, la versión liviana del 3D, las tipografías y una foto por día para verla sin conexión después de abrirla una vez. **Al publicar cambios, subir `VERSION` en `sw.js`.**
-  - `manifest.webmanifest`, `img/` (íconos, `portada-og.jpg` para la vista previa de WhatsApp), `404.html`.
-- Deploy: Vercel publica `main` de `guancho05/Patagonia-2027` tal cual. **El link de Vercel lo usan los amigos: no romper `main`.** Las ramas tienen su preview en Vercel. `.vercelignore` deja afuera `docs/`, `tools/`, `CLAUDE.md` y `CHECKPOINTS.md`.
-- Estructura de la página, de arriba abajo:
-  1. Barra de secciones (`#barra`): fija **abajo en el celular** y **arriba en pantallas de 900 px o más**; Itinerario, Mapa, Casas, Autos, Gastos, Pesca. Marca la sección abierta (`aria-current="page"`). `go(k)` cambia de sección y lleva al plan.
-  2. Portada (`#hero`): canvas 3D con cámara tipo dron que avanza con el scroll; carteles del Frey, el Meiling y Bariloche. Sin créditos encima (van en el pie).
-  3. Resumen (`#portada`): fechas, datos del viaje (calculados) y mosaico de fotos.
-  4. Plan (`#app`): vistas `#view-itin`, `#view-mapa`, `#view-casas`, `#view-autos`, `#view-gastos`, `#view-pesca`, cambiadas con `showPage(k)`.
-  - La página **arranca siempre arriba**, en la portada. Con `#itinerario`, `#mapa`, etc. en el link abre esa sección.
-- Datos (`js/datos.js`):
-  - `VIAJE` (personas, fechas, `actualizado`), `DAYS` (un solo itinerario), `BASES` (franja de ruta; `o:1` = opcional).
-  - Cada día: `{d, w, k (casa|camp|ref|fly), t, s, lead, st, a, l?, sc, opt?}`. `sc` = ilustración dibujada en canvas si no hay foto o no carga. `opt` = qué reemplaza el Meiling opcional.
-  - `LEGS` (trayecto por fecha: origen, destino, tiempo, km, vía; "a confirmar" si falta), `QP` (cómo buscar cada lugar en Google Maps).
-  - `STAY` (casa elegida por base), `OTHER` (campings, refugios y lo que falta confirmar), `CITIES` (casas por lugar con puntajes, pros, contras y fotos), `CONF` (confirmadas: San Martín y Bariloche), `NOCHES_COTIZADAS`.
-  - `AUTOS`, `PERMISO_PESCA`, `A_CARGAR` (gastos sin precio todavía). La cuenta de gastos es una sola (`gastos()` en `app.js`) y alimenta la tabla, el resumen y la portada.
-  - Pesca: `PZ` ("Pesca hoy" por título del día), `SPOTS`, `GUIDES`. Fuentes en `docs/investigacion-pesca.md`.
-  - Fotos: `FOTOS` (por título del día) y `MOSAICO`. `u` = id de Unsplash, `fx`/`fy` = punto de interés para el recorte, `c` = id de Cloudinary con crédito. Se piden recortadas en el servidor (`ar`, `fp-x`, `fp-y`) con `srcset`.
-  - `localStorage`: `pat-day`, `pat-casa`. Siempre envuelto en try/catch.
-- Trayecto de cada día: mapa de Google embebido con la URL directa `https://www.google.com/maps/embed?origin=mfe&pb=…` (la vieja `maps.google.com/maps?…&output=embed` redirige con `X-Frame-Options` y fallaba en celulares). Se carga cuando el bloque está por entrar en pantalla.
-- Mapa plano (`data/mapa.svg`, de `tools/mapa.py`): en el celular mantiene la proporción vertical; en pantallas anchas ocupa todo el ancho con altura cómoda y la vista general va de Buenos Aires a la zona del viaje. Zoom por GPU con dos capas; teclado: `+`, `−`, flechas, `0`.
-- Estética: catálogo outdoor de época. Títulos en Caprasimo, relato en Fraunces, datos en Atkinson Hyperlegible, pies en IBM Plex Mono. **Paleta 4 · Fitz Roy y polares** (`docs/investigacion-estetica.md`): nieve, tinta, granito, pastizal, lenga, abeto, marino y **rojo polar `#9D2F23` como acento** (barra, botones, marcadores, senderos). No usar el logo ni el lettering ni la composición de la marca Patagonia (franjas de colores detrás de una silueta).
-- Herramientas (`tools/`):
-  - Sin Node ni Python (Windows): `servidor.ps1` (servidor local), `medir.ps1` + `medir.html` (LCP, CLS, peso), `revisar.html` (revisión automática: `powershell -File tools\medir.ps1 -Medidor http://localhost:8080/tools/revisar.html`), `capturar.ps1` + `marco.html` (capturas JPEG), `links.ps1` (links externos → `docs/links.md`), `iconos.ps1`.
-  - Con Node: `revisar.cjs` (abre `revisar.html` con Playwright), `medir-mapa-fps.cjs`. `capturas*.cjs` son de la versión anterior.
-  - Con Python: `terreno.py`, `osm.py`, `mapa.py`, `senderos.py`, `silueta.py` → `data/`.
-- Investigaciones y decisiones: `docs/investigacion-estetica.md`, `docs/investigacion-pesca.md`, `docs/informe-noche.md`, `docs/links.md`. Capturas en `docs/capturas/<etapa>/`, siempre JPEG.
+## Cómo está hoy (24/12/2026, rama `recorrido-3d`; `main` sigue con la web anterior)
+- Sitio estático sin paso de build:
+  - `index.html`: intro, carga, mapa 3D, transición, destino, tramo en 3D y secciones del plan (marcado mínimo; lo dibuja `viaje/`).
+  - `js/datos.js`: **único lugar con los datos del viaje** (`VIAJE`, `DAYS`, `BASES`, `LEGS`, `QP`, `STAY`, `OTHER`, `CITIES`, `CONF`, `AUTOS`, `PERMISO_PESCA`, `A_CARGAR`, `PZ`, `SPOTS`, `GUIDES`). Los km y tiempos salen siempre de `LEGS`; los textos de `DAYS` tienen que coincidir. Al cambiar el plan, actualizar `VIAJE.actualizado`.
+  - `viaje/`: `viaje.js` (conecta las pantallas, links `#…`, sin conexión), `mapa-ui.js`, `intro.js`, `destino.js` (plantilla de destino), `datos.js` (textos y color de cada destino), `miniatura.js` + `tramos.js` + `piezas.js` + `caminante.js` (tramo en 3D), `secciones.js` (Días, Mapa plano, Casas, Autos, Gastos, Pesca; no necesita 3D), `plano.js`, `orilla.js` (borde de costa), CSS, `datos/`, `fotos/`, `pelicula/`.
+  - `mapa/`: maqueta 3D (`mapa.js`), autos (`autos.js`), movimiento (`coche.js`), pinos e íconos (`modelos.js`), `datos/`, `fotos/`, `fuentes/`.
+  - `vendor/recorrido/`: three.js. `data/mapa.svg`: mapa plano.
+  - `sw.js`: guarda la web completa en el teléfono (≈11 MB) después de abrirla una vez. Sus listas las escribe `python3 tools/recorrido/listas-sw.py`. **Al publicar cambios: correrlo y subir `VERSION`.**
+- Links: `#mapa`, `#destinos`, `#san-martin`, `#lago-falkner`, `#villa-traful`, `#la-angostura`, `#refugio-frey`, `#bariloche` (y `/3d`), `#dias` (o `#itinerario`), `#plano`, `#casas`, `#autos`, `#gastos`, `#pesca`. Los del plan abren al instante y no bajan el 3D. Durante el viaje, Días abre en la fecha de hoy.
+- Sin WebGL2 o con `prefers-reduced-motion` todo se puede usar igual.
+- Ya no se usan (quedan hasta que Juan apruebe borrarlos): `js/app.js`, `js/hero.js`, `css/estilos.css`, `vendor/three.module.min.js`, `data/terreno*`, `data/silueta.svg`, `FOTOS` y `MOSAICO` de `js/datos.js`.
+- Deploy: Vercel publica `main` tal cual. **El link de Vercel lo usan los amigos: no romper `main`.** Las ramas tienen su preview.
+- Pruebas (con `python3 -m http.server 8123` en la raíz): `node tools/recorrido/flujo.cjs pc|cel|sin|quieto` y `node tools/recorrido/flujo-plan.cjs plan|menu|destinos 390x844`. Cómo se generan los datos: `tools/recorrido/LEEME.md`.
+- Informe y pedidos: `docs/informe-recorrido.md`, `docs/brief-route66.md`. Capturas en `docs/capturas/<etapa>/`, siempre JPEG.
 
 ## Reglas
 - **Flujo de trabajo (regla permanente):** los cambios visuales o de contenido grandes se muestran primero como artifact (prototipo o maqueta que se pueda revisar). Juan lo revisa, junta todos los cambios y recién después se programa en el repo. No codear a ciegas y ajustar en vueltas sucesivas.

@@ -32,7 +32,7 @@
 .tot{font:800 46px/1 Numero;letter-spacing:-.015em;margin-top:26px;white-space:nowrap;display:flex;align-items:center;gap:13px;text-transform:uppercase}.tot u{width:7px;height:7px;border-radius:50%;background:currentColor}.via{font:500 12.5px/1.35 Texto;opacity:.8;margin-top:8px}
 .traza{position:absolute;left:23.5%;width:33%;top:9%;height:76%;overflow:visible}.traza path{fill:none;stroke-linecap:round;stroke-linejoin:round}.traza .g{stroke:#f4edd5;opacity:.30;stroke-width:2.4;stroke-dasharray:.1 7}.traza .t{stroke:#f4edd5;stroke-width:5}.traza .o{fill:var(--color);stroke:var(--papel);stroke-width:4}.traza .o.ok{fill:var(--rojo)}.traza .m{fill:var(--rojo);stroke:var(--papel);stroke-width:3}
 .lleg{position:absolute;transform:translate(-50%,calc(22px + var(--y,0px)));text-align:center;white-space:nowrap}.lleg i{display:block;font:400 27px/1 Script}.lleg b{font:800 14.5px/1.2 Texto;text-transform:uppercase}
-.der{position:absolute;left:58%;right:46px;top:46%;transform:translateY(-50%)}.der h2{font:900 min(5.35vw,82px)/.86 Titulo;letter-spacing:-.03em;text-transform:uppercase;margin-bottom:26px;padding-top:.06em}.der p{font:500 17px/1.45 Texto;max-width:470px;display:grid;grid-template-columns:54px 1fr;margin-top:13px}.der p b{font:800 21px/1.18 Numero}
+.der{position:absolute;left:58%;right:46px;top:46%;transform:translateY(-50%)}.der h2{font:900 min(5.35vw,82px)/.86 Titulo;letter-spacing:-.03em;text-transform:uppercase;margin-bottom:26px;padding-top:.06em}.der p{font:500 17px/1.45 Texto;max-width:470px;display:grid;grid-template-columns:68px 1fr;margin-top:13px}.der p b{font:800 21px/1.18 Numero}
 /* nombres gigantes y fotos que suben a distinta velocidad */
 .colla{position:absolute;inset:0;visibility:hidden}.colla h2{position:absolute;left:50%;top:50%;font:900 min(8.7vw,18.6vh)/.82 Titulo;letter-spacing:-.028em;text-transform:uppercase;text-align:center;white-space:nowrap;will-change:transform}.colla img{position:absolute;width:15%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;will-change:transform;box-shadow:0 10px 26px #0003}.recorte{position:absolute;left:35%;top:30%;width:34%;will-change:transform;filter:drop-shadow(0 26px 22px #0006)}.recorte canvas{width:100%;display:block}
 /* píldora 3D */
@@ -56,7 +56,7 @@
 @media(max-width:760px){
  .foto img{object-position:46% 50%}.nom{top:42%}.nom h1{font-size:15.6vw;line-height:.84}.nom p i{font-size:36px}.nom p span{font-size:12px}.nom p{margin-bottom:16px}.rombo{top:auto;bottom:112px;margin:0;font-size:10.5px;gap:14px}.rombo.an{left:10px}.rombo.si{right:10px}.ro{width:40px;height:40px}.gana{bottom:196px}
  .b2m{padding:0 0 0 8px;gap:9px}.b2m img{width:44px;height:38px}.b2m b{font-size:12.5px;white-space:nowrap}.b2m span{font-size:8.5px}.b2g{padding:0 11px;font-size:10px;gap:8px}.b2g em{font-size:20px}.b2l{left:0;right:0;top:auto;bottom:0;height:4px;border-radius:0}.b2l button{display:none}
- .tira{height:720vh}.colla h2{font-size:14.6vw}.colla img{width:32%}.recorte{width:74%;left:14%;top:34%}.der{left:18px;right:18px;top:22px;transform:none}.der h2{font-size:12.4vw;margin-bottom:12px}.der p{font-size:14px;line-height:1.38;grid-template-columns:42px 1fr;margin-top:8px}.der p b{font-size:17px}
+ .tira{height:720vh}.colla h2{font-size:14.6vw}.colla img{width:32%}.recorte{width:74%;left:14%;top:34%}.der{left:18px;right:18px;top:22px;transform:none}.der h2{font-size:12.4vw;margin-bottom:12px}.der p{font-size:14px;line-height:1.38;grid-template-columns:54px 1fr;margin-top:8px}.der p b{font-size:17px}
  .lis{left:18px;top:auto;bottom:26px;transform:none;width:172px}.lis li{min-height:31px;font-size:11.5px;gap:11px}.lis ol::before,.lis ol::after{top:12px;bottom:12px}.tot{font-size:32px;margin-top:12px;gap:9px}.via{font-size:11px;max-width:160px;margin-top:5px}
  .traza{left:45%;width:52%;top:37%;height:28%}.traza .t{stroke-width:4}.lleg{transform:translate(-58%,calc(16px + var(--y,0px)))}.lleg i{font-size:22px}.lleg b{font-size:11.5px}
  .pil{width:138px;height:66px;right:12px;bottom:14px}.pil span{font-size:11px;padding:9px 12px}
@@ -78,3 +78,4 @@
 .destino .rollo{background:var(--papel)}.hojas.papel{margin-top:-122vh;background:none;z-index:2}.hojas::before{top:109vh!important;-webkit-mask:linear-gradient(#0000,#000 30vh);mask:linear-gradient(#0000,#000 30vh)}
 /* nombres gigantes: el auto va entretejido con las letras */
 .colla h2 b{font:inherit;font-weight:900}.colla h2.encima b{color:#0000;text-shadow:none}.colla h2.encima b.o{color:var(--papel)}
+.colla h2.encima b.o{text-shadow:0 2px 4px #0007,0 0 16px var(--color)}

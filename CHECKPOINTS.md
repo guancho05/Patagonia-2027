@@ -94,3 +94,6 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-12-24 | `checkpoint/36-antes-intro-carga-transicion` | Antes de la intro, la carga y la transición. |
 | 2026-12-24 | `checkpoint/37-intro-carga-transicion-listo` | Intro con la película al Frey, carga y transición; La Angostura en primera versión. |
 | 2026-12-24 | `checkpoint/38-la-angostura-lista` | La Angostura completa con miniatura 3D en `prototipos/32-viaje.html`. |
+| 2026-12-24 | `checkpoint/40-correcciones-y-seis-destinos` | Las 7 correcciones contra las capturas y los seis destinos con la plantilla; el Frey, a pie. |
+| 2026-12-24 | `checkpoint/41-antes-integracion` | Antes de pasar la web nueva a la raíz: el inicio todavía es la web anterior. |
+| 2026-12-24 | `checkpoint/42-web-completa-lista` | La web nueva es el inicio, con Días, Mapa, Casas, Autos, Gastos y Pesca, sin conexión y sin Otto Meiling. |
