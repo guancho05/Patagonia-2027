@@ -7,7 +7,7 @@ const SOL = new THREE.Vector3(.62, .56, -.52).normalize();      // tarde de vera
 const BASE = -2.4;                                              // nivel del agua pintada de alrededor
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), suave = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) };
 
-const AGUA = `
+export const AGUA = `
 uniform sampler2D tRuido; uniform float tiempo;
 vec3 aguaColor(vec2 p, float orilla){                          // orilla: km hasta la costa
   float t=tiempo; vec2 w=(texture2D(tRuido,p*.011+vec2(t*.0011,-t*.0008)).rg-.5)*2., w2=(texture2D(tRuido,p*.031-vec2(t*.0016,t*.0007)).gb-.5)*2.;
@@ -20,7 +20,7 @@ vec3 aguaColor(vec2 p, float orilla){                          // orilla: km has
   return mix(col,vec3(.93,.96,1.),clamp(tr*.95+cr*.42,0.,1.)); }
 `;
 
-function ruidoTex() {   // ruido suave que se repite, en 3 canales
+export function ruidoTex() {   // ruido suave que se repite, en 3 canales
   const n = 256, d = new Uint8Array(n * n * 4), r = azar(5);
   for (let c = 0; c < 3; c++) {
     const out = new Float32Array(n * n); let amp = 1;
@@ -31,6 +31,18 @@ function ruidoTex() {   // ruido suave que se repite, en 3 canales
   for (let i = 3; i < d.length; i += 4) d[i] = 255;
   const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
 }
+
+// Último paso de la imagen: desenfoque de maqueta, tono cálido y viñeta. Lo usan el mapa y las miniaturas.
+export const materialSalida = (t, celular) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: t }, px: { value: new THREE.Vector2() }, radio: { value: 1 }, foco: { value: .5 }, banda: { value: .2 }, uGan: { value: 1.76 }, uSat: { value: .885 } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',
+    fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float radio,foco,banda,uGan,uSat; varying vec2 v; const int N=${celular ? 16 : 40};
+    void main(){ float d=v.y-foco; float r=radio*smoothstep(banda,banda+.40,abs(d))*(d>0.?1.:.86); vec3 c=texture2D(t,v).rgb; if(!(c.r<20.&&c.g<20.&&c.b<20.)) c=vec3(.10,.12,.04);
+      if(r>.4){ vec3 s=c; float w=1.; float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*6.283*${celular ? '1.' : '.15'};
+        for(int i=0;i<N;i++){ float k=sqrt((float(i)+.5)/float(N)), a=float(i)*2.39996+g; vec3 q=texture2D(t,v+vec2(cos(a),sin(a))*k*r*px).rgb; if(!(q.r<20.&&q.g<20.&&q.b<20.)) continue; q=min(q,vec3(1.6)); float l=dot(q,vec3(.3,.6,.1)); float p=1.+smoothstep(.45,1.1,l)*3.2; s+=q*p; w+=p; } c=s/w; }
+      c=clamp(c,0.,20.)*uGan; float L=dot(c,vec3(.3,.59,.11)); float ro=smoothstep(.25,.6,(c.r-max(c.g,c.b)*1.9)/(c.r+.02)); c=mix(vec3(L),c,mix(uSat,1.,ro)); c*=mix(1.,.62,ro); c=c/(1.+c*.16); c*=vec3(1.04,1.0,.93);                                // tono cálido
+      vec2 q=v-.5; c*=1.-smoothstep(.28,.86,length(q*vec2(.95,1.05)))*.42; c=mix(c,c*vec3(.80,.78,.86)+vec3(.012,.010,.012),smoothstep(.30,.0,v.y)*.55);
+      c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); c=mix(c,c*c*(3.-2.*c),.16)+vec3(.020,.015,.004); gl_FragColor=vec4(c,1.); }` });
+// resorte con amortiguación crítica, resuelto exacto: no depende de los cuadros por segundo
+export const resorte = w => { let x = null, v = 0; return (meta, dt) => { if (x === null || dt > .5) { x = meta; v = 0; return x } const d = x - meta, k = Math.exp(-w * dt), t = (v + w * d) * dt; x = meta + (d + t) * k; v = (v - w * t) * k; return x } };
 
 export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = () => { }, celular = false, quieto = false, calidad }) {
   const R = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, powerPreference: 'high-performance', stencil: false });
@@ -169,8 +181,7 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   // ---------- cámara y avance
   const e0 = andar.est, est = { get avance() { return e0.t }, get meta() { return andar.meta }, zoom: celular ? 1 : 0, zoomMeta: celular ? 1 : 0, w: 1, h: 1, foco: new THREE.Vector3(), auto: e0 };
   const enRuta = t => { const f = lim(t, 0, 1) * NR, i = Math.min(NR - 1, f | 0); return ruta3[i].clone().lerp(ruta3[i + 1], f - i) };
-  // resorte con amortiguación crítica, resuelto exacto: no depende de los cuadros por segundo
-  const resorte = w => { let x = null, v = 0; return (meta, dt) => { if (x === null || dt > .5) { x = meta; v = 0; return x } const d = x - meta, k = Math.exp(-w * dt), t = (v + w * d) * dt; x = meta + (d + t) * k; v = (v - w * t) * k; return x } }, rX = resorte(4.6), rZ = resorte(4.6), rK = resorte(2.4), rAx = resorte(3.2), rAz = resorte(3.2);
+  const rX = resorte(4.6), rZ = resorte(4.6), rK = resorte(2.4), rAx = resorte(3.2), rAz = resorte(3.2);
   const pisar = e => { const A = apoyar(e, altoS), a = autos[cual], cj = a.userData.caja; coche.position.set(e.x, A.y + .03, e.z); coche.rotation.set(-A.rolido, -e.rumbo, A.cabeceo); cj.rotation.set(-e.rolido, 0, e.cabeceo); cj.position.y = -Math.abs(e.cabeceo) * .3; for (const r of a.children) if (r.userData.rueda) { const i = (r.userData.delantera ? 0 : 2) + (r.userData.lado > 0 ? 0 : 1); r.position.y = r.userData.radio + A.susp[i] / 2.45; r.rotation.y = r.userData.delantera ? -e.doblar : 0; r.rotation.z = -e.dist / (r.userData.radio * 2.45) } uAuto.value.set(e.x, e.z, Math.cos(e.rumbo), Math.sin(e.rumbo)) };
   const ubicar = dt => {
     const e = andar.mover(dt); pisar(e); if (!quieto && dt < .5) polvo(dt, e);
@@ -185,14 +196,7 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
 
   // ---------- salida: tilt-shift, tono y viñeta
   const rt = new THREE.WebGLRenderTarget(4, 4, { samples: celular ? 2 : 4, type: THREE.HalfFloatType }), FS = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const mF = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: rt.texture }, px: { value: new THREE.Vector2() }, radio: { value: 1 }, foco: { value: .5 }, banda: { value: .2 }, uGan: { value: 1.76 }, uSat: { value: .885 } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',
-    fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float radio,foco,banda,uGan,uSat; varying vec2 v; const int N=${celular ? 16 : 40};
-    void main(){ float d=v.y-foco; float r=radio*smoothstep(banda,banda+.40,abs(d))*(d>0.?1.:.86); vec3 c=texture2D(t,v).rgb; if(!(c.r<20.&&c.g<20.&&c.b<20.)) c=vec3(.10,.12,.04);
-      if(r>.4){ vec3 s=c; float w=1.; float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*6.283*${celular ? '1.' : '.15'};
-        for(int i=0;i<N;i++){ float k=sqrt((float(i)+.5)/float(N)), a=float(i)*2.39996+g; vec3 q=texture2D(t,v+vec2(cos(a),sin(a))*k*r*px).rgb; if(!(q.r<20.&&q.g<20.&&q.b<20.)) continue; q=min(q,vec3(1.6)); float l=dot(q,vec3(.3,.6,.1)); float p=1.+smoothstep(.45,1.1,l)*3.2; s+=q*p; w+=p; } c=s/w; }
-      c=clamp(c,0.,20.)*uGan; float L=dot(c,vec3(.3,.59,.11)); float ro=smoothstep(.25,.6,(c.r-max(c.g,c.b)*1.9)/(c.r+.02)); c=mix(vec3(L),c,mix(uSat,1.,ro)); c*=mix(1.,.62,ro); c=c/(1.+c*.16); c*=vec3(1.04,1.0,.93);                                // tono cálido
-      vec2 q=v-.5; c*=1.-smoothstep(.28,.86,length(q*vec2(.95,1.05)))*.42; c=mix(c,c*vec3(.80,.78,.86)+vec3(.012,.010,.012),smoothstep(.30,.0,v.y)*.55);
-      c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); c=mix(c,c*c*(3.-2.*c),.16)+vec3(.020,.015,.004); gl_FragColor=vec4(c,1.); }` });
+  const mF = materialSalida(rt.texture, celular);
   const esc = new THREE.Scene(); esc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mF));
   const medir = () => { const w = lienzo.clientWidth || 1, h = lienzo.clientHeight || 1; est.w = w; est.h = h; R.setPixelRatio(dpr); R.setSize(w, h, false); rt.setSize(Math.round(w * dpr), Math.round(h * dpr)); cam.aspect = w / h; mPo.uniforms.esc.value = h * dpr / Math.tan(cam.fov / 2 * Math.PI / 180) * .5; cam.updateProjectionMatrix(); mF.uniforms.px.value.set(1 / (w * dpr), 1 / (h * dpr)); mF.uniforms.radio.value = lim(w / 1440, .62, 1.3) * 6.6 * dpr };
   medir(); new ResizeObserver(() => { medir(); if (quieto) cuadro(.016) }).observe(lienzo);

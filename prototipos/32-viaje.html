@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Patagonia 2027 · El viaje</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4edd5">
+<link rel="preload" href="mapa/fuentes/LeagueSpartan-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="mapa/fuentes/Barlow-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="viaje/mapa.css"><link rel="stylesheet" href="viaje/viaje.css"><link rel="stylesheet" href="viaje/destino.css">
+<script type="importmap">{"imports":{"three":"../vendor/recorrido/three.module.min.js"}}</script>
+</head>
+<body>
+<div class="marco">
+  <header class="barra">
+    <a class="marca" href="#mapa" aria-label="Patagonia 2027, mapa"><span>PATAGONIA</span><b>2027</b></a>
+    <div class="lema" aria-label="15 días, 6 destinos">15 <i>Días</i>
+      <svg viewBox="0 0 37 43" aria-hidden="true"><path d="M18.500 1.500c5 3 10.500 3.600 15.500 2.200 1.600 5 1.900 9.300.9 14.300-1.500 9.500-6.400 17.500-16.400 23.500C8.500 35.500 3.600 27.500 2.100 18 1.100 13 1.400 8.700 3 3.700c5 1.400 10.500.8 15.500-2.200z" fill="none" stroke="currentColor" stroke-width="2.600"/><path d="M6.500 23.500l5.600-8 3 3.700 5.200-9.200 4.300 7 2-2.400 4.400 8.900z" fill="currentColor"/><path d="M9 28.200c3 1.800 5 1.800 7.600.2 2.500-1.600 4.800-1.600 7.300 0 1.500 1 2.700 1.300 4 1.100M13.500 33c1.800.8 3.200.6 5-.4 1.600-.9 3-.9 4.700-.2" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg>
+      6 <i>Destinos</i></div>
+    <nav class="celdas panel" id="panel" aria-label="Secciones">
+      <button class="celda" id="bDestinos">Destinos <svg viewBox="0 0 23 20" aria-hidden="true"><rect x="2" y="5" width="13" height="10" rx="1.500" transform="rotate(-9 8 10)"/><path d="M8 3.500 19 5a1.500 1.500 0 0 1 1.300 1.700l-1 8A1.500 1.500 0 0 1 17.600 16l-3-.4"/></svg></button>
+      <button class="celda" aria-current="page" id="verTodo">Mapa 3D <svg viewBox="0 0 23 20" aria-hidden="true"><path d="M2 4.500 8 2.500l7 2 6-2v13l-6 2-7-2-6 2zM8 2.500v13M15 4.500v13"/></svg></button>
+      <div class="despliega"><button class="celda" aria-expanded="false" aria-controls="viaje" id="bViaje">El viaje <svg viewBox="0 0 12 20" style="width:11px" aria-hidden="true"><path d="M2 8l4 4 4-4"/></svg></button>
+        <div class="lista" id="viaje"><a href="../index.html#casas">Casas</a><a href="../index.html#autos">Autos</a><a href="../index.html#gastos">Gastos</a><a href="../index.html#pesca">Pesca</a></div></div>
+    </nav>
+    <button class="contador"><span>Juntá<br>los parches</span><b>0/6</b></button>
+    <button id="menu" aria-label="Menú" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7h16M3 15h16"/></svg></button>
+  </header>
+  <canvas id="lienzo" tabindex="0" role="application" aria-label="Mapa 3D de la ruta. Con las flechas izquierda y derecha avanza el auto; con más y menos se acerca."></canvas>
+  <div class="toques" id="toques"></div>
+  <section class="ayuda" id="ayuda"><div class="mini"><canvas id="mini" width="180" height="180" aria-hidden="true"></canvas></div><div><h2>Recorré la ruta</h2><p><b>Arrastrá</b> el mapa y avanzá por los 7 Lagos.</p></div></section>
+  <button class="sonido" id="sonido" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6v4h2.500L8 13V3L4.500 6z"/><path class="on" d="M10.500 5.500a3.500 3.500 0 0 1 0 5M12.500 3.500a6.300 6.300 0 0 1 0 9"/></svg><span>Prender</span> <i>Sonido</i></button>
+  <div class="cambiar"><div class="autos" id="autos" role="group" aria-label="Elegí el auto"></div>
+    <button class="pildora" id="bAuto" aria-expanded="false" aria-controls="autos"><span class="foto" id="fotoAuto"></span><span>Cambiar<br>de auto</span><span class="flecha"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></span></button></div>
+  <a class="postal" id="postal" aria-hidden="true" tabindex="-1"><div><img alt=""><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 26 1.500 18A10 10 0 1 1 18.500 18z" fill="#f4edd5"/><path d="M4.500 14.500 8.500 8l2 3L12.500 7l3 7.500z" fill="#9d2f23"/></svg><p><i></i><b></b><small></small></p></div></a>
+  <div class="cursor" id="cursor"><svg viewBox="0 0 15 15" aria-hidden="true"><path d="M7.500 0 14 15 7.500 11.500 1 15z"/></svg></div>
+  <div class="aviso" id="aviso" role="status"></div>
+  <div class="sin3d" id="sin3d" hidden></div>
+  <section class="pantalla intro" id="intro" aria-label="Patagonia 2027">
+    <img class="fija" src="viaje/pelicula/intro.jpg" alt=""><video muted loop playsinline autoplay preload="auto" aria-hidden="true"></video><div class="velo"></div>
+    <svg class="linea" aria-hidden="true"></svg>
+    <p class="sobre sube" style="--d:.1s">8 amigos <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18"/></svg> 2 autos</p>
+    <span class="anio a sube" style="--d:.7s">2026</span><h1 class="titulo" aria-label="Patagonia"></h1><span class="anio b sube" style="--d:.7s">2027</span>
+    <div class="bajo"><p class="dd sube" style="--d:.45s">15 <i>Días</i> 6 <i>Destinos</i></p><p class="chicas sube" style="--d:.6s">27 de diciembre<br>al 10 de enero<br>Ruta de los 7 Lagos</p></div>
+    <svg class="linea" aria-hidden="true"></svg>
+    <button class="arrancar sube" id="empezar" style="--d:.9s">Empezar el viaje</button><button class="callado sube" id="callado" style="--d:1s">Entrar sin sonido</button>
+    <p class="ida sube" style="--d:.8s">Salida 27/12/2026<br>Vuelta 10/1/2027</p><button class="solo sube" id="soloDatos" style="--d:1s">Ver los destinos</button>
+  </section>
+  <section class="pantalla carga papel" id="carga" role="progressbar" aria-label="Cargando el mapa" aria-valuemin="0" aria-valuemax="100"><p class="dd">15 <i>Días</i> 6 <i>Destinos</i></p><svg class="linea" id="lCarga" aria-hidden="true"></svg><div class="sabias"><b>¿SABÍAS QUE?</b><p id="sabe"></p></div></section>
+  <section class="pantalla trans papel" id="trans" aria-live="polite"><div class="centro"><div class="asfalto"><svg viewBox="0 0 260 206" aria-hidden="true"><defs><clipPath id="cAs"><path d="M121 4C136 0 152 3 158 11c9 11 5 20 17 34 14 17 9 26 22 42 16 20 14 31 27 47 15 19 24 31 16 46-10 18-38 20-61 19-22-1-33 6-57 5-26 0-35-7-58-5-24 1-47-3-51-22-3-16 9-26 19-43 11-17 12-29 25-46 13-18 13-29 27-44C94 32 92 12 121 4z"/></clipPath></defs><g clip-path="url(#cAs)"><path d="M0 0h260v206H0z" fill="#4a4540"/><path d="M0 0h260v206H0z" fill="url(#gAs)"/><path d="M113 0L22 206M147 0l91 206" stroke="#e9e0c4" stroke-width="3" opacity=".75"/><path class="lin" d="M130-60V270" stroke="#f1c65a" stroke-width="5" stroke-dasharray="32 28"/></g><defs><linearGradient id="gAs" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#cdbb98" stop-opacity=".55"/><stop offset=".45" stop-color="#4a4540" stop-opacity="0"/></linearGradient></defs></svg><canvas id="autoAtras"></canvas></div><span class="num" id="tNum"></span><p class="rumbo">Rumbo <i>a</i> <span id="tNom"></span></p></div><svg class="linea" id="lTrans" aria-hidden="true"></svg></section>
+  <section class="pantalla destino" id="destino" aria-label="Destino"></section>
+  <section class="pantalla mini3d" id="mini3d" aria-label="El tramo en 3D"></section>
+  <section class="pantalla destinos papel" id="destinos" role="dialog" aria-label="Destinos"><header><h2>Destinos</h2><button class="cerrar" aria-label="Cerrar">×</button></header><div class="fichas"></div></section>
+  <canvas class="frente" id="frente" aria-hidden="true"></canvas>
+  <div class="grano" id="grano"></div>
+</div>
+<script src="../js/datos.js"></script>
+<script type="module" src="viaje/viaje.js"></script>
+</body>
+</html>
