@@ -42,7 +42,9 @@ let andando = !Q.has('foto');
   addEventListener('pointermove', e => { if (!ag) return; if (!movio && Math.hypot(e.clientX - ag.x0, e.clientY - ag.y0) < 6) return; if (!movio) { movio = true; mostrar(null); $('ayuda').classList.add('ya'); setTimeout(medirFijos, 600) } const d = ((e.clientX - ag.x) - (e.clientY - ag.y) * .35) * M.kmPorPixel() / LARGO * 1.25; ag.x = e.clientX; ag.y = e.clientY; M.avanzar(d) });
   const suelta = () => { if (!ag) return; ag = null; L.classList.remove('agarra'); if (movio) M.soltar(); setTimeout(() => movio = false, 60) };
   addEventListener('pointerup', suelta); addEventListener('pointercancel', suelta);
-  L.addEventListener('wheel', e => { e.preventDefault(); M.acercar(M.est.zoomMeta - e.deltaY * .0016) }, { passive: false });
+  // rueda: el auto avanza por la ruta. Con Ctrl (o pellizcando el panel táctil) se acerca o se aleja
+  const rueda = e => { e.preventDefault(); if (e.ctrlKey || e.metaKey) return M.acercar(M.est.zoomMeta - e.deltaY * .006); if (activo) mostrar(null); if (!$('ayuda').classList.contains('ya')) { $('ayuda').classList.add('ya'); setTimeout(medirFijos, 600) } const v = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; M.avanzar(Math.max(-160, Math.min(160, v * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1))) * .06 / LARGO) };
+  for (const q of [L, $('toques'), $('ayuda'), $('postal')]) q.addEventListener('wheel', rueda, { passive: false });
   let tFl; L.addEventListener('keydown', e => { const k = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[e.key]; if (k) { e.preventDefault(); M.avanzar(k * .02); clearTimeout(tFl); tFl = setTimeout(() => M.soltar(), 260) } else if (e.key === '+') M.acercar(1); else if (e.key === '-' || e.key === 'Escape') M.acercar(0) });
   const verTodo = () => { M.acercar(chico.matches ? 1 : 0); L.focus({ preventScroll: true }) };
   // --- autos

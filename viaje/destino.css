@@ -36,7 +36,7 @@
 /* nombres gigantes y fotos que suben a distinta velocidad */
 .colla{position:absolute;inset:0;visibility:hidden}.colla h2{position:absolute;left:50%;top:50%;font:900 min(8.7vw,18.6vh)/.82 Titulo;letter-spacing:-.028em;text-transform:uppercase;text-align:center;white-space:nowrap;will-change:transform}.colla img{position:absolute;width:15%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;will-change:transform;box-shadow:0 10px 26px #0003}.recorte{position:absolute;left:35%;top:30%;width:34%;will-change:transform;filter:drop-shadow(0 26px 22px #0006)}.recorte canvas{width:100%;display:block}
 /* píldora 3D */
-.pil{position:absolute;right:22px;bottom:22px;width:180px;height:88px;border-radius:44px;border:2.5px solid var(--papel);overflow:hidden;z-index:4;display:grid;place-items:center;opacity:0;visibility:hidden;translate:0 20px;transition:opacity .3s,translate .5s var(--sale),visibility 0s .4s;box-shadow:0 8px 24px #0005}.pil.ab{opacity:1;visibility:visible;translate:0 0;transition:opacity .3s,translate .5s var(--sale)}.pil img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--sale)}.pil:hover img{transform:scale(1.1)}.pil span{position:relative;background:var(--rojo);color:var(--papel);font:800 12.5px/1 Texto;text-transform:uppercase;padding:10px 16px;border-radius:17px;white-space:nowrap}
+
 /* hojas de papel */
 .hojas{position:relative;color:var(--tinta);padding:0 clamp(16px,4.2vw,64px) 0}.hojas::before{background-size:1600px auto!important;background-repeat:repeat-y!important;opacity:.075}.hojas section{position:relative;padding:46px 0 34px;max-width:1240px;margin:auto}.hojas h2{font:900 clamp(46px,6.4vw,92px)/.8 Titulo;letter-spacing:-.032em;text-transform:uppercase;padding-top:.08em;margin-bottom:26px}
 .tarj{display:grid;grid-template-columns:1fr 1fr;gap:18px}.tarj article{background:var(--claro);border-radius:18px;padding:24px 26px 20px;border:1px solid #e0d6ba;display:flex;flex-direction:column}.tarj header{display:flex;align-items:baseline;gap:12px}.tarj header b{font:800 56px/.8 Numero;color:var(--rojo);letter-spacing:-.02em}.tarj header span{font:400 26px/1 Script}.tarj h3{font:800 22px/1.1 Texto;text-transform:uppercase;letter-spacing:-.01em;margin-top:18px}.tarj article>p{font-size:15.5px;margin-top:4px}
@@ -59,7 +59,7 @@
  .tira{height:720vh}.colla h2{font-size:14.6vw}.colla img{width:32%}.recorte{width:74%;left:14%;top:34%}.der{left:18px;right:18px;top:22px;transform:none}.der h2{font-size:12.4vw;margin-bottom:12px}.der p{font-size:14px;line-height:1.38;grid-template-columns:54px 1fr;margin-top:8px}.der p b{font-size:17px}
  .lis{left:18px;top:auto;bottom:26px;transform:none;width:172px}.lis li{min-height:31px;font-size:11.5px;gap:11px}.lis ol::before,.lis ol::after{top:12px;bottom:12px}.tot{font-size:32px;margin-top:12px;gap:9px}.via{font-size:11px;max-width:160px;margin-top:5px}
  .traza{left:45%;width:52%;top:37%;height:28%}.traza .t{stroke-width:4}.lleg{transform:translate(-58%,calc(16px + var(--y,0px)))}.lleg i{font-size:22px}.lleg b{font-size:11.5px}
- .pil{width:138px;height:66px;right:12px;bottom:14px}.pil span{font-size:11px;padding:9px 12px}
+
  .hojas section{padding:34px 0 22px}.tarj,.car,.fichas{grid-template-columns:1fr}.tarj article{padding:20px 18px 18px}.tarj dl div{grid-template-columns:82px 1fr}.fichas button{display:block}.fichas img{height:120px}.fichas .parche{top:88px}.destinos h2{font-size:40px}
 }
 @media(prefers-reduced-motion:reduce){.foto img{animation:none}}
@@ -79,3 +79,8 @@
 /* nombres gigantes: el auto va entretejido con las letras */
 .colla h2 b{font:inherit;font-weight:900}.colla h2.encima b{color:#0000;text-shadow:none}.colla h2.encima b.o{color:var(--papel)}
 .colla h2.encima b.o{text-shadow:0 2px 4px #0007,0 0 16px var(--color)}
+/* actividades con foto arriba */
+.car article{padding:6px;overflow:hidden;box-shadow:none}.car figure,.casa figure{position:relative;margin:0}.car figure img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:11px;display:block;background:#6b5747}figcaption{position:absolute;left:8px;bottom:8px;padding:4px 9px;border-radius:99px;background:rgba(43,33,25,.72);color:#f4edd5;font-size:11px;line-height:1.3}.car article>div{display:flex;flex-direction:column;flex:1;padding:15px 12px 12px}.car article>div p{margin-bottom:16px}.cre{font-size:12px;line-height:1.5;margin-top:14px;opacity:.75}.cre a{color:inherit;display:inline-block;padding:6px 0}
+/* tramo en 3D: el título no pisa el nombre de la primera parada */
+.m3 .b2l{left:33%;right:23%}@media(max-width:1180px){.m3 .b2l button:not(.ok){color:#0000}.m3 .b2l button.ok:has(+.ok){color:#0000}}
+@media(max-width:760px){.m3 .b2l{left:0;right:0}}

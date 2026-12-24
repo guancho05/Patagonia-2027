@@ -103,7 +103,7 @@ export function crearAndar({ ruta, agua = () => -9, sigma = 3.2 }) {
       while (n-- > 0) {
         const s0 = e.s; if (e.modo === 'viaje') { reloj++; const m = tabla.length - 1; e.s = tabla[Math.min(m, reloj)]; e.viaje = Math.min(1, reloj / m); if (reloj >= m) { e.modo = 'quieto'; e.t = meta } }
         else if (e.modo === 'arrastre') {
-          const falta = (meta - e.t) * LARGO; if (e.libre && Math.abs(falta) > 1.2 || falta * sentido < -4) { atras += PASO; if (e.libre || atras > .12) { if (planear(falta > 0 ? 1 : 0, false, 34)) { frenar(P, 34); e.libre = false } atras = 0 } } else atras = 0;
+          const falta = (meta - e.t) * LARGO; if (e.libre && Math.abs(falta) > 1.2 || falta * sentido < -9) { atras += PASO; if (e.libre || atras > .12) { if (planear(falta > 0 ? 1 : 0, false, 34)) { frenar(P, 34); e.libre = false } atras = 0 } } else atras = 0;
           if (!e.libre) { const d = Math.max(0, falta * sentido), i = Math.min(P.n, Math.round(e.s / DS)), q = Math.min(58, P.fre[i], Math.sqrt(2 * 30 * d) * suave(d / 5 + .12), d * 5); e.v += lim(q - e.v, -46 * PASO, 34 * PASO); e.s = Math.min(P.L - LARGO_COLA, e.s + e.v * PASO); if (d < .12 && e.v < .3) { e.v = 0 } }
         }
         const v = (e.s - s0) / PASO; if (e.modo !== 'arrastre') e.v = v; e.dist += e.s - s0; e.acel = (v - vAnt) / PASO; vAnt = v;
@@ -114,6 +114,42 @@ export function crearAndar({ ruta, agua = () => -9, sigma = 3.2 }) {
     }
   };
   function frenar(P, a) { const f = Float64Array.from(P.lim), n = P.n; f[Math.max(0, n - Math.round(LARGO_COLA / DS))] = 0; for (let i = n - 1; i >= 0; i--) f[i] = Math.min(f[i], Math.sqrt(f[i + 1] ** 2 + 2 * a * DS)); P.fre = f }
+}
+
+/* Carril: el auto va siempre sobre la ruta. Lo usa el tramo en 3D, donde la rueda o el dedo lo llevan y lo traen.
+   Para volver un poco retrocede; si se vuelve más de `retro` unidades, frena, gira en el lugar y sigue de frente. */
+export function crearCarril({ ruta, sigma = 3.4, retro = 16 }) {
+  let ac = 0; const crudo = remuestrear(ruta.map((p, i) => { if (i) ac += Math.hypot(p[0] - ruta[i - 1][0], p[1] - ruta[i - 1][1]); return [p[0], p[1], ac] }), .3), LARGO = ac; crudo.forEach(p => p[2] /= LARGO);
+  const curva = gauss(crudo, sigma, .3), p = remuestrear(curva, DS), n = p.length - 1, m = Math.round(EJE / DS), rumboEn = (i, d) => { const a = p[Math.max(0, i - d)], b = p[Math.min(n, i + d)]; return Math.atan2(b[1] - a[1], b[0] - a[0]) };
+  const pt = i => { if (i < 0 || i > n) { const f = i < 0, q = p[f ? 0 : n], h = rumboEn(f ? 2 : n - 2, 2), d = (f ? i : i - n) * DS; return [q[0] + Math.cos(h) * d, q[1] + Math.sin(h) * d] } return p[i] };
+  const c = [], r = new Float64Array(n + 1), w = new Float64Array(n + 1), tope = new Float64Array(n + 1), ida = new Float64Array(n + 1), vuelta = new Float64Array(n + 1), ACE = 34;
+  for (let i = 0; i <= n; i++) { const a = pt(i - m), b = pt(i + m); c.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]) }
+  for (let i = 0; i <= n; i++) { const a = pt(i - m), b = pt(i + m), q = Math.atan2(b[1] - a[1], b[0] - a[0]), d = c[Math.max(0, i - 3)], f = c[Math.min(n, i + 3)]; r[i] = q + ang(Math.atan2(f[1] - d[1], f[0] - d[0]) - q) * .8; if (i) r[i] = r[i - 1] + ang(r[i] - r[i - 1]) }
+  for (let i = 0; i <= n; i++) { const a = Math.max(0, i - 3), b = Math.min(n, i + 3); w[i] = (r[b] - r[a]) / ((b - a) * DS); tope[i] = Math.min(90, GIRO / (Math.abs(w[i]) + 1e-6)) }
+  vuelta[0] = ida[n] = 0; for (let i = n - 1; i >= 0; i--) ida[i] = Math.min(tope[i], Math.sqrt(ida[i + 1] ** 2 + 2 * ACE * DS)); for (let i = 1; i <= n; i++) vuelta[i] = Math.min(tope[i], Math.sqrt(vuelta[i - 1] ** 2 + 2 * ACE * DS));
+  const MAX = n * DS, PASO = 1 / 240, e = { x: 0, z: 0, rumbo: 0, v: 0, t: 0, s: 0, doblar: 0, giro: 0, dist: 0, cabeceo: 0, rolido: 0, vCab: 0, vRol: 0, modo: 'quieto', lado: 1, acel: 0 };
+  let meta = 0, vel = 0, mira = 1, fi = 0, gira = 0, ancla = 0, tapa = 58, resto = 0;     // mira: 1 de frente al destino, -1 hacia el origen; fi: ángulo entre el auto y la ruta
+  const aS = t => { let a = 0, b = n; t = lim(t, 0, 1); while (b - a > 1) { const k = a + b >> 1; p[k][2] <= t ? a = k : b = k } const d = p[b][2] - p[a][2]; return lim(a + (d ? (t - p[a][2]) / d : 0), 0, n) * DS }, aT = s => { const f = lim(s / DS, 0, n - 1e-6), i = f | 0; return p[i][2] + (p[i + 1][2] - p[i][2]) * (f - i) };
+  const leer = () => { const f = lim(e.s / DS, 0, n - 1e-6), i = f | 0, k = f - i; e.t = aT(e.s); e.x = c[i][0] + (c[i + 1][0] - c[i][0]) * k; e.z = c[i][1] + (c[i + 1][1] - c[i][1]) * k; e.eje = r[i] + (r[i + 1] - r[i]) * k; e.rumbo = e.eje + fi; e.lado = Math.cos(fi); e.v = Math.abs(vel); e.giro = w[i]; const a = pt(i + mira * m - 3), b = pt(i + mira * m + 3); e.doblar = gira ? 0 : lim(ang(Math.atan2(b[1] - a[1], b[0] - a[0]) - e.eje), -.6, .6) * mira };
+  const paso = () => {
+    const falta = meta - e.s, q = Math.sign(falta), v0 = vel;
+    if (!gira && Math.abs(falta) > .3) { if (q === mira) ancla = e.s; else if (Math.abs(meta - ancla) > retro) gira = q }
+    let quiere = 0; const d = Math.abs(falta), i = lim(Math.round(e.s / DS), 0, n);
+    if (gira) { if (Math.abs(vel) < .4) { const fin = gira > 0 ? 0 : Math.PI; fi += (gira > 0 ? -1 : 1) * (.5 + 2.9 * Math.sin(Math.max(.02, Math.min(Math.PI - .02, fi)))) * PASO; if (gira > 0 ? fi <= 0 : fi >= Math.PI) { fi = fin; mira = gira; gira = 0; ancla = e.s } } }
+    else if (d > .05) quiere = q * Math.min(q === mira ? tapa : 24, (q > 0 ? ida : vuelta)[i], Math.sqrt(2 * 30 * d) * suave(d / 5 + .12), d * 5);
+    vel += lim(quiere - vel, -(Math.abs(quiere) < Math.abs(vel) || quiere * vel < 0 ? 60 : ACE) * PASO, (Math.abs(quiere) < Math.abs(vel) || quiere * vel < 0 ? 60 : ACE) * PASO);
+    const s0 = e.s; e.s = lim(e.s + vel * PASO, 0, MAX); if (e.s === s0 && (e.s === 0 || e.s === MAX)) vel = 0; e.dist += (e.s - s0) * mira; if (d < .06 && Math.abs(vel) < .4) { vel = 0; if (!gira) e.modo = 'quieto' }
+    e.acel = (vel - v0) / PASO * mira; const oC = lim(-e.acel * .0011, -.045, .045), oR = lim(vel * vel * w[i] * .0011, -.05, .05) * mira; e.vCab += ((oC - e.cabeceo) * 130 - e.vCab * 15) * PASO; e.vRol += ((oR - e.rolido) * 130 - e.vRol * 15) * PASO; e.cabeceo += e.vCab * PASO; e.rolido += e.vRol * PASO;
+  };
+  return {
+    est: e, LARGO, get meta() { return aT(meta) }, curvas: () => curva,
+    poner(t) { e.s = meta = ancla = aS(t); vel = fi = gira = 0; mira = 1; tapa = 58; e.modo = 'quieto'; e.cabeceo = e.rolido = e.vCab = e.vRol = 0; leer() },
+    arrastrar(d) { const b = e.modo === 'arrastre' ? meta : e.s; meta = lim(lim(b + d * LARGO, e.s - 40, e.s + 40), 0, MAX); tapa = 58; e.modo = 'arrastre' },
+    soltar() { if (e.modo === 'arrastre') { const f = meta - e.s; meta = lim(e.s + Math.sign(f) * Math.min(Math.abs(f), 7 + Math.abs(vel) * .22), 0, MAX) } },
+    ir(t) { meta = aS(t); const L = Math.abs(meta - e.s); tapa = lim(L / 3, 20, 85); e.modo = 'viaje'; if (L > 2 && Math.sign(meta - e.s) !== mira) gira = -mira; return L / tapa + 1.5 },
+    frente() { if (mira < 0 && !gira) gira = 1 },
+    mover(dt) { resto += Math.min(.25, Math.max(0, dt)); let k = Math.floor(resto / PASO + 1e-9); resto -= k * PASO; while (k-- > 0) paso(); leer(); return e }
+  };
 }
 
 /* ---- terreno ---- */

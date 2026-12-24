@@ -1,6 +1,20 @@
 // Textos de las pantallas nuevas. Los datos del viaje salen de js/datos.js (DAYS, LEGS, CITIES, STAY…).
 export const RECORRIDO = ['sma', 'falkner', 'traful', 'angostura', 'frey', 'bariloche'];
-export const DATO = ['El Parque Nacional Los Arrayanes conserva más de 1.700 hectáreas', 'y tiene árboles de más de 650 años.'];   // argentina.gob.ar, Parques Nacionales
+export const DATO = ['El Parque Nacional Los Arrayanes conserva más de 1.700 hectáreas', 'y tiene árboles de más de 650 años.'];   // Fotos de actividades (viaje/fotos/act/): [archivo, qué se ve, 1 si es de referencia y no del lugar exacto], en el orden de `opcionales`.
+export const FOTO_ACT = {
+  sma: [['bandurrias', 'San Martín de los Andes y el Lácar desde arriba'], ['sup', 'Una persona en tabla sobre un lago del Parque Nacional Lanín', 1], ['lacar', 'El lago Lácar entre cerros con bosque'], ['rio', 'Río de agua verde entre el bosque', 1]],
+  falkner: [['bosque', 'Una persona camina por un sendero entre cañas y bosque', 1], ['playa', 'Playa de piedras sobre un lago, con sol', 1], ['puente', 'Río de montaña entre rocas y bosque, con un puente peatonal', 1], ['pesca-rio', 'Pescador con mosca metido en un río', 1]],
+  traful: [['traful-muelle', 'Muelle de madera sobre el lago Traful', 1], ['kayak', 'Una persona en kayak en un lago', 1], ['rio', 'Río de agua verde entre el bosque', 1], ['traful-pesca', 'Pescador con mosca metido en el lago Traful']],
+  angostura: [['angostura-mirador', 'Villa La Angostura y el Nahuel Huapi desde un mirador', 1], ['arrayanes', 'Troncos color canela en el Bosque de Arrayanes'], ['kayak', 'Una persona en kayak en un lago', 1], ['pesca-costa', 'Pescadores en la costa, con el bosque atrás', 1]],
+  frey: [['bosque', 'Una persona camina por un sendero entre cañas y bosque', 1], ['sendero', 'Caminantes con mochila junto a un cartel del Parque Nacional Nahuel Huapi', 1], ['frey-laguna', 'La laguna Toncek, junto al Refugio Frey'], ['frey-agujas', 'Las agujas del Catedral sobre la laguna Toncek']],
+  bariloche: [['mirador-bici', 'Ciclistas en un mirador sobre el lago', 1], ['rafting', 'Un gomón lleno de gente remando en un río', 1], ['circuito', 'Lagos y penínsulas de Bariloche desde la altura', 1], ['pesca-rio', 'Pescador con mosca metido en un río', 1]]
+};
+// Las seis fotos que pasan en la sección de color y la de la carpa donde todavía no hay foto propia del lugar.
+export const COLLA = {
+  sma: ['bandurrias', 'sup', 'lacar', 'rio', 'pesca-costa', 'playa'], falkner: ['camping-playa', 'pesca-rio', 'bosque', 'camping-bici', 'puente', 'playa'], traful: ['traful-pesca', 'kayak', 'traful-muelle', 'rio', 'camping-bici', 'bosque'],
+  angostura: ['arrayanes', 'kayak', 'angostura-mirador', 'pesca-costa', 'arrayanes-bici', 'bahia'], frey: ['frey-laguna', 'sendero', 'frey-agujas', 'bosque', 'camping-bici', 'lopez'], bariloche: ['mirador-bici', 'rafting', 'circuito', 'pesca-rio', 'kayak', 'lopez']
+};
+export const CARPA = { falkner: ['camping-playa', 'Una casilla y una mesa en la playa de un lago', 1], traful: ['camping-bici', 'Carpa y bicicletas junto a un lago', 1] };
 export const DESTINOS = {
   sma: {
     corto: 'San Martín', base: 'San Martín', nombre: ['San Martín', 'de los Andes'], completo: 'San Martín de los Andes', fechas: '28 y 29 de diciembre', listo: true, color: [36, 84, 66], leg: '28/12', dias: ['28/12', '29/12'], ciudad: 'sma', noches: 2, foto: 'San Martín de los Andes desde arriba: la playa, el muelle y el lago Lácar',
