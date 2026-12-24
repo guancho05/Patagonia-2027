@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recorta las fotos de cada destino. Uso: python3 tools/recorrido/fotos.py CARPETA_FOTOS prototipos"""
+"""Recorta las fotos de cada destino. Uso: python3 tools/recorrido/fotos.py CARPETA_FOTOS ."""
 import sys
 from PIL import Image
 F, P = sys.argv[1:3]; ab = lambda n: Image.open(f'{F}/{n}.jpg').convert('RGB')

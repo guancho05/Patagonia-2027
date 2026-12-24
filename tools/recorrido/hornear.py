@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hornea la maqueta del mapa 3D (prototipos/mapa/datos).
+"""Hornea la maqueta del mapa 3D (mapa/datos).
 Uso: python3 tools/recorrido/hornear.py CARPETA_GEO SALIDA
 CARPETA_GEO: GLO-30 (*.tif), agua.json, limites.json, rios.json (Overpass) y ruta.json (OSRM). Ver tools/recorrido/LEEME.md
 

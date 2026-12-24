@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hornea lo que usan la carga, la transición y los destinos (prototipos/viaje/datos).
+"""Hornea lo que usan la carga, la transición y los destinos (viaje/datos).
 Uso: python3 tools/recorrido/papel.py CARPETA_GEO SALIDA   (después de hornear.py, que deja alt.npy)
 """
 import sys, json, math, re, numpy as np

@@ -1,7 +1,7 @@
 // Mide el movimiento del auto sin dibujar nada: node tools/recorrido/medir-auto.mjs alturas.bin dist.bin
-// (los .bin salen de prototipos/mapa/datos; ver LEEME.md). Compara la versión vieja (exponencial) con la nueva, a 30 y a 60 fps.
-import fs from 'fs'; import { crearAndar, banquina, apoyar, EJE, TROCHA } from '../../prototipos/mapa/coche.js';
-const D = JSON.parse(fs.readFileSync(new URL('../../prototipos/mapa/datos/maqueta.json', import.meta.url))), [MW, MH] = D.malla, LX = D.lx, LZ = D.lz, buf = f => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) };
+// (los .bin salen de mapa/datos; ver LEEME.md). Compara la versión vieja (exponencial) con la nueva, a 30 y a 60 fps.
+import fs from 'fs'; import { crearAndar, banquina, apoyar, EJE, TROCHA } from '../../mapa/coche.js';
+const D = JSON.parse(fs.readFileSync(new URL('../../mapa/datos/maqueta.json', import.meta.url))), [MW, MH] = D.malla, LX = D.lx, LZ = D.lz, buf = f => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) };
 const orig = new Float32Array(buf(process.argv[2])), dist = new Uint8Array(buf(process.argv[3])), DW = 2048, DH = dist.length / 2 / DW, lim = (v, a, b) => Math.min(b, Math.max(a, v)), G = 180 / Math.PI, ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 const agua = (x, z) => (dist[(lim(Math.round((z / LZ + .5) * DH), 0, DH - 1) * DW + lim(Math.round((x / LX + .5) * DW), 0, DW - 1)) * 2] / 127.5 - 1) * D.rangoAgua;
 const muestra = A => (x, z) => { const u = lim((x / LX + .5) * (MW - 1), 0, MW - 1.001), v = lim((z / LZ + .5) * (MH - 1), 0, MH - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * MW + i; return (A[k] * (1 - a) + A[k + 1] * a) * (1 - b) + (A[k + MW] * (1 - a) + A[k + MW + 1] * a) * b };

@@ -1,81 +1,72 @@
-/* Patagonia 2027 · service worker: la web se puede ver sin conexión después de abrirla una vez.
-   - Al instalar: guarda la página, los estilos, los scripts, los datos, el mapa, la silueta y la versión liviana del 3D.
-   - Fotos (Unsplash, Cloudinary) y tipografías: se guardan a medida que se ven; la página pide además las fotos de cada día.
-   - Sin conexión, si falta el tamaño exacto de una foto se usa otro tamaño guardado de la misma foto.
-   - Los mapas de Google no se guardan (son de otro sitio): el itinerario muestra el trayecto en texto.
-   Para publicar cambios: subir VERSION (borra la copia vieja al activarse). */
-const VERSION = 'pat27-v10';
-const BASE = VERSION + '-base', FOTOS = VERSION + '-fotos', FUENTES = VERSION + '-fuentes';
-const PRECACHE = ['./', 'index.html', '404.html', 'css/estilos.css', 'js/datos.js', 'js/app.js', 'js/hero.js', 'vendor/three.module.min.js',
-  'manifest.webmanifest', 'img/icono.svg', 'img/icono-192.png', 'img/icono-512.png', 'img/icono-180.png',
-  'data/mapa.svg', 'data/silueta.svg', 'data/terreno.json', 'data/terreno-cerca-agua.png', 'data/terreno-lejos-alt.png', 'data/terreno-lejos.jpg',
-  'data/terreno-cerca-alt-480.png', 'data/terreno-cerca-color-1024.jpg', 'data/terreno-cerca-normal-1024.jpg'];
-const MAX_FOTOS = 320;
+/* Patagonia 2027 · service worker: después de abrirla una vez con señal, la web queda completa en el teléfono.
+   - Al instalar guarda BASE: página, estilos, scripts, datos, tipografías y mapa plano.
+   - Después la página manda "guardar" y se baja RESTO: maqueta 3D, tramos y fotos (retoma donde quedó si se corta).
+   - No se guardan los videos de la intro (queda la foto), los mapas de Google ni las fotos de las casas descartadas.
+   Las listas las escribe tools/recorrido/listas-sw.py. Para publicar cambios: correrlo y subir VERSION. */
+const VERSION = 'pat27-v11', CACHE = VERSION;
+const BASE = [
+  './', 'index.html', '404.html', 'manifest.webmanifest', 'js/datos.js', 'data/mapa.svg', 'img/icono.svg', 'img/icono-192.png', 'img/icono-180.png',
+  'mapa/autos.js', 'mapa/coche.js', 'mapa/fuentes/Barlow-800.woff2', 'mapa/fuentes/KronaOne-400.woff2', 'mapa/fuentes/LeagueSpartan-900.woff2',
+  'mapa/fuentes/Norican-400.woff2', 'mapa/fuentes/Outfit.woff2', 'mapa/mapa.js', 'mapa/modelos.js', 'viaje/caminante.js', 'viaje/datos.js',
+  'viaje/destino.css', 'viaje/destino.js', 'viaje/intro.js', 'viaje/mapa-ui.js', 'viaje/mapa.css', 'viaje/miniatura.js', 'viaje/orilla.js',
+  'viaje/piezas.js', 'viaje/plano.css', 'viaje/plano.js', 'viaje/secciones.css', 'viaje/secciones.js', 'viaje/sonido.js', 'viaje/tramos.js',
+  'viaje/util.js', 'viaje/viaje.css', 'viaje/viaje.js', 'vendor/recorrido/three.module.min.js', 'vendor/recorrido/three.core.min.js',
+  'viaje/datos/curvas.webp', 'viaje/datos/ruta.json', 'viaje/pelicula/intro-v.jpg', 'viaje/pelicula/intro.jpg', 'mapa/respaldo.jpg'
+];
+const RESTO = [
+  'viaje/fotos/auto-basalt.webp', 'viaje/fotos/auto-cronos.webp', 'viaje/fotos/casas/brc-1.webp', 'viaje/fotos/casas/brc-2.webp',
+  'viaje/fotos/casas/brc-3.webp', 'viaje/fotos/casas/brc-4.webp', 'viaje/fotos/casas/brc-5.webp', 'viaje/fotos/casas/sma-1.webp',
+  'viaje/fotos/casas/sma-2.webp', 'viaje/fotos/casas/sma-3.webp', 'viaje/fotos/casas/sma-4.webp', 'viaje/fotos/casas/sma-5.webp',
+  'viaje/fotos/casas/sma-6.webp', 'viaje/fotos/casas/sma-7.webp', 'viaje/fotos/casas/sma-8.webp', 'viaje/fotos/casas/vla-1.webp',
+  'viaje/fotos/casas/vla-2.webp', 'viaje/fotos/casas/vla-3.webp', 'viaje/fotos/casas/vla-4.webp', 'viaje/fotos/casas/vla-5.webp',
+  'viaje/fotos/casas/vla-6.webp', 'viaje/fotos/casas/vla-7.webp', 'viaje/fotos/casas/vla-8.webp', 'mapa/fotos/angostura.webp',
+  'mapa/fotos/arrayanes.webp', 'mapa/fotos/bariloche.webp', 'mapa/fotos/cfalkner.webp', 'mapa/fotos/circuito.webp', 'mapa/fotos/falkner.webp',
+  'mapa/fotos/frey.webp', 'mapa/fotos/manso.webp', 'mapa/fotos/sma.webp', 'mapa/fotos/sumergido.webp', 'mapa/fotos/traful.webp',
+  'mapa/fotos/yuco.webp', 'viaje/datos/alto-mini-angostura.webp', 'viaje/datos/alto-mini-bariloche.webp', 'viaje/datos/alto-mini-falkner.webp',
+  'viaje/datos/alto-mini-frey.webp', 'viaje/datos/alto-mini-sma.webp', 'viaje/datos/alto-mini-traful.webp', 'viaje/datos/costa-angostura.webp',
+  'viaje/datos/costa-bariloche.webp', 'viaje/datos/costa-falkner.webp', 'viaje/datos/costa-frey.webp', 'viaje/datos/costa-mini-angostura.webp',
+  'viaje/datos/costa-mini-bariloche.webp', 'viaje/datos/costa-mini-falkner.webp', 'viaje/datos/costa-mini-frey.webp',
+  'viaje/datos/costa-mini-sma.webp', 'viaje/datos/costa-mini-traful.webp', 'viaje/datos/costa-sma.webp', 'viaje/datos/costa-traful.webp',
+  'viaje/datos/mini-angostura.json', 'viaje/datos/mini-bariloche.json', 'viaje/datos/mini-falkner.json', 'viaje/datos/mini-frey.json',
+  'viaje/datos/mini-sma.json', 'viaje/datos/mini-traful.json', 'viaje/datos/pueblo-angostura.json', 'viaje/datos/pueblo-bariloche.json',
+  'viaje/datos/pueblo-falkner.json', 'viaje/datos/pueblo-frey.json', 'viaje/datos/pueblo-sma.json', 'viaje/datos/pueblo-traful.json',
+  'viaje/datos/tramo-angostura.json', 'viaje/datos/tramo-bariloche.json', 'viaje/datos/tramo-falkner.json', 'viaje/datos/tramo-frey.json',
+  'viaje/datos/tramo-sma.json', 'viaje/datos/tramo-traful.json', 'mapa/datos/maqueta.json', 'mapa/datos/color-m.webp', 'mapa/datos/normal-m.webp',
+  'mapa/datos/dist.png', 'mapa/datos/alturas.png', 'viaje/fotos/angostura-2.webp', 'viaje/fotos/angostura-3.webp', 'viaje/fotos/angostura-3d.webp',
+  'viaje/fotos/angostura-4.webp', 'viaje/fotos/angostura-m.webp', 'viaje/fotos/angostura.webp', 'viaje/fotos/bariloche-2.webp',
+  'viaje/fotos/bariloche-3.webp', 'viaje/fotos/bariloche-3d.webp', 'viaje/fotos/bariloche-4.webp', 'viaje/fotos/bariloche-m.webp',
+  'viaje/fotos/bariloche.webp', 'viaje/fotos/falkner-2.webp', 'viaje/fotos/falkner-3.webp', 'viaje/fotos/falkner-3d.webp',
+  'viaje/fotos/falkner-4.webp', 'viaje/fotos/falkner-m.webp', 'viaje/fotos/falkner.webp', 'viaje/fotos/frey-2.webp', 'viaje/fotos/frey-3.webp',
+  'viaje/fotos/frey-3d.webp', 'viaje/fotos/frey-4.webp', 'viaje/fotos/frey-m.webp', 'viaje/fotos/frey.webp', 'viaje/fotos/sma-2.webp',
+  'viaje/fotos/sma-3.webp', 'viaje/fotos/sma-3d.webp', 'viaje/fotos/sma-4.webp', 'viaje/fotos/sma-m.webp', 'viaje/fotos/sma.webp',
+  'viaje/fotos/traful-2.webp', 'viaje/fotos/traful-3.webp', 'viaje/fotos/traful-3d.webp', 'viaje/fotos/traful-4.webp', 'viaje/fotos/traful-m.webp',
+  'viaje/fotos/traful.webp'
+];
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(BASE).then(c => Promise.all(PRECACHE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => !k.startsWith(VERSION)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
-});
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('pat27') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 
-const esFoto = u => u.hostname === 'images.unsplash.com' || u.hostname === 'res.cloudinary.com';
-const esFuente = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
-async function recortar(cache) { const ks = await cache.keys(); for (let i = 0; i < ks.length - MAX_FOTOS; i++) await cache.delete(ks[i]) }
-/* misma foto en otro tamaño: mismo archivo y mismo recorte (Unsplash: ruta + ar + fp; Cloudinary: id final) */
-async function otraMedida(cache, url) {
-  const u = new URL(url), clave = u.hostname === 'images.unsplash.com' ? u.pathname : u.pathname.split('/').pop();
-  const ks = await cache.keys(); let mejor = null;
-  for (const k of ks) { const v = new URL(k.url); if (v.hostname !== u.hostname) continue;
-    if ((v.hostname === 'images.unsplash.com' ? v.pathname : v.pathname.split('/').pop()) !== clave) continue;
-    if (!mejor || v.searchParams.get('ar') === u.searchParams.get('ar')) mejor = k }
-  return mejor ? cache.match(mejor) : undefined;
+let guardando = null;
+async function guardar() {
+  const c = await caches.open(CACHE), hay = new Set((await c.keys()).map(r => r.url)), lista = [...BASE, ...RESTO].map(u => new URL(u, self.registration.scope).href), total = lista.length, cola = lista.filter(u => !hay.has(u)); let listos = total - cola.length;
+  const avisar = async () => { for (const w of await self.clients.matchAll()) w.postMessage({ tipo: 'guardado', listos, total, faltan: total - listos }) }; await avisar();
+  const uno = async () => { for (let u; u = cola.shift();) { try { const r = await fetch(u); if (r.ok) { await c.put(u, r); listos++ } } catch { } if (listos % 8 === 0) await avisar() } };
+  await Promise.all([uno(), uno(), uno()]); await avisar();
 }
-async function foto(req) {
-  const cache = await caches.open(FOTOS), hit = await cache.match(req.url);
-  if (hit) return hit;
-  try {
-    const res = await fetch(req);
-    if (res.ok || res.type === 'opaque') { cache.put(req.url, res.clone()).then(() => recortar(cache)).catch(() => {}) }
-    return res;
-  } catch (err) { return (await otraMedida(cache, req.url)) || Response.error() }
-}
-async function primeroCache(req, nombre) {
-  const cache = await caches.open(nombre), hit = await cache.match(req);
-  if (hit) return hit;
-  const res = await fetch(req); if (res.ok || res.type === 'opaque') cache.put(req, res.clone()).catch(() => {}); return res;
-}
-/* archivos propios: se responde con la copia y se actualiza en segundo plano */
-async function copiaYActualiza(req) {
-  const cache = await caches.open(BASE), hit = await cache.match(req, { ignoreSearch: true });
-  const red = fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()).catch(() => {}); return res }).catch(() => null);
+self.addEventListener('message', e => { if (e.data?.tipo === 'guardar') e.waitUntil(guardando ||= guardar().finally(() => guardando = null)) });
+
+/* archivos propios: responde la copia y la actualiza en segundo plano */
+async function copia(req) {
+  const c = await caches.open(CACHE), hit = await c.match(req, { ignoreSearch: true }), red = fetch(req).then(r => { if (r.status === 200) c.put(req, r.clone()).catch(() => { }); return r }).catch(() => null);
   return hit || (await red) || Response.error();
 }
 /* la página: primero la red (para ver cambios); si no hay o tarda más de 3 s, la copia */
 async function pagina(req) {
-  const cache = await caches.open(BASE);
-  const copia = () => cache.match('index.html').then(r => r || cache.match('./'));
-  try {
-    const res = await Promise.race([fetch(req), new Promise((_, no) => setTimeout(no, 3000))]);
-    if (res.ok && new URL(req.url).pathname.replace(/index\.html$/, '').endsWith('/')) cache.put('index.html', res.clone()).catch(() => {});
-    return res;
-  } catch (err) { return (await copia()) || Response.error() }
+  const c = await caches.open(CACHE);
+  try { const r = await Promise.race([fetch(req), new Promise((_, no) => setTimeout(no, 3000))]); if (r.ok && /\/(index\.html)?$/.test(new URL(req.url).pathname) && new URL(req.url).pathname.split('/').length === new URL(self.registration.scope).pathname.split('/').length) c.put('index.html', r.clone()).catch(() => { }); return r }
+  catch { return (await c.match('index.html')) || fetch(req) }
 }
 self.addEventListener('fetch', e => {
-  const req = e.request; if (req.method !== 'GET') return;
-  const u = new URL(req.url);
-  if (esFoto(u)) { e.respondWith(foto(req)); return }
-  if (esFuente(u)) { e.respondWith(primeroCache(req, FUENTES)); return }
-  if (u.origin !== location.origin) return;
-  if (req.mode === 'navigate') { e.respondWith(pagina(req)); return }
-  e.respondWith(copiaYActualiza(req));
-});
-/* la página manda la lista de fotos principales para guardarlas de entrada */
-self.addEventListener('message', e => {
-  if (!e.data || e.data.tipo !== 'guardar-fotos') return;
-  e.waitUntil(caches.open(FOTOS).then(async cache => {
-    for (const url of e.data.urls) { if (await cache.match(url)) continue; try { const r = await fetch(url, { mode: 'cors' }); if (r.ok) await cache.put(url, r) } catch (err) {} }
-    const fu = await caches.open(FUENTES);
-    for (const url of e.data.fuentes || []) { if (await fu.match(url)) continue; try { const r = await fetch(url, { mode: 'cors' }); if (r.ok) await fu.put(url, r) } catch (err) {} }
-  }));
+  const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin || r.headers.has('range') || u.pathname.endsWith('.mp4')) return;
+  e.respondWith(r.mode === 'navigate' ? pagina(r) : copia(r));
 });

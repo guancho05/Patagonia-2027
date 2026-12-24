@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
-<script type="importmap">{"imports":{"three":"../../vendor/recorrido/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"../vendor/recorrido/three.module.min.js"}}</script>
 <script type="module">import {crearMapa} from './mapa.js';const q=new URLSearchParams(location.search);
 const m=window.M=await crearMapa({lienzo:c,base:'datos/',destinos:['sma','falkner','traful','angostura','frey','bariloche'],desvios:['yuco','caleufu','cfalkner','sumergido','belvedere','arrayanes','circuito','manso','otto'],quieto:true,calidad:+(q.get('d')||1),celular:innerWidth<600});
 if(q.get('t'))m.ir(+q.get('t'));if(q.get('z')){m.est.zoomMeta=m.est.zoom=+q.get('z')}if(q.get('a'))m.cambiarAuto(q.get('a'));m.est.listo=false;m.girarPines(+(q.get('f')||.2));m.saltar();m.cuadro(.016);console.log(JSON.stringify(m.renderer.info.render));window.listo=1</script>

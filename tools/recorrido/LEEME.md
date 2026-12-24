@@ -1,6 +1,6 @@
 # Datos del mapa 3D
 
-`hornear.py CARPETA_GEO SALIDA` arma `prototipos/mapa/datos` (requiere numpy, scipy, pillow, rasterio, shapely y contourpy).
+`hornear.py CARPETA_GEO SALIDA` arma `mapa/datos` (requiere numpy, scipy, pillow, rasterio, shapely y contourpy).
 
 En `CARPETA_GEO` van:
 - `S40..S42_W071..W073.tif`: Copernicus GLO-30, de `copernicus-dem-30m.s3.amazonaws.com`.
@@ -13,7 +13,7 @@ Créditos: Copernicus DEM GLO-30 (ESA/Airbus) · © colaboradores de OpenStreetM
 
 ## Medir el movimiento del auto
 
-`python3 tools/recorrido/bins.py prototipos/mapa/datos /tmp` y después `node tools/recorrido/medir-auto.mjs /tmp/alt.bin /tmp/dist.bin`. Compara el movimiento anterior con el actual en los mismos viajes, a 30 y a 60 cuadros por segundo.
+`python3 tools/recorrido/bins.py mapa/datos /tmp` y después `node tools/recorrido/medir-auto.mjs /tmp/alt.bin /tmp/dist.bin`. Compara el movimiento anterior con el actual en los mismos viajes, a 30 y a 60 cuadros por segundo.
 
 ## Prueba del recorrido completo
 

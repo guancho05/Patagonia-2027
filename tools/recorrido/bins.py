@@ -1,4 +1,4 @@
-# Pasa el terreno a binario para medir-auto.mjs: python3 tools/recorrido/bins.py prototipos/mapa/datos CARPETA
+# Pasa el terreno a binario para medir-auto.mjs: python3 tools/recorrido/bins.py mapa/datos CARPETA
 import json, sys, numpy as np
 from PIL import Image
 D, S = sys.argv[1:3]; m = json.load(open(D + '/maqueta.json')); a = np.asarray(Image.open(D + '/alturas.png').convert('RGB')).astype(np.float32)

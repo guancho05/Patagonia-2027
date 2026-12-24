@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hornea el tramo de cada destino (prototipos/viaje/datos): trazado, calles, lagos, relieve y costa del papel.
+"""Hornea el tramo de cada destino (viaje/datos): trazado, calles, lagos, relieve y costa del papel.
 Uso: python3 tools/recorrido/tramos.py CARPETA_GEO SALIDA destino…   (después de papel.py)
 """
 import sys, json, math, re, os, numpy as np

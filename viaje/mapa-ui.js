@@ -48,7 +48,7 @@ let andando = !Q.has('foto');
   // --- autos
   const AU = { cronos: ['Fiat Cronos', 'USD 833'], basalt: ['Citroën Basalt', 'USD 903'] }, G = $('autos');
   for (const k in AU) { const b = document.createElement('button'); b.dataset.k = k; b.setAttribute('aria-pressed', k === 'cronos'); b.append(M.retrato(k, 320, 190)); b.insertAdjacentHTML('beforeend', `<strong>${AU[k][0]}</strong><span>${AU[k][1]} · 13 días</span>`); b.onclick = () => { M.cambiarAuto(k); G.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b)); $('fotoAuto').replaceChildren(M.retrato(k, 200, 150, .7)) }; G.append(b) }
-  G.insertAdjacentHTML('beforeend', '<a href="../index.html#autos">Ver los autos</a>'); $('fotoAuto').append(M.retrato('cronos', 200, 150, .7));
+  G.insertAdjacentHTML('beforeend', '<a href="#autos">Ver los autos</a>'); $('fotoAuto').append(M.retrato('cronos', 200, 150, .7));
   // --- miniatura animada de la ayuda
   const nC = quieto ? 1 : 14, cu = Array.from({ length: nC }, (_, i) => M.vistaChica(.30 + i * .007, 180, 180)), x = $('mini').getContext('2d'); let ic = 0; const pinta = () => { x.drawImage(cu[ic < nC ? ic : 2 * nC - 2 - ic], 0, 0); ic = (ic + 1) % Math.max(1, 2 * nC - 2) }; pinta(); if (!quieto) setInterval(pinta, 170);
   // --- bucle, con calidad que se adapta a los cuadros por segundo

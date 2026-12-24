@@ -1,12 +1,11 @@
 <!doctype html>
-<html lang="es-UY">
+<html lang="es-AR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Patagonia 2027 · 27/12 al 10/1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Plan del viaje a la Patagonia: 27/12/2026 al 10/1/2027, 8 personas. Itinerario día por día, mapa, casas, autos, gastos y pesca.">
-<meta name="theme-color" content="#131A22">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4edd5">
 <link rel="canonical" href="https://patagonia-2027-eosin.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_UY">
@@ -25,326 +24,59 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Patagonia 27">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://images.unsplash.com">
-<link rel="stylesheet" href="css/estilos.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caprasimo&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,100;1,9..144,400..800,100&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
-<script defer src="js/datos.js"></script>
-<script defer src="js/app.js"></script>
-<script type="module" src="js/hero.js"></script>
+<link rel="preload" href="mapa/fuentes/LeagueSpartan-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="mapa/fuentes/Barlow-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="viaje/mapa.css"><link rel="stylesheet" href="viaje/viaje.css"><link rel="stylesheet" href="viaje/destino.css"><link rel="stylesheet" href="viaje/secciones.css"><link rel="stylesheet" href="viaje/plano.css">
+<script type="importmap">{"imports":{"three":"./vendor/recorrido/three.module.min.js"}}</script>
 </head>
 <body>
-<a class="saltar" href="#app">Saltar al plan</a>
-
-<header class="barra" id="barra">
-  <a class="marca" href="#inicio" data-go="arriba">Patagonia 2027</a>
-  <nav aria-label="Secciones del plan">
-    <a href="#itinerario" data-go="itinerario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Itinerario</span></a>
-    <a href="#mapa" data-go="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.500V20"/></svg><span>Mapa</span></a>
-    <a href="#casas" data-go="casas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500"/><path d="M5.500 10v10h13V10"/><path d="M10 20v-5.500h4V20"/></svg><span>Casas</span></a>
-    <a href="#autos" data-go="autos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-3.500l2.500-5.500h13l2.500 5.500V16z"/><path d="M3.500 12.500h17"/><circle cx="7.500" cy="16.500" r="1.800"/><circle cx="16.500" cy="16.500" r="1.800"/></svg><span>Autos</span></a>
-    <a href="#gastos" data-go="gastos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Gastos</span></a>
-    <a href="#pesca" data-go="pesca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-4.500 7-6 11-5 3 .700 5.500 2.800 7 5-1.500 2.200-4 4.300-7 5-4 1-8-.500-11-5z"/><path d="M3 7.500c1.500 1.500 1.500 7.500 0 9"/><circle cx="16" cy="11" r=".8"/></svg><span>Pesca</span></a>
-  </nav>
-</header>
-
-<main id="inicio">
-<section class="hero" id="hero" aria-label="Portada: del Nahuel Huapi al Refugio Frey">
-  <div class="stage" id="stage">
-    <img class="poster" src="https://images.unsplash.com/photo-1597456042783-b23651b782ce?w=1200&q=70&auto=format&fit=crop"
-      srcset="https://images.unsplash.com/photo-1597456042783-b23651b782ce?w=640&q=70&auto=format&fit=crop 640w,https://images.unsplash.com/photo-1597456042783-b23651b782ce?w=1200&q=70&auto=format&fit=crop 1200w,https://images.unsplash.com/photo-1597456042783-b23651b782ce?w=2000&q=70&auto=format&fit=crop 2000w"
-      sizes="100vw" alt="El Tronador nevado sobre el bosque" fetchpriority="high" crossorigin="anonymous">
-    <canvas id="terrain" aria-hidden="true"></canvas>
-    <div class="pin" id="pinFrey" aria-hidden="true"><div><b>Refugio Frey</b><small></small><small class="tr"></small></div></div>
-    <div class="pin" id="pinBariloche" aria-hidden="true"><div><b>San Carlos de Bariloche</b><small></small></div></div>
-    <div class="pin sm" id="pinTronador" aria-hidden="true"><div><b>Cerro Tronador</b></div></div>
-    <div class="shade" aria-hidden="true"></div>
-    <div class="hero-txt"><small>Parques Nacionales Lanín · Nahuel Huapi</small><h1>Patagonia<br>2027</h1></div>
-    <p class="hero-band"><span><b>27/12/2026 → 10/1/2027</b></span><span>8 personas</span><span>14 noches</span><span>San Martín de los Andes → Bariloche</span></p>
-  </div>
-</section>
-
-<section class="intro" id="portada" aria-labelledby="intro-h">
-  <div class="intro-in">
-    <p class="kicker">Resumen del viaje</p>
-    <h2 id="intro-h">27/12 → 10/1</h2>
-    <p class="lede" id="introLede">Barco a Buenos Aires el 27/12, vuelo a Chapelco el 28/12 y dos autos hasta el 10/1.</p>
-    <ul class="istats">
-      <li><b>14</b><span>noches, 27/12 → 10/1</span></li>
-      <li><b id="istatKm">—</b><span>km en auto (trayectos del itinerario)</span></li>
-      <li><b id="istatRef">—</b><span id="istatRefL">noches en refugio</span></li>
-      <li><b id="istatPP">—</b><span>por persona, gastos con precio</span></li>
-    </ul>
-  </div>
-  <div class="mosaic" id="mosaic" role="group" aria-label="Fotos de los lugares del viaje" tabindex="0"></div>
-</section>
-
-<div class="wrap" id="app">
-  <p class="sr-only" id="aviso" role="status" aria-live="polite"></p>
-
-  <section class="view" id="view-itin" aria-labelledby="itin-h">
-    <header class="sec-band"><h2 id="itin-h">Itinerario</h2><p>27/12/2026 → 10/1/2027 · día por día</p></header>
-    <nav class="route" id="route" aria-label="Bases del viaje"></nav>
-    <div class="chips" role="group" aria-label="Filtrar por tipo de noche">
-      <span>Noches</span>
-      <button type="button" class="chip" data-k="all" aria-pressed="true">Todas</button>
-      <button type="button" class="chip" data-k="camp" aria-pressed="false"><span class="dot" style="background:var(--k-camp)"></span>Camping</button>
-      <button type="button" class="chip" data-k="casa" aria-pressed="false"><span class="dot" style="background:var(--k-casa)"></span>Casa</button>
-      <button type="button" class="chip" data-k="ref" aria-pressed="false"><span class="dot" style="background:var(--k-ref)"></span>Refugio</button>
-    </div>
-    <div class="main">
-      <ol class="tl" id="tl" aria-label="Días del viaje"></ol>
-      <article class="panel" id="panel" aria-labelledby="ttl">
-        <figure class="ph" id="phwrap" hidden><img id="photo" alt="" width="1200" height="800" decoding="async"><figcaption id="cred"></figcaption></figure>
-        <canvas class="scene" id="scene" width="1120" height="560" role="img" aria-label=""></canvas>
-        <div class="pbody">
-          <div class="eyebrow" id="eb"></div>
-          <h2 id="ttl" tabindex="-1"></h2>
-          <p class="lead" id="lead"></p>
-          <dl class="stats" id="stats"></dl>
-          <div id="stay"></div>
-          <div class="bloque leg" id="leg" hidden></div>
-          <div class="bloque fish" id="fish" hidden></div>
-          <div class="bloque opt" id="opt" hidden></div>
-          <ul class="acts" id="acts"></ul>
-          <div class="links" id="links"></div>
-          <div class="nav"><button type="button" id="prev">← Día anterior</button><button type="button" id="next">Día siguiente →</button></div>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <section class="view" id="view-mapa" aria-labelledby="mapa-h" hidden>
-    <header class="sec-band"><h2 id="mapa-h">Mapa</h2><p>Ruta en auto, paradas con fechas y senderos</p></header>
-    <figure class="mapa">
-      <div class="mapa-svg" id="mapaSvg" data-src="data/mapa.svg" aria-busy="true"></div>
-      <div class="mapa-ctl"><button type="button" class="mbtn" data-ir="ruta">Ver la ruta</button><button type="button" class="mbtn" data-ir="general">Vista general</button><span class="mapa-hint"></span></div>
-      <ul class="mapa-ley"><li><i class="l-ruta"></i>Ruta en auto</li><li><i class="l-vuelta"></i>Vuelta a Chapelco (10/1)</li><li><i class="l-opc"></i>Opcional: Bariloche ⇄ Pampa Linda</li><li><i class="l-send"></i>Sendero (trekking)</li></ul>
-      <figcaption>Rutas reales en auto (OSRM sobre OpenStreetMap), paradas con fechas, lagos y senderos. Datos: Natural Earth y © OpenStreetMap.</figcaption>
-    </figure>
-  </section>
-
-  <section class="view" id="view-casas" aria-labelledby="casas-h" hidden>
-    <header class="sec-band"><h2 id="casas-h">Casas</h2><p>San Martín, La Angostura y Bariloche confirmadas</p></header>
-    <article class="picked" id="picked" aria-labelledby="picked-h">
-      <div>
-        <h2 id="picked-h">Dónde dormimos en casa</h2>
-        <p class="sub">Precios consultados el 30/10/2026 · total para los 8</p>
-        <div class="ptabw"><table class="gtab" id="pickedTab"></table></div>
-      </div>
-      <div>
-        <span class="big" id="pickedPP"></span>
-        <p class="sub" id="pickedSub"></p>
-        <h3>Para tener en cuenta</h3>
-        <ul>
-          <li>Las Pendientes se cancela gratis hasta el 14/12.</li>
-          <li>El dúplex de Bariloche tiene 6 camas para 8 y estacionamiento para un solo auto: el otro queda en la calle.</li>
-          <li>La Angostura (3 y 4/1): BOG Angostura Apartments no tiene estacionamiento, los autos quedan en la calle. Avisar la hora de llegada (entrada desde las 15:00) y no aceptan efectivo.</li>
-          <li>En Argentina el alojamiento no cobra el 21% de IVA a extranjeros que pagan con tarjeta extranjera y muestran pasaporte o documento: llevarlo a mano en cada check-in.</li>
-          <li>Los precios cambian todos los días en temporada alta.</li>
-        </ul>
-      </div>
-    </article>
-    <div class="city-h">
-      <div class="chips" role="group" aria-label="Elegir lugar" id="cityChips"></div>
-      <p id="cityNote"></p>
-    </div>
-    <div class="main">
-      <ol class="tl hl" id="hl" aria-label="Casas de este lugar"></ol>
-      <article class="panel" id="hpanel" aria-labelledby="httl">
-        <figure class="gal2" role="group" aria-roledescription="carrusel" aria-label="Fotos de la casa">
-          <img id="hphoto" alt="" crossorigin="anonymous" width="1200" height="750" decoding="async">
-          <button type="button" class="ver" id="hver" aria-label="Ver la foto en pantalla completa"></button>
-          <span class="gcount" id="hcount" aria-live="polite"></span>
-          <button type="button" class="gnav p" id="gprev" aria-label="Foto anterior">‹</button><button type="button" class="gnav n" id="gnext" aria-label="Foto siguiente">›</button>
-          <figcaption id="hcred"></figcaption>
-        </figure>
-        <div class="thumbs" id="hthumbs" role="group" aria-label="Miniaturas"></div>
-        <div class="pbody">
-          <div class="eyebrow" id="heb"></div>
-          <h2 id="httl" tabindex="-1"></h2>
-          <p class="lead" id="hlead"></p>
-          <dl class="stats" id="hstats"></dl>
-          <dl class="bars" id="hbars"></dl>
-          <div class="pc"><div class="pro"><h3>A favor</h3><ul id="hpro"></ul></div><div class="con"><h3>En contra</h3><ul id="hcon"></ul></div></div>
-          <div class="links" id="hlinks"></div>
-          <div class="nav"><button type="button" id="hprev">← Casa anterior</button><button type="button" id="hnext">Casa siguiente →</button></div>
-        </div>
-      </article>
-    </div>
-    <p class="note">Precios totales para los 8, consultados el 30/10/2026 en Airbnb y Booking, en USD. En Booking, con Genius nivel 2 pueden salir entre 10 % y 15 % menos. Puntajes de 1 a 5: casa, ubicación (centro y lago), vistas, cercanía a las actividades del itinerario, extras (pileta, juegos, quincho) y calidad-precio.</p>
-  </section>
-
-  <section class="view" id="view-autos" aria-labelledby="autos-h" hidden>
-    <header class="sec-band"><h2>Autos</h2><p>Hertz · centro de San Martín · 28/12 al 10/1 · confirmados</p></header>
-    <div class="rent">
-      <div class="shots">
-        <figure><span class="car-tag">Fiat Cronos · USD 833</span><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Fiat_Cronos%2C_TdP.jpg/1280px-Fiat_Cronos%2C_TdP.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Fiat_Cronos%2C_TdP.jpg/960px-Fiat_Cronos%2C_TdP.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Fiat_Cronos%2C_TdP.jpg/1280px-Fiat_Cronos%2C_TdP.jpg 1280w, https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Fiat_Cronos%2C_TdP.jpg/1920px-Fiat_Cronos%2C_TdP.jpg 1920w" sizes="(max-width: 820px) 100vw, 640px" alt="Fiat Cronos gris estacionado en un camino de ripio en la Patagonia" loading="lazy" width="1280" height="800" style="object-position:50% 62%"><figcaption>Foto: Raf24, CC BY 4.0, Wikimedia Commons</figcaption></figure>
-        <figure><span class="car-tag">Citroën Basalt · USD 903</span><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Citro%C3%ABn_Basalt_1.6_VTi_Feel_2026.jpg/1280px-Citro%C3%ABn_Basalt_1.6_VTi_Feel_2026.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Citro%C3%ABn_Basalt_1.6_VTi_Feel_2026.jpg/960px-Citro%C3%ABn_Basalt_1.6_VTi_Feel_2026.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Citro%C3%ABn_Basalt_1.6_VTi_Feel_2026.jpg/1280px-Citro%C3%ABn_Basalt_1.6_VTi_Feel_2026.jpg 1280w, https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Citro%C3%ABn_Basalt_1.6_VTi_Feel_2026.jpg/1920px-Citro%C3%ABn_Basalt_1.6_VTi_Feel_2026.jpg 1920w" sizes="(max-width: 820px) 100vw, 640px" alt="Citroën Basalt gris en una calle arbolada" loading="lazy" width="1280" height="800" style="object-position:50% 60%"><figcaption>Foto: Just a Man, CC BY 4.0, Wikimedia Commons</figcaption></figure>
-      </div>
-      <article class="voucher">
-        <div class="v-top">
-          <p class="who">Hertz, oficina del centro de San Martín de los Andes · reservados por Rentcars</p>
-          <h2 id="autos-h">Un Fiat Cronos y un Citroën Basalt</h2>
-          <dl class="when">
-            <dt>Retiro</dt><dd>lunes 28/12, 10:30, centro de San Martín</dd>
-            <dt>Devolución</dt><dd>domingo 10/1, 10:30, en la misma oficina</dd>
-            <dt>Autos</dt><dd>Fiat Cronos (económico) y Citroën Basalt (mediano), o similares; manuales, 5 plazas, con aire</dd>
-          </dl>
-          <div class="total"><b id="autosTotal">USD 1.736,00</b><span>los dos autos, 13 días. Unos <span id="autosPP">USD 217</span> por persona, sin contar la nafta.</span></div>
-        </div>
-        <div class="perf" aria-hidden="true"></div>
-        <div class="stubs">
-          <div class="stub">
-            <h3>Fiat Cronos</h3>
-            <span class="amt">USD 833</span>
-            <dl><dt>Categoría</dt><dd>Económico</dd><dt>Fianza</dt><dd>370,20</dd><dt>Estado</dt><dd>Confirmado</dd></dl>
-            <a class="go" href="https://www.rentcars.com/es/reserva/configuracion/98798-1798462800-98798-1799586000-1-151-47916-528-55985-55985-0-0/17797/USD/UY?step=1" target="_blank" rel="noopener">Ver la reserva en Rentcars ↗</a>
-          </div>
-          <div class="stub">
-            <h3>Citroën Basalt</h3>
-            <span class="amt">USD 903</span>
-            <dl><dt>Categoría</dt><dd>Mediano</dd><dt>Fianza</dt><dd>370,20</dd><dt>Estado</dt><dd>Confirmado</dd></dl>
-            <a class="go" href="https://www.rentcars.com/es/reserva/configuracion/98798-1798462800-98798-1799586000-1-152-70658-528-55985-55985-0-0/17797/USD/UY?step=1" target="_blank" rel="noopener">Ver la reserva en Rentcars ↗</a>
-          </div>
-        </div>
-        <p class="v-foot">Totales pagados según la reserva. La fianza y la franquicia son las que muestra Rentcars para cada auto.</p>
-      </article>
-    </div>
-    <div class="know">
-      <div class="k"><h3>Qué incluye</h3><ul>
-        <li>Kilometraje ilimitado</li>
-        <li>Plan Flex: protección del vehículo, contra terceros y contra robo, con franquicia de hasta USD 1.102,50 por auto</li>
-        <li>Conductor adicional gratis</li>
-      </ul></div>
-      <div class="k"><h3>Para retirarlos</h3><ul>
-        <li>Licencia, Permiso Internacional de Conducir y documento</li>
-        <li>Tarjeta de crédito física a nombre del que maneja, con USD 370,20 libres por auto para la fianza</li>
-        <li>Devolverlos con el tanque lleno</li>
-        <li>Se retiran y devuelven en el centro de San Martín, no en el aeropuerto: el traslado Chapelco ⇄ centro (22 km) está a confirmar los dos días</li>
-      </ul></div>
-      <div class="k"><h3>La Visa Infinite</h3>
-        <p>El seguro de la Santander Select cubre el auto si está a nombre del titular y se paga entero con esa tarjeta. No cubre nada que pase en ripio.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="view" id="view-gastos" aria-labelledby="gastos-h" hidden>
-    <header class="sec-band"><h2 id="gastos-h">Gastos</h2><p>Total y por persona, en USD</p></header>
-    <ul class="gsum" id="gsum"></ul>
-    <div class="ptabw"><table class="gtab" id="gtab"></table></div>
-    <p class="note">Suma solo lo que ya tiene precio. Los gastos "a cargar" se completan a medida que se reserven. Total dividido entre 8. Lo opcional (permisos de pesca) se muestra pero no se suma.</p>
-  </section>
-
-  <section class="view" id="view-pesca" aria-labelledby="pesca-h" hidden>
-    <header class="sec-band pz-head">
-      <svg class="fly" viewBox="0 0 160 70" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 34h96c14 0 22 8 22 18s-8 14-16 14-12-5-12-10"/><path d="M108 56l-6-6"/><path d="M30 34c10-16 34-24 62-22-12 4-20 12-24 22"/><path d="M38 34c12-8 26-11 40-10"/><path d="M84 28v12M90 27v14M96 28v12"/><path d="M18 34c-4-6-8-8-12-8M18 34c-4 6-8 8-12 8"/></svg>
-      <p class="kicker">Temporada 1/11/2026 → 1/5/2027</p>
-      <h2 id="pesca-h">Pesca</h2>
-      <p>Truchas en la ruta del viaje. Reglas del <a href="https://chubutstorage.s3.amazonaws.com/Pesca/Reglamento%20PDCP%202026-27%20Baja.pdf" target="_blank" rel="noopener">Reglamento de Pesca Continental Patagónico 2026/27 ↗</a>, que rige en Neuquén, Río Negro y los Parques Nacionales Lanín y Nahuel Huapi.</p>
-    </header>
-    <article class="pz-permit">
-      <div>
-        <h3>El permiso</h3>
-        <p class="pz-big">ARS 50.000 <span>por persona · ≈ <span id="pzUsd">USD 32</span></span></p>
-        <p>Categoría <b>no residente de país limítrofe, 10 días (E-L10)</b>: Uruguay es país limítrofe. Un solo permiso sirve en Neuquén, Río Negro y Parques Nacionales. Se compra online y se lleva en el celular (con QR) junto con el documento.</p>
-        <p><b>Propuesta:</b> del <b>31/12 al 9/1</b> (Falkner, Traful, La Angostura y Bariloche, incluido el día libre). Para pescar también en San Martín (28 y 29/12) hace falta otro permiso.</p>
-        <div class="links"><a href="https://www.permisosdepesca.com.ar/" target="_blank" rel="noopener">Comprar en permisosdepesca.com.ar ↗</a><a href="https://cazaypesca.neuquen.gob.ar/permisos/" target="_blank" rel="noopener">Caza y Pesca Neuquén ↗</a></div>
-      </div>
-      <div>
-        <h3>Otros valores oficiales</h3>
-        <table class="gtab"><tbody>
-          <tr><td>Extranjero, 1 día</td><td class="n">ARS 50.000</td></tr>
-          <tr><td>Extranjero, 10 días</td><td class="n">ARS 140.000</td></tr>
-          <tr><td>Adicional trolling, 1 día</td><td class="n">ARS 25.000</td></tr>
-          <tr><td>Adicional río Correntoso, 1 día</td><td class="n">ARS 12.500</td></tr>
-        </tbody></table>
-        <p class="note">Dólar billete venta Banco Nación del 17/11/2026: ARS 1.575. A confirmar: si la categoría limítrofe pide nacionalidad o residencia, si acepta cédula o pasaporte, si los 10 días se cuentan desde la fecha elegida y si se paga con tarjeta uruguaya.</p>
-      </div>
-    </article>
-    <div class="know">
-      <div class="k"><h3>Qué se puede</h3><ul>
-        <li>Solo de día, entre los crepúsculos de la mañana y la tarde.</li>
-        <li>Señuelo artificial con un solo anzuelo. Nada de carnada.</li>
-        <li>Spinning, mosca o trolling (trolling solo desde bote y con permiso adicional).</li>
-        <li>En Parques solo se pesca en los lagos y ríos del listado del reglamento.</li>
-      </ul></div>
-      <div class="k"><h3>Qué se devuelve</h3><ul>
-        <li>Todo lo que se pesca en ríos y arroyos, y hasta 200 m de sus bocas en los lagos.</li>
-        <li>El salmón encerrado, siempre. Las percas y pejerreyes en Parques.</li>
-        <li>Donde se devuelve: anzuelo simple sin rebaba (o aplastada).</li>
-        <li>En los lagos, cupo de 1 o 2 truchas por día según el lago.</li>
-      </ul></div>
-      <div class="k"><h3>Qué está prohibido</h3><ul>
-        <li>Botas o zapatos con suela de fieltro.</li>
-        <li>Equipo de afuera sin desinfectar: lavandina al 2 %, sal al 5 % o agua a más de 60 °C.</li>
-        <li>Pescar desde un bote a menos de 200 m de una boca de río.</li>
-        <li>Tirar vísceras, tanzas o señuelos.</li>
-      </ul></div>
-    </div>
-    <h2 class="sec2">Lugares, en orden de viaje</h2>
-    <ol class="pz-spots" id="pzSpots"></ol>
-    <h2 class="sec2">Salidas guiadas de medio día</h2>
-    <div class="ptabw"><table class="gtab" id="pzGuides"></table></div>
-    <div class="know">
-      <div class="k"><h3>Llevar desde Uruguay</h3><ul>
-        <li>4 equipos de spinning livianos para turnarse (caña de unos 2 m de 2 tramos o telescópica, reel chico, nailon 0,25–0,30).</li>
-        <li>Cucharas giratorias n.º 0, 1 y 2 y ondulantes chicas, con un solo anzuelo simple.</li>
-        <li>Pinza para aplastar la rebaba, copo con red de goma, lentes polarizados.</li>
-        <li>Todo nuevo o desinfectado antes de entrar al agua.</li>
-      </ul></div>
-      <div class="k"><h3>Allá</h3><ul>
-        <li>Permiso: online antes de viajar.</li>
-        <li>Alquiler de equipo suelto: a confirmar. Las salidas guiadas incluyen equipo.</li>
-        <li>Cucharas y anzuelos: casas de pesca de San Martín y Bariloche.</li>
-      </ul></div>
-      <div class="k"><h3>Si alguien pesca con mosca</h3><ul>
-        <li>Caña #6 o #7 (en el Correntoso recomiendan #7 u #8 por el viento).</li>
-        <li>El río Correntoso, el Traful y el Limay superior son solo mosca.</li>
-      </ul></div>
-    </div>
-    <p class="note">Fuentes: Reglamento de Pesca Deportiva Continental Patagónico 2026/2027; permisosdepesca.com.ar; Banco Nación (cotización del 17/11/2026); páginas de los prestadores. Detalle y lo que falta confirmar en docs/investigacion-pesca.md del repositorio.</p>
-  </section>
-</div>
-</main>
-
-<footer class="pie" id="pie" aria-labelledby="pie-h">
-  <figure class="pie-sil" aria-label="Silueta real del horizonte desde el Nahuel Huapi">
-    <div class="sil-w" data-src="data/silueta.svg"></div>
-    <figcaption>Horizonte real desde el Nahuel Huapi (41,035° S · 71,480° O) mirando del sur al oeste, calculado con Copernicus GLO-30.</figcaption>
-  </figure>
-  <div class="pie-in">
-    <div>
-      <h2 id="pie-h">Patagonia 2027</h2>
-      <p>Hecho por Juan · 2026</p>
-      <p class="pie-act">Itinerario actualizado el <time id="itinAct"></time></p>
-    </div>
-    <nav class="pie-nav" aria-label="Secciones del plan (pie)">
-      <a href="#itinerario" data-go="itinerario">Itinerario</a>
-      <a href="#mapa" data-go="mapa">Mapa</a>
-      <a href="#casas" data-go="casas">Casas</a>
-      <a href="#autos" data-go="autos">Autos</a>
-      <a href="#gastos" data-go="gastos">Gastos</a>
-      <a href="#pesca" data-go="pesca">Pesca</a>
-      <a href="#inicio" data-go="arriba">Volver arriba ↑</a>
+<div class="marco">
+  <header class="barra">
+    <a class="marca" href="#mapa" aria-label="Patagonia 2027, mapa"><span>PATAGONIA</span><b>2027</b></a>
+    <div class="lema" aria-label="15 días, 6 destinos">15 <i>Días</i>
+      <svg viewBox="0 0 37 43" aria-hidden="true"><path d="M18.500 1.500c5 3 10.500 3.600 15.500 2.200 1.600 5 1.900 9.300.9 14.300-1.500 9.500-6.400 17.500-16.400 23.500C8.500 35.500 3.600 27.500 2.100 18 1.100 13 1.400 8.700 3 3.700c5 1.400 10.500.8 15.500-2.200z" fill="none" stroke="currentColor" stroke-width="2.600"/><path d="M6.500 23.500l5.600-8 3 3.700 5.200-9.200 4.300 7 2-2.400 4.400 8.900z" fill="currentColor"/><path d="M9 28.200c3 1.800 5 1.800 7.600.2 2.500-1.600 4.800-1.600 7.300 0 1.500 1 2.700 1.300 4 1.100M13.500 33c1.800.8 3.200.6 5-.4 1.600-.9 3-.9 4.700-.2" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg>
+      6 <i>Destinos</i></div>
+    <nav class="celdas panel" id="panel" aria-label="Secciones">
+      <button class="celda" id="bDestinos">Destinos <svg viewBox="0 0 23 20" aria-hidden="true"><rect x="2" y="5" width="13" height="10" rx="1.500" transform="rotate(-9 8 10)"/><path d="M8 3.500 19 5a1.500 1.500 0 0 1 1.300 1.700l-1 8A1.500 1.500 0 0 1 17.600 16l-3-.4"/></svg></button>
+      <button class="celda" aria-current="page" id="verTodo">Mapa 3D <svg viewBox="0 0 23 20" aria-hidden="true"><path d="M2 4.500 8 2.500l7 2 6-2v13l-6 2-7-2-6 2zM8 2.500v13M15 4.500v13"/></svg></button>
+      <div class="despliega"><button class="celda" aria-expanded="false" aria-controls="viaje" id="bViaje">El viaje <svg viewBox="0 0 12 20" style="width:11px" aria-hidden="true"><path d="M2 8l4 4 4-4"/></svg></button>
+        <div class="lista" id="viaje"><a href="#dias">Días</a><a href="#plano">Mapa plano</a><a href="#casas">Casas</a><a href="#autos">Autos</a><a href="#gastos">Gastos</a><a href="#pesca">Pesca</a></div></div>
     </nav>
-    <dl class="pie-cred">
-      <dt>Fotos</dt><dd>Unsplash y Wikimedia Commons (autor en cada foto); casas, de sus anuncios en Airbnb y Booking.</dd>
-      <dt>Relieve</dt><dd>Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA), AWS Terrain Tiles (SRTM y otros) y cobertura ESA WorldCover 2021 (CC BY 4.0).</dd>
-      <dt>Lugares</dt><dd>© colaboradores de OpenStreetMap (ODbL); rutas del mapa calculadas con OSRM sobre OpenStreetMap.</dd>
-      <dt>Mapas</dt><dd>Google Maps (trayectos, tiempos y distancias) y Natural Earth.</dd>
-    </dl>
-  </div>
-  <div class="pie-franjas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-</footer>
-
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Fotos de la casa" hidden>
-  <div class="lb-top"><div><b id="lbt"></b><br><span id="lbc"></span></div><button type="button" class="lb-x" id="lbx" aria-label="Cerrar">×</button></div>
-  <img id="lbi" alt="" crossorigin="anonymous">
-  <div class="lb-bot"><button type="button" class="lb-p" id="lbp" aria-label="Foto anterior">‹</button><button type="button" class="lb-n" id="lbn" aria-label="Foto siguiente">›</button></div>
+    <button class="contador"><span>Juntá<br>los parches</span><b>0/6</b></button>
+    <button id="menu" aria-label="Menú" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7h16M3 15h16"/></svg></button>
+  </header>
+  <canvas id="lienzo" tabindex="0" role="application" aria-label="Mapa 3D de la ruta. Con las flechas izquierda y derecha avanza el auto; con más y menos se acerca."></canvas>
+  <div class="toques" id="toques"></div>
+  <section class="ayuda" id="ayuda"><div class="mini"><canvas id="mini" width="180" height="180" aria-hidden="true"></canvas></div><div><h2>Recorré la ruta</h2><p><b>Arrastrá</b> el mapa y avanzá por los 7 Lagos.</p></div></section>
+  <button class="sonido" id="sonido" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6v4h2.500L8 13V3L4.500 6z"/><path class="on" d="M10.500 5.500a3.500 3.500 0 0 1 0 5M12.500 3.500a6.300 6.300 0 0 1 0 9"/></svg><span>Prender</span> <i>Sonido</i></button>
+  <div class="cambiar"><div class="autos" id="autos" role="group" aria-label="Elegí el auto"></div>
+    <button class="pildora" id="bAuto" aria-expanded="false" aria-controls="autos"><span class="foto" id="fotoAuto"></span><span>Cambiar<br>de auto</span><span class="flecha"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></span></button></div>
+  <a class="postal" id="postal" aria-hidden="true" tabindex="-1"><div><img alt=""><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M10 26 1.500 18A10 10 0 1 1 18.500 18z" fill="#f4edd5"/><path d="M4.500 14.500 8.500 8l2 3L12.500 7l3 7.500z" fill="#9d2f23"/></svg><p><i></i><b></b><small></small></p></div></a>
+  <div class="cursor" id="cursor"><svg viewBox="0 0 15 15" aria-hidden="true"><path d="M7.500 0 14 15 7.500 11.500 1 15z"/></svg></div>
+  <div class="aviso" id="aviso" role="status"></div>
+  <div class="sin3d" id="sin3d" hidden></div>
+  <section class="pantalla intro" id="intro" aria-label="Patagonia 2027">
+    <picture><source media="(max-width:760px)" srcset="viaje/pelicula/intro-v.jpg"><img class="fija" src="viaje/pelicula/intro.jpg" alt=""></picture><video muted loop playsinline autoplay preload="auto" aria-hidden="true"></video><div class="velo"></div>
+    <svg class="linea" aria-hidden="true"></svg>
+    <p class="sobre sube" style="--d:.1s">8 amigos <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18"/></svg> 2 autos</p>
+    <span class="anio a sube" style="--d:.7s">2026</span><h1 class="titulo" aria-label="Patagonia"></h1><span class="anio b sube" style="--d:.7s">2027</span>
+    <div class="bajo"><p class="dd sube" style="--d:.45s">15 <i>Días</i> 6 <i>Destinos</i></p><p class="chicas sube" style="--d:.6s">27 de diciembre<br>al 10 de enero<br>Ruta de los 7 Lagos</p></div>
+    <svg class="linea" aria-hidden="true"></svg>
+    <button class="arrancar sube" id="empezar" style="--d:.9s">Empezar el viaje</button><button class="callado sube" id="callado" style="--d:1s">Entrar sin sonido</button>
+    <p class="ida sube" style="--d:.8s">Salida 27/12/2026<br>Vuelta 10/1/2027</p><button class="solo sube" id="soloDatos" style="--d:1s">Ir directo al plan</button>
+  </section>
+  <section class="pantalla carga papel" id="carga" role="progressbar" aria-label="Cargando el mapa" aria-valuemin="0" aria-valuemax="100"><p class="dd">15 <i>Días</i> 6 <i>Destinos</i></p><svg class="linea" id="lCarga" aria-hidden="true"></svg><div class="sabias"><b>¿SABÍAS QUE?</b><p id="sabe"></p></div></section>
+  <section class="pantalla trans papel" id="trans" aria-live="polite"><div class="centro"><div class="asfalto"><canvas id="asfalto" aria-hidden="true"></canvas><canvas id="autoAtras"></canvas></div><span class="num" id="tNum"></span><p class="rumbo">Rumbo <i>a</i> <span id="tNom"></span></p></div><svg class="linea" id="lTrans" aria-hidden="true"></svg></section>
+  <section class="pantalla destino" id="destino" aria-label="Destino"></section>
+  <section class="pantalla mini3d" id="mini3d" aria-label="El tramo en 3D"></section>
+  <section class="pantalla destinos papel" id="destinos" role="dialog" aria-label="Destinos"><header><h2>Destinos</h2><button class="cerrar" aria-label="Cerrar">×</button></header><div class="fichas"></div></section>
+  <section class="pantalla secc papel" id="secc" aria-label="El viaje"></section>
+  <canvas class="frente" id="frente" aria-hidden="true"></canvas>
+  <div class="grano" id="grano"></div>
 </div>
-<p class="sinred" id="sinred" role="status" hidden>Sin conexión: estás viendo la copia guardada.</p>
-<noscript><p style="padding:16px">Esta página necesita JavaScript para mostrar el itinerario.</p></noscript>
+<script src="js/datos.js"></script>
+<script>/* si el teléfono tenía guardada la web anterior, la borra y vuelve a cargar una vez */
+if (VIAJE.actualizado < '2026-12-24' && navigator.onLine) try { if (!sessionStorage.vieja) { sessionStorage.vieja = 1; Promise.all([navigator.serviceWorker.getRegistrations().then(l => Promise.all(l.map(r => r.unregister()))), caches.keys().then(l => Promise.all(l.map(k => caches.delete(k))))]).then(() => fetch('js/datos.js', { cache: 'reload' })).then(() => location.reload()) } } catch (e) { }</script>
+<noscript><p style="position:fixed;inset:0;z-index:99;background:#f4edd5;padding:24px">Esta página necesita JavaScript para mostrar el plan.</p></noscript>
+<script type="module" src="viaje/viaje.js"></script>
 </body>
 </html>
