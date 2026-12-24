@@ -91,3 +91,6 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-12-24 | `checkpoint/33-mapa-y-estilo-aprobado` | Fase 1 aprobada. |
 | 2026-12-24 | `checkpoint/34-antes-auto-y-mapa` | Antes de corregir el auto y el mapa. |
 | 2026-12-24 | `checkpoint/35-auto-y-mapa-listo` | Auto con trayectoria propia, color, nombres, 390 px y menos triángulos. |
+| 2026-12-24 | `checkpoint/36-antes-intro-carga-transicion` | Antes de la intro, la carga y la transición. |
+| 2026-12-24 | `checkpoint/37-intro-carga-transicion-listo` | Intro con la película al Frey, carga y transición; La Angostura en primera versión. |
+| 2026-12-24 | `checkpoint/38-la-angostura-lista` | La Angostura completa con miniatura 3D en `prototipos/32-viaje.html`. |

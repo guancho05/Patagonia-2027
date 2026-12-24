@@ -44,6 +44,8 @@
  .titulo{font-size:17.2vw;top:41%}.anio{font-size:15px;top:calc(41% - 11.2vw)}.anio.a{right:auto;left:5.4vw}.anio.b{left:auto;right:5.4vw}
  .sobre{font-size:16px;gap:8px;bottom:calc(59% + 16.4vw)}.sobre svg{width:17px;height:17px}.bajo{top:calc(41% + 9.4vw);gap:14px}.intro .dd{font-size:44px}.chicas{font-size:9.5px}
  .arrancar{top:82%}.callado{top:calc(82% + 28px)}.ida{left:16px;bottom:18px;font-size:13px}.solo{right:8px;bottom:8px;font-size:9.5px}.linea .r{stroke-width:3.4}
- .carga .dd{font-size:43px}.sabias p{font-size:13px;text-wrap:balance}.sabias br{display:none}.trans .num{font-size:84px}.trans .rumbo{font-size:min(8.2vw,34px)}
+ .carga .dd{font-size:43px}.sabias p{font-size:13px;text-wrap:balance}.sabias br{display:none}.trans .num{font-size:84px}.trans .rumbo{font-size:min(6vw,34px)}
 }
 @media(max-height:560px){.sabias{bottom:20px}.trans .centro{scale:.8}}
+/* ningún contenedor de afuera se desplaza al enfocar algo con el teclado */
+html,body,body>*,.marco{overflow:clip}

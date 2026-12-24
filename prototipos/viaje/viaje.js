@@ -21,7 +21,7 @@ const frente = crearOrilla($('frente'), { src: 'viaje/datos/costa-angostura.webp
 const tapar = (ms = 900) => frente.listo.then(() => animar(ms, k => frente.poner(k), t => t)), destapar = (ms = 900) => animar(ms, k => frente.poner(k, 1), t => t);
 
 // --- mapa: se descarga y se compila mientras se ve la intro
-const lCarga = lineaRuta($('lCarga'), R, { paradas: ['sma', 'bariloche'] }), destinoDe = location.hash.slice(1).split('/'); let real = 0, visto = 0, mapa = null; $('sabe').innerHTML = DATO.join('<br>');
+const lCarga = lineaRuta($('lCarga'), R, { paradas: ['sma', 'bariloche'] }), destinoDe = location.hash.slice(1).split('/'); let real = 0, visto = 0, mapa = null; $('sabe').innerHTML = DATO.join(' <br>');
 const directo = destinoDe[0] !== '' || foto; if (directo) $('intro').remove(); else $('intro').classList.add('ab'); $('carga').classList.add('ab', 'entraC');
 const cargaMapa = montarMapa({ alCargar: p => real = p * .82, destinoListo: k => !!DESTINOS[k]?.listo, alEntrar: k => irA(k) }).then(m => { mapa = m; real = 1; if (m && !directo) m.pausar(); return m });
 const dibujarCarga = () => new Promise(r => { const t0 = performance.now(); let ant = t0; const paso = t => { const dt = Math.min(.1, (t - ant) / 1000); ant = t; const tope = quieto || foto ? 1 : Math.min(1, (t - t0) / 1500); visto += Math.max(0, Math.min(real, tope) - visto) * (1 - Math.exp(-dt * 9)); if (real >= 1 && tope >= 1 && visto > .994) visto = 1; lCarga.poner(visto); $('carga').setAttribute('aria-valuenow', Math.round(visto * 100)); visto < 1 ? requestAnimationFrame(paso) : r() }; requestAnimationFrame(paso) });

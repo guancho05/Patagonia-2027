@@ -346,3 +346,39 @@ Diferencias que quedan: el relieve andino es más quebrado que el de EE.UU.; hay
 **Composición:** pines al costado de la ruta, nombre de cada destino sin choques, ayuda más chica que se cierra al primer arrastre, borde de tierra alisado en el horneado.
 **Sin medir:** cuadros por segundo en un celular real (este entorno no tiene GPU).
 Capturas en `docs/capturas/35-auto-y-mapa/`.
+
+## Parte 2 · Intro, carga y transición
+
+Todo vive en una sola página, `prototipos/32-viaje.html` (código en `prototipos/viaje/`). `31-mapa.html` ahora lleva a `32-viaje.html#mapa`. Links directos: `#mapa`, `#destinos`, `#la-angostura`, `#la-angostura/3d`.
+
+- **Intro:** el vuelo de `js/hero.js` filmado cuadro por cuadro con más detalle (edificios de Bariloche de OSM, casas, 309.000 árboles, luz de tarde): costanera → Cerro Otto → Catedral → laguna Toncek. Se ve como video en loop de 32 s (5,2 MB en PC, 2,8 MB en el celular). `js/hero.js` no se tocó. Filmar de nuevo: `tools/recorrido/pelicula/`.
+- **Línea de ruta:** la real, suavizada, pasa por delante de unas letras y por detrás de otras.
+- **Carga:** la línea avanza con la descarga real del mapa. Dato: más de 1.700 hectáreas y árboles de más de 650 años en el Parque Nacional Los Arrayanes ([argentina.gob.ar](https://www.argentina.gob.ar/node/153941)).
+- **Transición:** el papel con forma de costa tapa la pantalla, el auto elegido se ve de atrás y la línea marca el avance.
+
+## Parte 3 · Villa La Angostura
+
+- **Portada, sección de color, días, casa, Google Maps, opcionales y miniatura 3D.** La plantilla (`viaje/destino.js`) toma los datos de `js/datos.js`; lo propio de cada destino va en `viaje/datos.js`.
+- **Borde de papel:** se calcula en cada cuadro con la distancia a la costa real del Nahuel Huapi y el Correntoso (`costa-angostura.webp`). Avanza y retrocede con el scroll.
+- **Collage de lugares:** agregado por la captura de Texas del primer mensaje. Usa dos fotos de la zona, recortes de la bahía y fotos de la casa.
+- **Miniatura:** lagos, trazado y calles reales; el auto usa el movimiento de la parte 1.
+
+| Miniatura, tramo completo | Resultado | Pedido |
+|---|---|---|
+| Duración andando solo | 19,4 s | (sin límite) |
+| Giro máximo | 97 °/s | ≈120 °/s |
+| Deslizamiento máximo | 3,2° | menos de 5° |
+| Triángulos y llamadas, celular | 237.668 y 21 | 350.000 y 80 |
+| Triángulos y llamadas, PC | 650.432 y 28 | |
+
+- **Distancia:** las pantallas nuevas dicen 57 km (de `LEGS`). El texto del 3/1 en `DAYS` dice 65 km y no se tocó.
+- **Prueba funcional** (`tools/recorrido/flujo.cjs`): recorrido completo en PC, 390 px, sin WebGL y con movimiento reducido.
+
+## Parte 4 · No empezada
+
+Los otros cinco destinos usan esta misma plantilla. No se hicieron porque faltan las capturas de carga, transición, sección de color y portada, y las dos de la miniatura: esas pantallas salieron del texto del brief. Conviene corregir la plantilla antes de repetirla cinco veces.
+
+## Sin verificar
+- Fluidez en un celular real (este entorno no tiene GPU).
+- Parecido con las seis capturas que no llegaron.
+- La ubicación de casas, muelles y árboles de la miniatura es ilustrativa; ruta, lagos y calles son reales, con el pueblo ampliado unas tres veces.

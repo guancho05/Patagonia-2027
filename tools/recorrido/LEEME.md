@@ -14,3 +14,7 @@ Créditos: Copernicus DEM GLO-30 (ESA/Airbus) · © colaboradores de OpenStreetM
 ## Medir el movimiento del auto
 
 `python3 tools/recorrido/bins.py prototipos/mapa/datos /tmp` y después `node tools/recorrido/medir-auto.mjs /tmp/alt.bin /tmp/dist.bin`. Compara el movimiento anterior con el actual en los mismos viajes, a 30 y a 60 cuadros por segundo.
+
+## Prueba del recorrido completo
+
+Con la carpeta del repo servida en `http://localhost:8123` (o `BASE=...`): `node tools/recorrido/flujo.cjs pc|cel|sin|quieto`.
