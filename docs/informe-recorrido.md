@@ -287,3 +287,37 @@ El detalle está en el artifact. Resumen de decisiones:
 3. Tramo 3D con el scroll dentro de cada destino: ¿sí o no?
 4. Exageración del relieve.
 5. Fotos de portada: ¿las de `FOTOS` o tenés propias?
+
+---
+
+# Brief definitivo (`docs/brief-route66.md`) · Fase 1: mapa y estilo · 24/12/2026
+
+**Prototipo:** `prototipos/31-mapa.html`. Capturas y comparaciones: `docs/capturas/32-mapa-y-estilo/`.
+
+## Qué se pudo ver de la referencia
+- La página responde 429 y "Bot or Not?" en un navegador real desde este entorno. No se intentó pasar el control.
+- Llegaron 5 capturas de las 10: intro, mapa, postal, un collage de Texas ("Wide open roads…", que no está en la lista del brief) y la miniatura 3D con la van. Faltan carga (2), transición (5), portada (6), sección de color (7) y una de las miniaturas (8 o 9).
+- Por eso no hay duraciones ni curvas medidas: las del prototipo son las del brief.
+
+## Decisiones
+- **Orientación:** se mira desde la estepa hacia el oeste, con el norte a la derecha. La maqueta queda apaisada, la ruta va de arriba a la derecha hacia la izquierda como la Route 66 y la cordillera queda al fondo.
+- **Relieve:** GLO-30, malla con exageración 1,5. La luz se calcula con normales a ≈52 m por píxel, apenas reforzadas (×1,12).
+- **Agua:** costas de OSM por campo de distancia, nítidas a cualquier zoom. Trazos blancos animados.
+- **Árboles:** hasta 300 en PC y 190 en celular, repartidos según el bosque real (WorldCover) y sin tapar ruta, pines ni cumbres.
+- **Pines marrones:** en su lugar de OSM, corridos unos km si un pin rojo los tapaba. Rafting en el Manso queda fuera de la maqueta y va en el borde.
+- **Tipografías:** League Spartan 900 (título), Barlow 800 (números), Norican (script), Krona One (líneas anchas), Outfit (texto).
+- **Técnica:** three.js 0.180.0 en `vendor/recorrido/`, sin paso de build. La portada actual sigue con su versión.
+
+## Control de parecido
+Cuatro vueltas contra la captura. Se corrigieron cantidad de árboles, saturación, encuadre, pines acostados, grosor de la ruta, brillo, pliegues del relieve, desenfoque, lente y pines tapados.
+
+Diferencias que quedan: el relieve andino es más quebrado que el de EE.UU.; hay más bosque; arriba asoma agua en las esquinas; el canto de tierra se ve menos en los costados.
+
+## Pruebas
+- Con Chromium por software: arrastre, postal, clic, teclado, cambio de auto, menús, sonido, toque en 390 px, botones de 44 px o más, sin scroll horizontal, versión sin WebGL.
+- **Sin medir:** cuadros por segundo en una placa de video o un celular real; este entorno no tiene GPU. La escena de PC tiene ≈965 mil triángulos y 140 llamadas; si los fps caen, baja sola la resolución.
+
+## Pendiente
+- Sonido de bosque: hoy hay viento y motor sintetizados, y arranca apagado.
+- Fotos propias para Pozones del Caleufú, Filo del Belvedere y Cerro Otto (usan una de la zona).
+- Colores reales de los autos.

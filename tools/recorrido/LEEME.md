@@ -1,0 +1,12 @@
+# Datos del mapa 3D
+
+`hornear.py CARPETA_GEO SALIDA` arma `prototipos/mapa/datos` (requiere numpy, scipy, pillow, rasterio, shapely y contourpy).
+
+En `CARPETA_GEO` van:
+- `S40..S42_W071..W073.tif`: Copernicus GLO-30, de `copernicus-dem-30m.s3.amazonaws.com`.
+- `agua.json`, `limites.json`, `rios.json`: Overpass, caja -41.55,-72.35,-39.35,-70.7. `natural=water`; `boundary=administrative` con `admin_level` 2 y 4; `waterway=river` más `natural=glacier`. Todas con `out geom`.
+- `ruta.json`: OSRM, Chapelco → San Martín → Falkner → Traful → La Angostura → Catedral → Bariloche.
+
+El bosque sale de ESA WorldCover 10 m 2021 (se lee directo por red).
+
+Créditos: Copernicus DEM GLO-30 (ESA/Airbus) · © colaboradores de OpenStreetMap (ODbL) · ESA WorldCover (CC BY 4.0) · OSRM.

@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .celda{display:flex;align-items:center;gap:9px;padding:0 18px;border-left:1px solid #ddd3b8;text-transform:uppercase;text-decoration:none;font-weight:800;transition:background .25s var(--sale),color .25s;white-space:nowrap}
 .celda svg{width:23px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 .celda:hover,.celda[aria-expanded=true]{background:var(--claro)}.celda[aria-current]{background:var(--celda);color:var(--papel);border-color:var(--celda)}
-.contador{background:var(--rojo);color:var(--papel);display:flex;align-items:center;gap:22px;padding:0 15px 0 16px;font-size:10.5px;line-height:1.08;text-align:left}
+.contador{text-transform:uppercase;background:var(--rojo);color:var(--papel);display:flex;align-items:center;gap:22px;padding:0 15px 0 16px;font-size:10.5px;line-height:1.08;text-align:left}
 .contador b{font:800 32px/1 Numero;letter-spacing:-.01em}.contador:hover{background:#ab3528}
 .despliega{position:relative;display:flex}.lista{position:absolute;top:100%;left:0;min-width:100%;background:var(--papel);display:grid;border-radius:0 0 12px 12px;overflow:hidden;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .35s var(--iyv),visibility 0s .35s}
 .lista.ab{clip-path:inset(0);visibility:visible;transition:clip-path .35s var(--iyv)}
@@ -41,7 +41,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #menu{display:none}
 /* piezas sobre el mapa */
 .ayuda{position:absolute;left:20px;bottom:54px;width:303px;min-height:102px;background:var(--papel);border-radius:12px;display:flex;gap:18px;padding:6px;align-items:center;z-index:8}
-.ayuda canvas{width:90px;height:90px;border-radius:9px;flex:none;background:var(--oscuro)}
+.ayuda canvas{filter:contrast(1.14) saturate(1.12);width:90px;height:90px;border-radius:9px;flex:none;background:var(--oscuro)}
 .mini{position:relative;flex:none;line-height:0}.mini::after{content:"";position:absolute;left:9px;bottom:7px;height:4px;width:52px;border-radius:2px;background:var(--rojo);transform-origin:left;animation:lleno 4.8s linear infinite}
 @keyframes lleno{from{transform:scaleX(0)}}
 .ayuda h2{font:800 17.5px/1.1 Texto;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:6px}.ayuda p{font-size:12.5px;line-height:1.35;padding-right:8px}.ayuda p b{font-weight:800}
@@ -171,7 +171,7 @@ if (M) {
     au.on = !au.on; au.C.resume(); au.t.gain.setTargetAtTime(au.on ? 1 : 0, au.C.currentTime, .25); $('sonido').setAttribute('aria-pressed', au.on); $('sonido').querySelector('span').textContent = au.on ? 'Apagar' : 'Prender' };
   // --- bucle, con calidad que se adapta a los cuadros por segundo
   let ant = performance.now(), suma = 0, n = 0; window.FPS = 0; const fija = Q.has('dpr');
-  const bucle = t => { const dt = Math.min(.05, (t - ant) / 1000); suma += t - ant; ant = t; if (++n === 60) { window.FPS = 60000 / suma; if (!fija && !document.hidden) { const q = M.calidad(); if (FPS < (chico.matches ? 29 : 50) && q > .75) M.calidad(Math.max(.75, q * .82)) } n = suma = 0 } if (au?.on) { const v = Math.min(1, Math.abs(M.est.meta - M.est.avance) * 40); au.og.gain.setTargetAtTime(.02 + v * .06, au.C.currentTime, .1); au.o.frequency.setTargetAtTime(44 + v * 46, au.C.currentTime, .15) } M.cuadro(dt); requestAnimationFrame(bucle) };
+  const bucle = t => { const dt = Math.max(0, Math.min(.05, (t - ant) / 1000)); suma += t - ant; ant = t; if (++n === 60) { window.FPS = 60000 / suma; if (!fija && !document.hidden) { const q = M.calidad(); if (FPS < (chico.matches ? 29 : 50) && q > .75) M.calidad(Math.max(.75, q * .82)) } n = suma = 0 } if (au?.on) { const v = Math.min(1, Math.abs(M.est.meta - M.est.avance) * 40); au.og.gain.setTargetAtTime(.02 + v * .06, au.C.currentTime, .1); au.o.frequency.setTargetAtTime(44 + v * 46, au.C.currentTime, .15) } M.cuadro(dt); requestAnimationFrame(bucle) };
   window.M = M; if (Q.has('foto')) { M.girarPines(.25); M.cuadro(.016) } else requestAnimationFrame(bucle);
   window.mostrar = mostrar; setTimeout(() => $('carga').classList.add('ya'), 250);
 }

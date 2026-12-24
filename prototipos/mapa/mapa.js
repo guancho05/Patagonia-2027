@@ -44,10 +44,10 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   const alto = (x, z) => { const u = lim((x / LX + .5) * (MW - 1), 0, MW - 1.001), v = lim((z / LZ + .5) * (MH - 1), 0, MH - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * MW + i; return (alt[k] * (1 - a) + alt[k + 1] * a) * (1 - b) + (alt[k + MW] * (1 - a) + alt[k + MW + 1] * a) * b };
   const distD = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * LZ / LX); const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(tDist.image, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data; return (X, Z) => { const i = lim(Math.round((X / LX + .5) * c.width), 0, c.width - 1), j = lim(Math.round((Z / LZ + .5) * c.height), 0, c.height - 1), k = (j * c.width + i) * 4; return [(d[k] / 127.5 - 1) * D.rangoAgua, (d[k + 1] / 127.5 - 1) * D.rangoBorde] } })();
 
-  const E = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 2, 10, 900), reloj = { value: 0 }, tR = ruidoTex();
+  const E = new THREE.Scene(), cam = new THREE.PerspectiveCamera(17, 2, 60, 1600), reloj = { value: 0 }, tR = ruidoTex();
   E.background = new THREE.Color('#16407f'); E.environment = entorno(R); E.environmentIntensity = .42;
   const sol = new THREE.DirectionalLight('#ffdca6', 3.55), cielo = new THREE.HemisphereLight('#a9c1ea', '#7a5a34', 1.18);
-  sol.position.copy(SOL).multiplyScalar(200); sol.castShadow = true; const sc = sol.shadow.camera; Object.assign(sc, { left: -118, right: 118, top: 66, bottom: -66, near: 40, far: 360 }); sol.shadow.mapSize.set(celular ? 2048 : 4096, celular ? 2048 : 4096); sol.shadow.bias = -.0006; sol.shadow.normalBias = .09; sol.shadow.radius = 2.2; sol.shadow.intensity = .90;
+  sol.position.copy(SOL).multiplyScalar(200); sol.castShadow = true; const sc = sol.shadow.camera; Object.assign(sc, { left: -118, right: 118, top: 86, bottom: -86, near: 40, far: 360 }); sol.shadow.mapSize.set(celular ? 2048 : 4096, celular ? 2048 : 4096); sol.shadow.bias = -.0006; sol.shadow.normalBias = .09; sol.shadow.radius = 2.2; sol.shadow.intensity = .90;
   E.add(sol, cielo);
 
   // ---------- sombras de los pines (alargadas, sobre el terreno): dibujadas una vez
@@ -113,7 +113,8 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
 
   // ---------- pines
   const pines = [], adentro = (x, z) => { let [, b] = distD(x, z); for (let i = 0; i < 80 && b < 3; i++) { const d = Math.hypot(x, z) || 1; x -= x / d * .8; z -= z / d * .8; b = distD(x, z)[1] } return [x, z] };
-  const poner = (k, chico, i) => { let q = D.paradas[k === 'sma' && !chico ? 'sma' : k]; const [x, z] = adentro(q[0], q[1]), g = new THREE.Group(), eje = pin(chico ? 'cartel' : k, chico), e = chico ? 5.2 : 7.8; g.add(eje); g.rotation.x = -.62; g.scale.setScalar(e); g.position.set(x, piso(x, z, .5), z); E.add(g); manchaS(x, z, chico ? 6.4 : 10, chico ? 1.7 : 2.7); pines.push({ id: k, chico, g, eje, e, x, z, fase: i * 1.37 + (chico ? .4 : 0), sube: 0, objetivo: 0 }) };
+  const correr = (x, z) => { for (let n = 0; n < 60; n++) for (const p of pines) { const m = p.chico ? 5.4 : 7.4, dx = x - p.x, dz = (z - p.z) * .8, d = Math.hypot(dx, dz); if (d < m) { x += (dx || .1) / (d || 1) * .35; z += dz / (d || 1) * .2 } } return adentro(x, z) };   // los marrones no quedan tapados
+  const poner = (k, chico, i) => { let q = D.paradas[k === 'sma' && !chico ? 'sma' : k]; const [x, z] = chico ? correr(...adentro(q[0], q[1])) : adentro(q[0], q[1]), g = new THREE.Group(), eje = pin(chico ? 'cartel' : k, chico), e = chico ? 5.2 : 7.8; g.add(eje); g.rotation.x = -.62; g.scale.setScalar(e); g.position.set(x, piso(x, z, .5), z); E.add(g); manchaS(x, z, chico ? 6.4 : 10, chico ? 1.7 : 2.7); pines.push({ id: k, chico, g, eje, e, x, z, fase: i * 1.37 + (chico ? .4 : 0), sube: 0, objetivo: 0 }) };
   destinos.forEach((k, i) => poner(k, false, i)); desvios.forEach((k, i) => poner(k, true, i));
   tSombra.needsUpdate = true;
 
@@ -127,7 +128,7 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
     return false };
   const sep = celular ? 5.4 : 4.6, tope = celular ? 190 : 300, tipos = { cip: [], coi: [], len: [] };
   for (const [x, z, p, este] of D.arboles) {
-    if (puestos.length >= tope) break; const grupo = Math.sin(x * .085 + 1.9) * Math.sin(z * .13 + .4) + .55 * Math.sin(x * .21 + z * .16) - z * .007; if (grupo < .08 && az() < .92) continue; const s = sep * (grupo > .5 ? .74 : grupo > .1 ? 1 : 1.5); if (puestos.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < s * s)) continue;
+    if (puestos.length >= tope) break; const grupo = Math.sin(x * .085 + 1.9) * Math.sin(z * .13 + .4) + .55 * Math.sin(x * .21 + z * .16) - z * .007; if (grupo < .16 + (z < -22 ? .22 : 0) && az() < .93) continue; const s = sep * (grupo > .5 ? .74 : grupo > .1 ? 1 : 1.5); if (puestos.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < s * s)) continue;
     const u = az(), t = u < .46 + este * .25 ? 'cip' : u < .76 ? 'len' : 'coi', h = (t === 'cip' ? 6.2 + az() * 3.6 : 4.6 + az() * 2.0) * (.86 + .22 * p); if (tapa(x, z, h)) continue;
     let ag = 0; for (let d = 1.5; d < h * .9; d += 1.3) if (distD(x, z - d)[0] > 0) ag++; if (ag > 1 && az() < .72) continue;      // que no escondan los lagos
     if (distD(x, z)[1] < 1.6) continue; puestos.push([x, z]); tipos[t].push([x, z, h]);
@@ -160,8 +161,8 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
     coche.position.set(p.x, yAuto + .1, p.z); coche.rotation.y = est.rumbo; uAuto.value.set(p.x, p.z, Math.cos(est.rumbo), -Math.sin(est.rumbo));
     const v = (est.meta - est.avance) * 60; coche.rotation.z = lim(v * .01, -.03, .03); autos[cual].children.forEach(o => { if (o.userData.rueda) o.rotation.z -= v * dt * 6 });
     // encuadre: toda la maqueta o cerca del auto
-    const asp = est.w / est.h, k = est.zoom, vert = asp < 1, ancho0 = vert ? 92 : 200, ancho1 = vert ? 62 : 108, ancho = ancho0 + (ancho1 - ancho0) * k, inc = THREE.MathUtils.lerp(66, 54, k) * Math.PI / 180;
-    const tx = THREE.MathUtils.lerp(lim(p.x * .06, -5, 5) - 1, lim(p.x, -LX / 2 + ancho * .36, LX / 2 - ancho * .36), vert ? 1 : k), tz = THREE.MathUtils.lerp(vert ? 2 : 6, lim(p.z, -26, 24), k);
+    const asp = est.w / est.h, k = est.zoom, vert = asp < 1, ancho0 = vert ? 92 : 200, ancho1 = vert ? 62 : 108, ancho = ancho0 + (ancho1 - ancho0) * k, inc = THREE.MathUtils.lerp(63, 53, k) * Math.PI / 180;
+    const tx = THREE.MathUtils.lerp(lim(p.x * .06, -5, 5) - 1, lim(p.x, -LX / 2 + ancho * .36, LX / 2 - ancho * .36), vert ? 1 : k), tz = THREE.MathUtils.lerp(vert ? 2 : 4, lim(p.z, vert ? -4 : -26, 24), k);
     est.foco.lerp(new THREE.Vector3(tx, 0, tz), est.listo ? 1 - Math.exp(-dt * 4) : 1); est.listo = true;
     const dist = ancho / 2 / (Math.tan(cam.fov / 2 * Math.PI / 180) * asp); cam.position.set(est.foco.x, est.foco.y + Math.sin(inc) * dist, est.foco.z + Math.cos(inc) * dist); cam.lookAt(est.foco); cam.updateMatrixWorld();
   };
@@ -170,18 +171,19 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   const rt = new THREE.WebGLRenderTarget(4, 4, { samples: celular ? 2 : 4, type: THREE.HalfFloatType }), FS = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const mF = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: rt.texture }, px: { value: new THREE.Vector2() }, radio: { value: 1 }, foco: { value: .5 }, banda: { value: .2 } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }',
     fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float radio,foco,banda; varying vec2 v; const int N=${celular ? 16 : 40};
-    void main(){ float d=v.y-foco; float r=radio*smoothstep(banda,banda+.40,abs(d))*(d>0.?1.:.86); vec3 c=clamp(texture2D(t,v).rgb,0.,20.);
+    void main(){ float d=v.y-foco; float r=radio*smoothstep(banda,banda+.40,abs(d))*(d>0.?1.:.86); vec3 c=texture2D(t,v).rgb; if(!(c.r<20.&&c.g<20.&&c.b<20.)) c=vec3(.10,.12,.04);
       if(r>.4){ vec3 s=c; float w=1.; float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*6.283*${celular ? '1.' : '.15'};
-        for(int i=0;i<N;i++){ float k=sqrt((float(i)+.5)/float(N)), a=float(i)*2.39996+g; vec3 q=texture2D(t,v+vec2(cos(a),sin(a))*k*r*px).rgb; if(!(q.r<20.)) continue; float l=dot(q,vec3(.3,.6,.1)); float p=1.+smoothstep(.45,1.1,l)*3.2; s+=q*p; w+=p; } c=s/w; }
+        for(int i=0;i<N;i++){ float k=sqrt((float(i)+.5)/float(N)), a=float(i)*2.39996+g; vec3 q=texture2D(t,v+vec2(cos(a),sin(a))*k*r*px).rgb; if(!(q.r<20.&&q.g<20.&&q.b<20.)) continue; q=min(q,vec3(1.6)); float l=dot(q,vec3(.3,.6,.1)); float p=1.+smoothstep(.45,1.1,l)*3.2; s+=q*p; w+=p; } c=s/w; }
       c=clamp(c,0.,20.)*1.20; float L=dot(c,vec3(.3,.59,.11)); c=mix(vec3(L),c,1.0); c=c/(1.+c*.16); c*=vec3(1.05,1.0,.92);                                // tono cálido
       vec2 q=v-.5; c*=1.-smoothstep(.28,.86,length(q*vec2(.95,1.05)))*.42; c=mix(c,c*vec3(.80,.78,.86)+vec3(.012,.010,.012),smoothstep(.30,.0,v.y)*.55);
       c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); c=mix(c,c*c*(3.-2.*c),.16)+vec3(.020,.015,.004); gl_FragColor=vec4(c,1.); }` });
   const esc = new THREE.Scene(); esc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mF));
-  const medir = () => { const w = lienzo.clientWidth || 1, h = lienzo.clientHeight || 1; est.w = w; est.h = h; R.setPixelRatio(dpr); R.setSize(w, h, false); rt.setSize(Math.round(w * dpr), Math.round(h * dpr)); cam.aspect = w / h; cam.updateProjectionMatrix(); mF.uniforms.px.value.set(1 / (w * dpr), 1 / (h * dpr)); mF.uniforms.radio.value = lim(w / 1440, .62, 1.3) * 8.2 * dpr };
+  const medir = () => { const w = lienzo.clientWidth || 1, h = lienzo.clientHeight || 1; est.w = w; est.h = h; R.setPixelRatio(dpr); R.setSize(w, h, false); rt.setSize(Math.round(w * dpr), Math.round(h * dpr)); cam.aspect = w / h; cam.updateProjectionMatrix(); mF.uniforms.px.value.set(1 / (w * dpr), 1 / (h * dpr)); mF.uniforms.radio.value = lim(w / 1440, .62, 1.3) * 6.6 * dpr };
   medir(); new ResizeObserver(() => { medir(); if (quieto) cuadro(.016) }).observe(lienzo);
   const V = new THREE.Vector3(), proy = (x, y, z) => { V.set(x, y, z).project(cam); return [(V.x * .5 + .5) * est.w, (-V.y * .5 + .5) * est.h] };
   let sobre = null, alCuadro = null;
   const cuadro = dt => {
+    dt = Math.max(0, dt);
     reloj.value += quieto ? 0 : dt; ubicar(dt);
     for (const p of pines) { p.objetivo = sobre === p.id ? 1 : 0; p.sube += (p.objetivo - p.sube) * (1 - Math.exp(-dt * 9)); if (!quieto) p.fase += dt * (.62 + (p.chico ? .1 : 0)) * (1 - p.sube); const s = Math.sin(p.fase) * 1.25, frente = 0; p.eje.rotation.y = s * (1 - p.sube) + frente * p.sube; p.g.position.y = piso(p.x, p.z, .5) + p.sube * .9 + (quieto ? 0 : Math.sin(p.fase * 1.7) * .05); p.g.scale.setScalar(p.e * (1 + p.sube * .14)) }
     const yF = proy(est.foco.x, 0, est.foco.z)[1] / est.h; mF.uniforms.foco.value = 1 - THREE.MathUtils.lerp(.55, lim(proy(coche.position.x, coche.position.y, coche.position.z)[1] / est.h, .36, .62), est.zoom); mF.uniforms.banda.value = est.w < est.h ? .16 : .13;
@@ -200,7 +202,7 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
     senalar(id) { sobre = id }, alCuadro(f) { alCuadro = f }, cuadro, saltar() { ubicar(30); ubicar(30) },
     cambiarAuto(k) { cual = k; for (const n in autos) autos[n].visible = n === k }, autoActual: () => cual,
     girarPines(f) { pines.forEach((p, i) => p.fase = f + i * 1.37) },
-    retrato(k, w = 320, h = 200, ang = .62) { const s = new THREE.Scene(); s.environment = E.environment; s.environmentIntensity = .8; const a = auto(k); a.rotation.y = ang; s.add(a); const l = new THREE.DirectionalLight('#ffe6bd', 3); l.position.set(5, 8, 6); s.add(l, new THREE.HemisphereLight('#dfe8f5', '#8d7a58', 1.4)); const c = new THREE.PerspectiveCamera(22, w / h, .1, 60); c.position.set(0, 4.6, 11.6); c.lookAt(0, .62, 0); return lineal(mini(s, c, w, h)) },
+    retrato(k, w = 320, h = 200, ang = .62) { const s = new THREE.Scene(); s.environment = E.environment; s.environmentIntensity = .4; const a = auto(k); a.rotation.y = ang; s.add(a); const l = new THREE.DirectionalLight('#ffe6bd', 2.1); l.position.set(5, 8, 6); s.add(l, new THREE.HemisphereLight('#dfe8f5', '#8d7a58', .8)); const c = new THREE.PerspectiveCamera(15.5, w / h, .1, 60); c.position.set(0, 4.6, 11.6); c.lookAt(0, .62, 0); return lineal(mini(s, c, w, h)) },
     vistaChica(t, w = 200, h = 200) { const p = enRuta(t), c = new THREE.PerspectiveCamera(30, w / h, 5, 500); c.position.set(p.x, 58, p.z + 46); c.lookAt(p.x, 0, p.z); const m = coche.position.clone(), r = coche.rotation.y, a = enRuta(t - .006), b = enRuta(t + .006); coche.position.set(p.x, suaveY(p) + .1, p.z); coche.rotation.y = Math.atan2(-(b.z - a.z), b.x - a.x); const u = uAuto.value.clone(); uAuto.value.set(p.x, p.z, Math.cos(coche.rotation.y), -Math.sin(coche.rotation.y)); const k = lineal(mini(E, c, w, h)); coche.position.copy(m); coche.rotation.y = r; uAuto.value.copy(u); return k },
     calidad(v) { if (v) { dpr = v; medir() } return dpr }
   };

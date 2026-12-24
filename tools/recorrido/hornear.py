@@ -120,10 +120,11 @@ yy, xx = np.mgrid[0:TH, 0:TW].astype(np.float32); X, Z = xx * PX - LX / 2, yy * 
 rx, rz, rr = LX / 2 - 6, LZ / 2 - 5, 16
 qx, qz = np.abs(X) - rx + rr, np.abs(Z) - rz + rr
 caja = -(np.hypot(np.maximum(qx, 0), np.maximum(qz, 0)) + np.minimum(np.maximum(qx, qz), 0) - rr)
-n_co = ruido(260, 6, 9); borde = caja + n_x * 2.6 + n_co * 1.3
+n_co = ruido(260, 6, 9); borde = np.minimum(caja + n_x * 2.6 + n_co * 1.3, np.minimum(LX / 2 - np.abs(X), LZ / 2 - np.abs(Z)) - 1.8 + n_co * .5)
 tierra = borde > 0
 lab, k = nd.label(tierra); tierra = lab == (1 + np.argmax(nd.sum(tierra, lab, range(1, k + 1)))); tierra = nd.binary_fill_holes(tierra)
 s_borde = sdf(tierra)
+agua = np.where(s_borde < 1.8, 0, agua); s_agua = sdf(agua > .5)      # ningún lago toca el canto
 agua_in = tierra & (agua > .5)
 
 # ---------- normales (con los surcos y las orillas talladas)
