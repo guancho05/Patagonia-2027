@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Banco de modelos</title><style>body{margin:0;background:#8d8a4a}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../../vendor/recorrido/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three'; import * as M from './modelos.js';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1600,900);document.body.append(r.domElement);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+const s=new THREE.Scene();s.background=new THREE.Color('#8d8a4a');s.environment=M.entorno(r);s.environmentIntensity=.55;const q=new URLSearchParams(location.search);
+const c=new THREE.PerspectiveCamera(24,16/9,.1,200);const v=(q.get('c')||'9,7,13').split(',').map(Number);c.position.set(...v);c.lookAt(...(q.get('m')||'0,.6,0').split(',').map(Number));
+const l=new THREE.DirectionalLight('#ffe2b4',3.2);l.position.set(8,9,-6);l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-9,right:9,top:9,bottom:-9});s.add(l,new THREE.HemisphereLight('#bcd0e6','#6b5236',1.1));
+const p=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshLambertMaterial({color:'#8d8a4a'}));p.rotation.x=-Math.PI/2;p.receiveShadow=true;s.add(p);
+if(q.get('v')=='auto'){const a=M.auto('cronos'),b=M.auto('basalt');a.position.set(0,0,1.6);b.position.set(0,0,-1.8);const g=+(q.get('g')||0);a.rotation.y=b.rotation.y=g;s.add(a,b)}
+else{const m=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});[M.cipres(3),M.cipres(8),M.copa(4,'lenga'),M.copa(9,'coihue',44),M.piedra(2),M.coiron(3)].forEach((g,i)=>{const o=new THREE.Mesh(g,m);o.position.set(-6+i*2.3,0,1);const e=[4,3.6,3,3.4,.6,1][i];o.scale.setScalar(e);o.castShadow=o.receiveShadow=true;s.add(o)});
+['sma','falkner','traful','angostura','frey','bariloche','cartel'].forEach((k,i)=>{const o=M.pin(k,k=='cartel');o.position.set(-5.4+i*1.8,0,4);o.scale.setScalar(1.6);o.traverse(x=>x.castShadow=true);s.add(o)})}
+r.render(s,c);window.listo=1;
+</script>
