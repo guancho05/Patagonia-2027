@@ -1,7 +1,7 @@
 # fin.py pc|cel : cuadros intermedios, color, bucle corto y video final
 import sys,subprocess,os,cv2,numpy as np
 from concurrent.futures import ProcessPoolExecutor
-k=sys.argv[1];K,CAM,sal,crf,mx=dict(pc=('kp/','cam-pc.json','intro',27,'4200k'),cel=('kc/','cam-cel.json','intro-v',28,'2200k'))[k];T=f'y{k}/';os.makedirs(T,exist_ok=True);R=2/3;N=331;F=8  # ritmo del vuelo, cuadros y fundido
+k=sys.argv[1];K,CAM,sal,crf,mx=dict(pc=('kp/','cam-pc.json','intro',29,'3400k'),cel=('kc/','cam-cel.json','intro-v',28,'2200k'))[k];T=f'y{k}/';os.makedirs(T,exist_ok=True);R=2/3;N=331;F=8  # ritmo del vuelo, cuadros y fundido
 def tanda(i):
     a=[t for t in range(i*8,min(N,i*8+8))]
     if all(os.path.exists(f'{T}{t:04d}.png') for t in a): return

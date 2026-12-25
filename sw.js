@@ -3,7 +3,7 @@
    - Después la página manda "guardar" y se baja RESTO: maqueta 3D, tramos y fotos (retoma donde quedó si se corta).
    - No se guardan los videos de la intro (queda la foto), los mapas de Google ni las fotos de las casas descartadas.
    Las listas las escribe tools/recorrido/listas-sw.py. Para publicar cambios: correrlo y subir VERSION. */
-const VERSION = 'pat27-v16', CACHE = VERSION;
+const VERSION = 'pat27-v17', CACHE = VERSION;
 const BASE = [
   './', 'index.html', '404.html', 'manifest.webmanifest', 'js/datos.js', 'data/mapa.svg', 'img/icono.svg', 'img/icono-192.png', 'img/icono-180.png',
   'mapa/autos.js', 'mapa/coche.js', 'mapa/fuentes/Barlow-800.woff2', 'mapa/fuentes/KronaOne-400.woff2', 'mapa/fuentes/LeagueSpartan-900.woff2',
