@@ -1,3 +1,9 @@
+// Velocidad de un gesto (por segundo) con lo que se movió en los últimos `ms`. La usan el dedo y la rueda para que el auto vaya tan rápido como el gesto.
+export const medidor = (ms = 90) => { let l = []; const v = () => { const t = performance.now(); l = l.filter(q => t - q[1] < ms); return l.reduce((a, q) => a + q[0], 0) / Math.max(l.length ? t - l[0][1] : 0, ms * .6) * 1000 }; return { suma(d) { const t = performance.now(); if (l.length && l[l.length - 1][0] * d < 0) l = []; l.push([d, t]); return v() }, v, cero() { l = [] } } };
+// Avance que pide la rueda, en unidades del mapa, con la velocidad del gesto: fuerte rinde más por cada punto de giro.
+export const ruedaAuto = () => { const m = medidor(130); return e => { const x = (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), v = m.suma(x), g = .06 * (1 + Math.min(2, Math.max(0, Math.abs(v) - 500) / 1300)); return [x * g, v * g] } };
+// Texto de un link que sale de la web, con la flecha dibujada: el caracter de flecha se ve como emoji en iPhone
+export const FLECHA = '<svg class="fle" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.500 9.500 2.500M4 2.500h5.500V8"/></svg>', afuera = t => { const i = t.lastIndexOf(' ') + 1; return `<span>${t.slice(0, i)}<span class="junto">${t.slice(i)}${FLECHA}</span></span>` };
 // Animaciones cortas por tiempo; con «reducir movimiento» quedan casi instantáneas.
 const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const espera = ms => new Promise(r => setTimeout(r, ms)), lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), tramo = (p, a, b) => lim((p - a) / (b - a)), suave = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, sale = t => 1 - (1 - t) ** 3;

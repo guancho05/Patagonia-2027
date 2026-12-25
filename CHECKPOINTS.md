@@ -103,3 +103,5 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-12-24 | `checkpoint/46-antes-auto-e-intro` | Antes de rehacer el movimiento del auto en el mapa, el terreno de los bordes, los tramos en 3D y el inicio. |
 | 2026-12-24 | `checkpoint/47-mapa-y-tramos-listo` | Mapa más grande y sin mar, auto siempre sobre la línea, fotos reales del Falkner y tramos en 3D con relieve, altura y nombres. Inicio todavía con la película anterior. |
 | 2026-12-25 | `checkpoint/48-inicio-ruta40-listo` | Película nueva del inicio (RN40 y lago Villarino) en PC y celular, y copia sin señal corregida (versión 18). |
+| 2026-12-25 | `checkpoint/49-antes-iphone` | Antes de los arreglos vistos en el iPhone. |
+| 2026-12-25 | `checkpoint/50-iphone-listo` | Mapa y Menú en todas las pantallas, fotos a pantalla completa, auto que acompaña la velocidad del gesto, flechas dibujadas, créditos simples, inicio con acercamiento de respaldo y recarga desde el inicio (versión 19). |

@@ -5,6 +5,8 @@ import { crearOrilla } from './orilla.js';
 import { sonido } from './sonido.js';
 import { animar, espera } from './util.js';
 import { crearSecciones, SECC, ALIAS } from './secciones.js';
+import './visor.js';
+import { crearGuia } from './guia.js';
 import { DATO, DESTINOS, RECORRIDO } from './datos.js';
 const $ = i => document.getElementById(i), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, Q = new URLSearchParams(location.search), foto = Q.has('foto'), PAPEL = [244, 237, 213], PAPEL2 = [235, 229, 208];
 { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), d = x.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 150; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255 } x.putImageData(d, 0, 0); $('grano').style.background = `url(${c.toDataURL()}) 0 0/170px` }
@@ -21,8 +23,11 @@ const pintaSonido = on => document.querySelectorAll('.sonido').forEach(b => { b.
 const frente = crearOrilla($('frente'), { src: 'viaje/datos/costa-angostura.webp', color: PAPEL, foco: [.55, .55] });
 const tapar = (ms = 900) => frente.listo.then(() => animar(ms, k => frente.poner(k), t => t)), destapar = (ms = 900) => animar(ms, k => frente.poner(k, 1), t => t);
 
+// al recargar se vuelve a la imagen del inicio. Un link abierto por primera vez (#gastos, #bariloche) va directo a su pantalla
+function alInicio() { if (new URLSearchParams(location.search).has('foto') || performance.getEntriesByType('navigation')[0]?.type !== 'reload') return false; history.replaceState(null, '', location.pathname + location.search); return true }
+
 // --- mapa: se descarga y se compila mientras se ve la intro
-const lCarga = lineaRuta($('lCarga'), R, { paradas: ['sma', 'bariloche'] }), destinoDe = location.hash.slice(1).split('/'); let real = 0, visto = 0, mapa = null; $('sabe').innerHTML = DATO.join(' <br>');
+const lCarga = lineaRuta($('lCarga'), R, { paradas: ['sma', 'bariloche'] }), destinoDe = (alInicio() ? '' : location.hash.slice(1)).split('/'); let real = 0, visto = 0, mapa = null; $('sabe').innerHTML = DATO.join(' <br>');
 const directo = destinoDe[0] !== '' || foto; if (directo) $('intro').remove(); else $('intro').classList.add('ab'); const alPlan = !!(SECC[destinoDe[0]] || ALIAS[destinoDe[0]]); if (!alPlan) $('carga').classList.add('ab', 'entraC');
 // si se entra directo al plan, el 3D no se baja hasta que haga falta
 let pedirMapa; const hace3D = new Promise(r => pedirMapa = r); if (!alPlan) pedirMapa();
@@ -48,21 +53,21 @@ const asfalto = (() => {
   b.putImageData(d, 0, 0); let vivo = 0, f = 0, sinRaya = 0; const pinta = () => { x.clearRect(0, 0, W, H); x.drawImage(base, 0, 0); if (sinRaya) return; for (let i = 0; i < 5; i++) { const z = k => { const q = lim01(k); return hz + 12 + Math.pow(q, 1.9) * (H - hz - 30) }, t = ((i + f) % 5) / 4.2, y0 = z(t), y1 = z(t + .115), an = y => 11 + (y - hz) * .115; if (t > .9) continue; x.globalAlpha = lim01(t * 9) * lim01((.92 - t) * 3.4); x.fillStyle = '#f1cf7c'; x.beginPath(); x.moveTo(W / 2 - an(y0), y0); x.lineTo(W / 2 + an(y0), y0); x.lineTo(W / 2 + an(y1), y1); x.lineTo(W / 2 - an(y1), y1); x.fill() } x.globalAlpha = 1 };
   return { andar(pie) { sinRaya = pie; vivo = 1; let a = performance.now(); const paso = t => { f = (f + (quieto || foto ? 0 : (t - a) / 340)) % 5; a = t; pinta(); vivo && !quieto && !foto && requestAnimationFrame(paso) }; f = .35; pinta(); requestAnimationFrame(paso) }, parar() { vivo = 0 } };
 })();
-export async function transicion(k, cambiar) {
+export async function transicion(k, cambiar, corta) {   // corta: desde el menú, para llegar rápido
   if (ocupada) return; ocupada = true; const i = RECORRIDO.indexOf(k), d = DESTINOS[k], T = $('trans'), de = actual ? av(actual) : i ? av(RECORRIDO[i - 1]) : 0, a = av(k); pedirMapa(); if (mapa) retratoAtras(d.aPie); else { $('autoAtras').width = 1; cargaMapa.then(() => retratoAtras(d.aPie)) } asfalto.andar(d.aPie); $('tNum').textContent = i + 1; $('tNom').textContent = d.completo || d.nombre.join(' '); lTrans.poner(de); T.classList.remove('viva', 'chau');
-  await espera(quieto ? 0 : 420); await tapar(900); mapa?.pausar(); T.classList.add('ab'); frente.poner(0); void T.offsetWidth; T.classList.add('viva'); const t0 = performance.now(), listo = cambiar(); await espera(quieto ? 0 : 300); await Promise.all([listo, animar(1500, f => lTrans.poner(de + (a - de) * f))]); await espera(quieto ? 200 : Math.max(250, 2300 - (performance.now() - t0)));
-  T.classList.add('chau'); await espera(quieto ? 0 : 300); frente.poner(0, 1); T.classList.remove('ab', 'viva', 'chau'); asfalto.parar(); actual = k; await destapar(950); ocupada = false;
+  await espera(quieto || corta ? 0 : 420); await tapar(corta ? 600 : 900); mapa?.pausar(); T.classList.add('ab'); frente.poner(0); void T.offsetWidth; T.classList.add('viva'); const t0 = performance.now(), listo = cambiar(); await espera(quieto ? 0 : 300); await Promise.all([listo, animar(corta ? 700 : 1500, f => lTrans.poner(de + (a - de) * f))]); await espera(quieto ? 200 : Math.max(corta ? 0 : 250, (corta ? 900 : 2300) - (performance.now() - t0)));
+  T.classList.add('chau'); await espera(quieto ? 0 : 300); frente.poner(0, 1); T.classList.remove('ab', 'viva', 'chau'); asfalto.parar(); actual = k; await destapar(corta ? 650 : 950); ocupada = false;
 }
-async function irA(k, sub) {
+async function irA(k, corta) {
   const m = await barraLista; if (!m) return avisar('No se pudo abrir el destino'); D ||= m.crearDestino({ raiz: $('destino'), R, conseguir, contar, volver, ir, abrirMini, quieto, foto }); if (ocupada) return;
-  await transicion(k, async () => { await D.preparar(k); $('destino').classList.add('ab'); pantalla = 'destino' }); poner('#' + HASH[k]); D.entrar();
+  await transicion(k, async () => { dejarMini(); await D.preparar(k); $('destino').classList.add('ab'); pantalla = 'destino' }, corta === true); poner('#' + HASH[k]); D.entrar();
 }
 const HASH = { sma: 'san-martin', falkner: 'lago-falkner', traful: 'villa-traful', angostura: 'la-angostura', frey: 'refugio-frey', bariloche: 'bariloche' }, deHash = h => Object.keys(HASH).find(k => HASH[k] === h), poner = h => { if (location.hash !== h) history.replaceState(null, '', h) };
 async function volver(k = actual) {   // del destino al mapa
-  if (ocupada) return; ocupada = true; await tapar(800); D?.salir(); $('destino').classList.remove('ab'); pedirMapa(); await cargaMapa; mapa?.seguir(); if (mapa && k) { mapa.M.saltar(mapa.M.cerca(k === 'frey' ? 'catedral' : k)); } pantalla = 'mapa'; poner('#mapa'); await espera(80); frente.poner(0, 1); await destapar(900); ocupada = false;
+  if (ocupada) return; ocupada = true; await tapar(700); dejarMini(); D?.salir(); $('destino').classList.remove('ab'); pedirMapa(); await cargaMapa; mapa?.seguir(); if (mapa && k) { mapa.M.saltar(mapa.M.cerca(k === 'frey' ? 'catedral' : k)); } pantalla = 'mapa'; poner('#mapa'); await espera(80); frente.poner(0, 1); await destapar(900); ocupada = false;
 }
 async function ir(k) { if (DESTINOS[k]?.listo) return irA(k); await volver(k); avisar(`La pantalla de ${DESTINOS[k].corto} todavía no está hecha`) }
-let mini = null, miniDe = ''; async function abrirMini(k) {
+let mini = null, miniDe = ''; const dejarMini = () => { if (pantalla !== 'mini') return; mini?.salir(); $('mini3d').classList.remove('ab') }; async function abrirMini(k) {
   if (ocupada) return; ocupada = true; await tapar(800); D?.pausar(); $('mini3d').classList.add('ab'); $('mini3d').querySelector('#miniCarga') || $('mini3d').insertAdjacentHTML('afterbegin', '<p id="miniCarga">Armando el tramo</p>'); $('miniCarga').hidden = false; frente.poner(0, 1);
   try { const m = await import('./miniatura.js'); const id = k + (DESTINOS[k].aPie ? '' : mapa?.M.autoActual()); if (miniDe !== id) { mini?.cerrar(); mini = null; miniDe = '' } if (!mini) $('miniCarga').hidden = false; mini ||= await m.crearMiniatura({ raiz: $('mini3d'), k, auto: mapa?.M.autoActual() || 'cronos', cerrar: cerrarMini, quieto, foto, dpr: +Q.get('dpr') || 0 }); miniDe = id } catch (e) { console.warn(e); await tapar(400); $('mini3d').classList.remove('ab'); D?.seguir(); frente.poner(0, 1); await destapar(700); ocupada = false; return avisar('Este equipo no puede mostrar el 3D') } mini.entrar(); $('miniCarga').hidden = true; pantalla = 'mini'; poner('#' + HASH[k] + '/3d'); await destapar(900); ocupada = false;
 }
@@ -72,12 +77,16 @@ async function cerrarMini() { if (ocupada) return; ocupada = true; await tapar(7
 function abrirDestinos() { const p = $('destinos'); barraLista.then(m => { m.listaDestinos(p.querySelector('.fichas'), { parches, ir: k => { cerrarDestinos(1); DESTINOS[k].listo ? irA(k) : pantalla === 'mapa' ? mapa?.entrar(k) : ir(k) } }); p.classList.add('ab', 'viva'); p.querySelector('.cerrar').focus() }) }
 function cerrarDestinos(va) { if (va !== 1 && pantalla === 'carga' && !S.abierta) S.abrir('dias'); $('destinos').classList.remove('viva'); setTimeout(() => $('destinos').classList.remove('ab'), 420) }
 $('bDestinos').onclick = () => $('destinos').classList.contains('viva') ? cerrarDestinos() : abrirDestinos(); $('destinos').querySelector('.cerrar').onclick = cerrarDestinos; document.querySelector('.barra .contador').onclick = abrirDestinos; addEventListener('keydown', e => { if (e.key === 'Escape' && $('destinos').classList.contains('viva')) cerrarDestinos() });
-const alMapa = e => { e.preventDefault(); if (S.abierta) { const p = pantalla; S.cerrar(); if (p === 'carga' || p === 'mapa') return } if (pantalla === 'destino') volver(); else if (pantalla === 'mini') cerrarMini().then(() => volver()); else mapa?.verTodo() }; document.querySelector('.marca').onclick = $('verTodo').onclick = alMapa;
+const alMapa = e => { e.preventDefault(); if ($('destinos').classList.contains('viva')) { cerrarDestinos(1); if (pantalla === 'mapa' && !S.abierta) return } if (S.abierta) { const p = pantalla; S.cerrar(); if (p === 'carga' || p === 'mapa') return } if (pantalla === 'destino') volver(); else if (pantalla === 'mini') volver(); else mapa?.verTodo() }; document.querySelector('.marca').onclick = $('verTodo').onclick = alMapa;
+
+// salta a un destino desde cualquier pantalla
+async function saltarA(k) { S.cerrar(true); if ($('destinos').classList.contains('viva')) cerrarDestinos(1); if (actual === k && pantalla === 'mini') return cerrarMini(); if (actual === k && pantalla === 'destino') { D?.rollo?.scrollTo({ top: 0 }); return poner('#' + HASH[k]) } irA(k, true) }
+crearGuia({ marco: document.querySelector('.marco'), alMapa, irDestino: saltarA, irPlan: k => { if ($('destinos').classList.contains('viva')) cerrarDestinos(1); S.abrir(k) }, donde: () => [pantalla === 'destino' || pantalla === 'mini' ? actual : '', S.abierta || ''] });
 
 // --- el plan en texto: se abre al instante, aunque el mapa 3D todavía se esté bajando
-const S = crearSecciones({ raiz: $('secc'), irDestino: async k => { S.cerrar(true); if (pantalla === 'mini') await cerrarMini(); if (pantalla === 'destino' && actual === k) return poner('#' + HASH[k]); irA(k) }, alCerrar: () => { if (pantalla === 'carga') trasPlan(); else poner(pantalla === 'mapa' ? '#mapa' : '#' + HASH[actual] + (pantalla === 'mini' ? '/3d' : '')) } });
+const S = crearSecciones({ raiz: $('secc'), irDestino: saltarA, alCerrar: () => { if (pantalla === 'carga') trasPlan(); else poner(pantalla === 'mapa' ? '#mapa' : '#' + HASH[actual] + (pantalla === 'mini' ? '/3d' : '')) } });
 let tras = null; const trasPlan = () => tras ||= (async () => { pedirMapa(); poner('#mapa'); $('carga').classList.add('ab', 'entraC'); await terminarCarga(); await abrirMapa() })();
-document.querySelectorAll('.lista a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); $('viaje').classList.remove('ab'); $('bViaje').setAttribute('aria-expanded', false); $('panel').classList.remove('ab'); $('menu').setAttribute('aria-expanded', false); if ($('destinos').classList.contains('viva')) cerrarDestinos(); S.abrir(a.hash.slice(1)) }));
+document.querySelectorAll('.lista a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); $('viaje').classList.remove('ab'); $('bViaje').setAttribute('aria-expanded', false); if ($('destinos').classList.contains('viva')) cerrarDestinos(); S.abrir(a.hash.slice(1)) }));
 $('autos').addEventListener('click', e => { if (e.target.closest('a')) { e.preventDefault(); S.abrir('autos') } }); $('bDestinos').addEventListener('click', () => S.cerrar(true)); document.querySelector('.barra .contador').addEventListener('click', () => S.cerrar(true));
 addEventListener('hashchange', () => { const k = location.hash.slice(1); if (SECC[k] || ALIAS[k]) S.abrir(k) });
 

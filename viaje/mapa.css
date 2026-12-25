@@ -29,7 +29,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .despliega{position:relative;display:flex}.lista{position:absolute;top:100%;left:0;min-width:100%;background:var(--papel);display:grid;border-radius:0 0 12px 12px;overflow:hidden;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .35s var(--iyv),visibility 0s .35s}
 .lista.ab{clip-path:inset(0);visibility:visible;transition:clip-path .35s var(--iyv)}
 .lista a{padding:13px 18px;text-decoration:none;border-top:1px solid #ddd3b8}.lista a:hover{background:var(--claro)}
-#menu{display:none}
 /* piezas sobre el mapa */
 .ayuda{position:absolute;left:20px;bottom:54px;width:270px;min-height:88px;background:var(--papel);border-radius:12px;display:flex;gap:15px;padding:6px;align-items:center;z-index:8;transition:transform .5s var(--entra),opacity .3s .2s,visibility 0s .5s}.ayuda.ya{transform:translateY(40px);opacity:0;visibility:hidden}
 .ayuda canvas{filter:contrast(1.14) saturate(1.12);width:76px;height:76px;border-radius:9px;flex:none;background:var(--oscuro)}
@@ -68,10 +67,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 @media(max-width:760px){
  :root{--barra:56px}.marca{padding:0 14px;font-size:17px}.marca b{font-size:16px;margin-left:7px;padding-left:8px}
  .contador{gap:9px;padding:0 11px;font-size:9.5px}.contador b{font-size:25px}
- #menu{display:grid;place-items:center;width:52px;border-left:1px solid #ddd3b8}#menu svg{width:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
- .celdas{display:contents}.panel{position:absolute;top:100%;left:0;right:0;background:var(--papel);display:grid;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .4s var(--iyv),visibility 0s .4s;border-radius:0 0 14px 14px}.panel.ab{clip-path:inset(0);visibility:visible;transition:clip-path .4s var(--iyv)}
- .panel .celda{min-height:52px;border-left:0;border-top:1px solid #ddd3b8}.despliega{display:block}.despliega>button{display:none}.lista{position:static;clip-path:none;visibility:inherit;grid-template-columns:1fr 1fr;border-radius:0 0 14px 14px;transition:none}.lista a{min-height:48px}
- .contador{margin-left:auto;order:1}#menu{order:2}
+ .celdas{display:none}
+ .contador{margin-left:auto}
  .ayuda{left:12px;bottom:78px;width:238px;min-height:74px;gap:11px}.ayuda canvas{width:62px;height:62px}.mini::after{width:36px}.nombre{font-size:11px;padding:5px 7px 4px}.ayuda h2{font-size:15px;margin-bottom:3px}.ayuda p{font-size:12px}
  .cambiar{right:12px;bottom:14px}.autos{width:min(340px,calc(100vw - 24px))}.sonido{left:8px;bottom:18px}
  .toques button{cursor:pointer}

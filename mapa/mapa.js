@@ -42,7 +42,7 @@ export const materialSalida = (t, celular) => new THREE.ShaderMaterial({ depthTe
       vec2 q=v-.5; c*=1.-smoothstep(.28,.86,length(q*vec2(.95,1.05)))*.42; c=mix(c,c*vec3(.80,.78,.86)+vec3(.012,.010,.012),smoothstep(.30,.0,v.y)*.55);
       c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); c=mix(c,c*c*(3.-2.*c),.16)+vec3(.020,.015,.004); gl_FragColor=vec4(c,1.); }` });
 // resorte con amortiguación crítica, resuelto exacto: no depende de los cuadros por segundo
-export const resorte = w => { let x = null, v = 0; return (meta, dt) => { if (x === null || dt > .5) { x = meta; v = 0; return x } const d = x - meta, k = Math.exp(-w * dt), t = (v + w * d) * dt; x = meta + (d + t) * k; v = (v - w * t) * k; return x } };
+export const resorte = w0 => { let x = null, v = 0; return (meta, dt, w = w0) => { if (x === null || dt > .5) { x = meta; v = 0; return x } const d = x - meta, k = Math.exp(-w * dt), t = (v + w * d) * dt; x = meta + (d + t) * k; v = (v - w * t) * k; return x } };
 
 export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = () => { }, celular = false, quieto = false, calidad }) {
   const R = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, powerPreference: 'high-performance', stencil: false });
@@ -175,16 +175,16 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   // ---------- cámara y avance
   const e0 = andar.est, est = { get avance() { return e0.t }, get meta() { return andar.meta }, zoom: celular ? 1 : 0, zoomMeta: celular ? 1 : 0, w: 1, h: 1, foco: new THREE.Vector3(), auto: e0 };
   const enRuta = t => { const f = lim(t, 0, 1) * NR, i = Math.min(NR - 1, f | 0); return ruta3[i].clone().lerp(ruta3[i + 1], f - i) };
-  const rX = resorte(4.6), rZ = resorte(4.6), rK = resorte(2.4), rAx = resorte(3.2), rAz = resorte(3.2);
+  const rX = resorte(4.6), rZ = resorte(4.6), rK = resorte(2.4), rAx = resorte(3.2), rAz = resorte(3.2), rV = resorte(2.6);
   const pisar = e => { const A = apoyar(e, altoS, TA), a = autos[cual], cj = a.userData.caja; coche.position.set(e.x, A.y + .03, e.z); coche.rotation.set(-A.rolido, -e.rumbo, A.cabeceo); cj.rotation.set(-e.rolido, 0, e.cabeceo); cj.position.y = -Math.abs(e.cabeceo) * .3; for (const r of a.children) if (r.userData.rueda) { const i = (r.userData.delantera ? 0 : 2) + (r.userData.lado > 0 ? 0 : 1); r.position.y = r.userData.radio + A.susp[i] / (2.45 * TA); r.rotation.y = r.userData.delantera ? -e.doblar : 0; r.rotation.z = -e.dist / (r.userData.radio * 2.45 * TA) } uAuto.value.set(e.x, e.z, Math.cos(e.rumbo), Math.sin(e.rumbo)) };
   const ubicar = dt => {
     const e = andar.mover(dt); pisar(e); if (!quieto && dt < .5) polvo(dt, e);
     est.zoom = rK(est.zoomMeta, dt);
     // encuadre: toda la maqueta o cerca del auto. Mira un poco hacia adelante y acompaña con un leve retraso
-    const asp = est.w / est.h, k = est.zoom, vert = asp < 1, ancho0 = vert ? 62 : 250, ancho1 = vert ? 44 : 104, ancho = ancho0 + (ancho1 - ancho0) * k, inc = THREE.MathUtils.lerp(vert ? 64 : 63, vert ? 60 : 53, k) * Math.PI / 180;
+    const asp = est.w / est.h, k = est.zoom, vert = asp < 1, ancho0 = vert ? 62 : 250, ancho1 = vert ? 44 : 104, prisa = rV(suave(45, 190, e.v), dt), ancho = (ancho0 + (ancho1 - ancho0) * k) * (1 + prisa * (vert ? .55 : .32)), sigue = Math.max(4.6, e.v * (vert ? .34 : .2)), inc = THREE.MathUtils.lerp(vert ? 64 : 63, vert ? 60 : 53, k) * Math.PI / 180;
     const ax = rAx(lim(e.v * .30, 0, 9) * Math.cos(e.rumbo), dt), az = rAz(lim(e.v * .30, 0, 9) * Math.sin(e.rumbo), dt), px = e.x + ax, pz = e.z + az, alto2 = ancho / asp / Math.sin(inc) / 2;
     const tx = THREE.MathUtils.lerp(lim(px * .06, -5, 5) - 1, lim(px, -LX / 2 + ancho * .36, LX / 2 - ancho * .36), vert ? 1 : k), tz = vert ? lim(pz, Math.min(-2, -50 + alto2 * .92), Math.max(-2, 44 - alto2 * .74)) : THREE.MathUtils.lerp(4, lim(pz, -26, 24), k);
-    est.foco.set(rX(tx, dt), 0, rZ(tz, dt));
+    est.foco.set(rX(tx, dt, sigue), 0, rZ(tz, dt, sigue));   // más rápido: la cámara se aleja y no se queda atrás
     const dist = ancho / 2 / (Math.tan(cam.fov / 2 * Math.PI / 180) * asp); cam.position.set(est.foco.x, est.foco.y + Math.sin(inc) * dist, est.foco.z + Math.cos(inc) * dist); cam.lookAt(est.foco); cam.updateMatrixWorld();
   };
 
@@ -211,7 +211,7 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   const lineal = k => { const x = k.getContext('2d'), d = x.getImageData(0, 0, k.width, k.height); for (let i = 0; i < d.data.length; i += 4) for (let c = 0; c < 3; c++) { const v = d.data[i + c] / 255; d.data[i + c] = 255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055) } x.putImageData(d, 0, 0); return k };
   return {
     pines, est, D, renderer: R, cerca, andar, proy, alto,
-    avanzar(d) { andar.arrastrar(d); if (est.zoomMeta < .6) est.zoomMeta = 1 }, soltar() { andar.soltar() }, ir(t) { return andar.ir(t) }, acercar(z) { est.zoomMeta = lim(z, 0, 1) },
+    avanzar(d, v) { andar.arrastrar(d, v); if (est.zoomMeta < .6) est.zoomMeta = 1 }, soltar(v) { andar.soltar(v) }, ir(t) { return andar.ir(t) }, acercar(z) { est.zoomMeta = lim(z, 0, 1) },
     kmPorPixel() { return (est.w < est.h ? 44 : THREE.MathUtils.lerp(250, 104, est.zoom)) / est.w },
     senalar(id) { sobre = id }, alCuadro(f) { alCuadro = f }, cuadro, saltar(t = andar.meta, hacia) { andar.poner(t, hacia); ubicar(1); ubicar(1) },
     cambiarAuto(k) { cual = k; for (const n in autos) autos[n].visible = n === k }, autoActual: () => cual,

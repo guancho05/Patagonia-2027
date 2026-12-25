@@ -15,8 +15,16 @@ export function crearIntro(raiz, R, quieto) {
   };
   const v = $('video'); let t0;
   document.fonts.ready.then(() => { dibujar(); requestAnimationFrame(() => raiz.classList.add('viva')) }); let tr; addEventListener('resize', () => { clearTimeout(tr); tr = setTimeout(dibujar, 80) });
-  if (quieto || navigator.connection?.saveData) v.remove(); else { v.src = `viaje/pelicula/intro${chico() ? '-v' : ''}.mp4`; v.play?.().catch(() => { }) }
-  return { salir() { raiz.classList.add('fuera') }, quitar() { v.pause?.(); v.removeAttribute('src'); v.load?.(); raiz.remove() } };
+  // la foto se acerca despacio de fondo; la película aparece encima recién cuando está andando de verdad (iPhone la frena en modo de bajo consumo)
+  const F = new AbortController(), oir = (o, n) => o.addEventListener(n, dale, { signal: F.signal, passive: true });
+  function dale() { if (document.hidden || !v.paused || !v.isConnected) return; v.muted = true; v.play()?.catch(() => { }) }
+  if (quieto || navigator.connection?.saveData) v.remove(); else {
+    v.muted = v.defaultMuted = v.playsInline = true; for (const a of ['muted', 'playsinline', 'webkit-playsinline']) v.setAttribute(a, '');
+    v.addEventListener('timeupdate', () => { if (v.currentTime > .05 && !v.paused) raiz.classList.add('anda') }); v.addEventListener('pause', () => setTimeout(dale, 300), { signal: F.signal });
+    for (const n of ['loadeddata', 'canplay', 'canplaythrough']) oir(v, n); oir(document, 'visibilitychange'); oir(window, 'pageshow'); oir(window, 'focus'); for (const n of ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown']) oir(window, n);
+    v.src = `viaje/pelicula/intro${chico() ? '-v' : ''}.mp4`; v.load(); dale();
+  }
+  return { salir() { raiz.classList.add('fuera') }, quitar() { F.abort(); v.pause?.(); v.removeAttribute('src'); v.load?.(); raiz.remove() } };
 }
 // Línea de la ruta con las paradas: la usan la carga y la transición. poner(0 a 1) dibuja el avance.
 export function lineaRuta(svg, R0, { paradas = [], nombres = {}, margen = 14, extra = 0 } = {}) {
