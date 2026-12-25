@@ -455,3 +455,8 @@ Pedidos de Juan: el auto se salía del camino, poca maniobra, un mar que no exis
 - **Inicio:** película generada en 3D (no es una filmación) del tramo real de la RN40 junto al lago Villarino. Dura 13,5 s y vuelve a empezar con un fundido de un tercio de segundo. PC: 1920 × 1080, 6,1 MB. Celular: 720 × 1280, 3,6 MB. Vista en el preview en 1440 y 390 px el 25/12. Cómo se hace: `tools/recorrido/LEEME.md`.
 - **Sin señal:** las versiones 14 a 17 no guardaban el terreno lejano del mapa ni el relieve de los tramos, así que sin conexión no abrían el mapa, los destinos ni el 3D. Corregido en la 18: `listas-sw.py` ahora toma todos los archivos de esas carpetas. Probado sin red. El inicio muestra la foto en lugar del video.
 - **Sin medir:** los cuadros por segundo en un celular real (acá no hay placa de video).
+
+## Etapa 50: arreglos del iPhone y película andina (25/12)
+
+- **Subido en la versión 19 (`checkpoint/50-iphone-listo`):** créditos de fotos simples, flechas dibujadas, fotos a pantalla completa (`viaje/visor.js`), auto que acompaña la velocidad del gesto, botones Mapa y Menú en todas las pantallas (`viaje/guia.js`), sin carteles colgados al salir del 3D, recarga desde el inicio, y video con reintentos y foto con acercamiento lento de respaldo.
+- **Película nueva del inicio, en proceso:** cámara a 14–15 m, cordillera con roca y nieve, bosque andino, lago frío, luz de tarde, dos autos blancos, viento y polvo. Cuadros de prueba comparados con fotos reales de la Ruta de los 7 Lagos y enviados a Juan. Falta terminar el render, armar los videos, instalarlos en `viaje/pelicula/` y publicar la versión 20. Pasos en `tools/recorrido/LEEME.md`.

@@ -15,14 +15,17 @@ Créditos: Copernicus DEM GLO-30 (ESA/Airbus) · © colaboradores de OpenStreetM
 
 `python3 tools/recorrido/relieve.py CARPETA_GEO viaje/datos`, después de `tramos.py`. Escribe `rel-mini-*.png` (metros, 16 bits en rojo y verde) y `puntos.json` (nombre, tipo, posición y altura). La lista de lugares está arriba del script; los que no encuentra en OpenStreetMap los avisa.
 
-## Película del inicio (ruta 40 junto al lago Villarino)
+## Película del inicio (ruta 40, bosque andino y cordillera)
 
-En `tools/recorrido/pelicula/`, con Blender como módulo de Python (`pip install bpy`), en una carpeta de trabajo `r40/` con `../ph/` al lado para los modelos:
+Es una escena generada, no una filmación. Parte del relieve y la traza reales de la RN40 (km 21–22 del tramo bajado), con licencias: más curvas, nieve y picos de roca en las cumbres, y plantas modeladas.
+
+En `tools/recorrido/pelicula/`, con Blender como módulo de Python (`pip install bpy`, Python 3.13), en una carpeta de trabajo:
 1. `geo.py` (ruta y agua de OpenStreetMap), `dem.py` (relieve y bosque), `ruta.py` (une la RN40).
-2. `modelos.py` desde la carpeta de arriba: árboles, texturas y cielo de Poly Haven (CC0).
-3. `campo.py 23.6`: arma el terreno alrededor del km 23,6 del tramo bajado. `camara.py`: el vuelo para PC y para celular.
-4. `escena.py kp/ 1920 1080 12 cam-pc.json 0 221 5` y `escena.py kc/ 720 1280 12 cam-cel.json 0 221 5`: un cuadro cada cinco, con profundidad (≈2 min cada uno en 4 núcleos).
-5. `fin.py pc` y `fin.py cel`: calculan los cuadros intermedios con esa profundidad (`entre.py`), corrigen el color (`color.txt`), unen el final con el principio y comprimen.
+2. `campo.py`: terreno en cuatro niveles de detalle y lugar de cada planta (`campo.npz`). `camara.py`: vuelo a 14–15 m para PC y celular, sol y autos.
+3. `autos.cjs`: exporta los dos autos del sitio (`cronos.glb`, `basalt.glb`). Necesita `web/GLTFExporter.js` de three.js al lado y el repo servido en el puerto 8123.
+4. `plantas.py`: coihue, lenga, ciprés, notro, lupino, coirón, arbustos, troncos secos y piedras. Lo usa la escena.
+5. `escena.py kc/ 720 1280 16 cam-cel.json 0 312 1` y `escena.py kp/ 1600 900 18 cam-pc.json 0 312 1`: todos los cuadros (≈47 y ≈78 s cada uno en 4 núcleos). Si se corta, sigue desde donde quedó. Las texturas de suelo son de Poly Haven (CC0), en `../ph/`.
+6. `fin.py cel` y `fin.py pc`: color y grano (`color.txt`), empalme del final con el principio y compresión.
 
 ## Medir el movimiento del auto
 
