@@ -2,14 +2,14 @@
 
 Web del viaje de 8 amigos a la Patagonia: 27/12/2026 → 10/01/2027 (Buenos Aires, San Martín de los Andes, Lago Falkner, Villa Traful, Villa La Angostura, Refugio Frey, Bariloche y, opcional, el Refugio Otto Meiling en el Tronador). La usan los 8 desde el celular para ver el plan, también sin señal.
 
-## Cómo está hoy (24/12/2026, rama `recorrido-3d`; `main` sigue con la web anterior)
+## Cómo está hoy (25/12/2026, rama `recorrido-3d`; `main` sigue con la web anterior)
 - Sitio estático sin paso de build:
   - `index.html`: intro, carga, mapa 3D, transición, destino, tramo en 3D y secciones del plan (marcado mínimo; lo dibuja `viaje/`).
   - `js/datos.js`: **único lugar con los datos del viaje** (`VIAJE`, `DAYS`, `BASES`, `LEGS`, `QP`, `STAY`, `OTHER`, `CITIES`, `CONF`, `AUTOS`, `PERMISO_PESCA`, `A_CARGAR`, `PZ`, `SPOTS`, `GUIDES`). Los km y tiempos salen siempre de `LEGS`; los textos de `DAYS` tienen que coincidir. Al cambiar el plan, actualizar `VIAJE.actualizado`.
-  - `viaje/`: `viaje.js` (conecta las pantallas, links `#…`, sin conexión), `mapa-ui.js`, `intro.js`, `destino.js` (plantilla de destino), `datos.js` (textos y color de cada destino, y fotos de actividades: `FOTO_ACT`, `COLLA`, `CARPA`), `miniatura.js` + `tramos.js` + `piezas.js` + `caminante.js` (tramo en 3D), `secciones.js` (Días, Mapa plano, Casas, Autos, Gastos, Pesca; no necesita 3D), `plano.js`, `orilla.js` (borde de costa), CSS, `datos/`, `fotos/`, `pelicula/`.
+  - `viaje/`: `viaje.js` (conecta las pantallas, links `#…`, sin conexión), `mapa-ui.js`, `intro.js`, `destino.js` (plantilla de destino), `datos.js` (textos y color de cada destino, y fotos de actividades: `FOTO_ACT`, `COLLA`, `CARPA`), `miniatura.js` + `tramos.js` + `piezas.js` + `caminante.js` (tramo en 3D, con relieve `datos/rel-mini-*.png` y nombres `datos/puntos.json`), `secciones.js` (Días, Mapa plano, Casas, Autos, Gastos, Pesca; no necesita 3D), `plano.js`, `orilla.js` (borde de costa), CSS, `datos/`, `fotos/`, `pelicula/` (video del inicio: RN40 y lago Villarino).
   - `mapa/`: maqueta 3D (`mapa.js`), autos (`autos.js`), movimiento (`coche.js`), pinos e íconos (`modelos.js`), `datos/`, `fotos/`, `fuentes/`.
   - `vendor/recorrido/`: three.js. `data/mapa.svg`: mapa plano.
-  - `sw.js`: guarda la web completa en el teléfono (≈11 MB) después de abrirla una vez. Sus listas las escribe `python3 tools/recorrido/listas-sw.py`. **Al publicar cambios: correrlo y subir `VERSION`.**
+  - `sw.js`: guarda la web completa en el teléfono (≈15 MB) después de abrirla una vez. Sus listas las escribe `python3 tools/recorrido/listas-sw.py`. **Al publicar cambios: correrlo y subir `VERSION`.**
 - Links: `#mapa`, `#destinos`, `#san-martin`, `#lago-falkner`, `#villa-traful`, `#la-angostura`, `#refugio-frey`, `#bariloche` (y `/3d`), `#dias` (o `#itinerario`), `#plano`, `#casas`, `#autos`, `#gastos`, `#pesca`. Los del plan abren al instante y no bajan el 3D. Durante el viaje, Días abre en la fecha de hoy.
 - Sin WebGL2 o con `prefers-reduced-motion` todo se puede usar igual.
 - Ya no se usan (quedan hasta que Juan apruebe borrarlos): `js/app.js`, `js/hero.js`, `css/estilos.css`, `vendor/three.module.min.js`, `data/terreno*`, `data/silueta.svg`, `FOTOS` y `MOSAICO` de `js/datos.js`.

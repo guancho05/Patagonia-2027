@@ -102,3 +102,4 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-12-24 | `checkpoint/45-sin-auto-en-color` | Igual a la 44, sin el auto que tapaba los nombres en la sección de color. |
 | 2026-12-24 | `checkpoint/46-antes-auto-e-intro` | Antes de rehacer el movimiento del auto en el mapa, el terreno de los bordes, los tramos en 3D y el inicio. |
 | 2026-12-24 | `checkpoint/47-mapa-y-tramos-listo` | Mapa más grande y sin mar, auto siempre sobre la línea, fotos reales del Falkner y tramos en 3D con relieve, altura y nombres. Inicio todavía con la película anterior. |
+| 2026-12-25 | `checkpoint/48-inicio-ruta40-listo` | Película nueva del inicio (RN40 y lago Villarino) en PC y celular, y copia sin señal corregida (versión 18). |

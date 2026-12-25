@@ -2,7 +2,7 @@
 """Escribe sw.js con las listas de archivos para usar la web sin señal. Correr desde la raíz del repo."""
 import glob,os,re
 arch=['./','index.html','404.html','manifest.webmanifest','js/datos.js','data/mapa.svg','img/icono.svg','img/icono-192.png','img/icono-180.png']+sorted(glob.glob('viaje/*.js')+glob.glob('viaje/*.css')+glob.glob('mapa/*.js')+glob.glob('mapa/fuentes/*.woff2'))+['vendor/recorrido/three.module.min.js','vendor/recorrido/three.core.min.js','viaje/datos/curvas.webp','viaje/datos/ruta.json','viaje/pelicula/intro-v.jpg','viaje/pelicula/intro.jpg','mapa/respaldo.jpg']
-resto=['viaje/fotos/'+k for k in []]+sorted(glob.glob('viaje/fotos/casas/*')+glob.glob('viaje/fotos/auto-*'))+sorted(glob.glob('viaje/datos/*.json')+glob.glob('viaje/datos/*.webp')+glob.glob('mapa/fotos/*'))+['mapa/datos/'+f for f in ('maqueta.json','color-m.webp','normal-m.webp','dist.png','alturas.png')]+sorted(glob.glob('viaje/fotos/*.webp')+glob.glob('viaje/fotos/act/*.webp'))
+resto=['viaje/fotos/'+k for k in []]+sorted(glob.glob('viaje/fotos/casas/*')+glob.glob('viaje/fotos/auto-*'))+sorted(glob.glob('viaje/datos/*.json')+glob.glob('viaje/datos/*.webp')+glob.glob('viaje/datos/*.png')+glob.glob('mapa/fotos/*'))+[f for f in sorted(glob.glob('mapa/datos/*')) if os.path.basename(f) not in ('color.webp','normal.webp')]+sorted(glob.glob('viaje/fotos/*.webp')+glob.glob('viaje/fotos/act/*.webp'))
 resto=[x for i,x in enumerate(resto) if x not in arch and x not in resto[:i]]
 tam=lambda l:sum(os.path.getsize(x) for x in l if os.path.isfile(x))/1e6
 def js(l):
