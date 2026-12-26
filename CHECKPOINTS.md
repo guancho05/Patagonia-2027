@@ -107,3 +107,5 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-12-25 | `checkpoint/50-iphone-listo` | Mapa y Menú en todas las pantallas, fotos a pantalla completa, auto que acompaña la velocidad del gesto, flechas dibujadas, créditos simples, inicio con acercamiento de respaldo y recarga desde el inicio (versión 19). |
 | 2026-12-25 | `checkpoint/51-antes-pelicula-andina` | Antes de cambiar la película del inicio (versión 19). |
 | 2026-12-25 | `checkpoint/52-pelicula-andina-lista` | Película andina del inicio en celular y computadora (versión 21). |
+| 2026-12-26 | `checkpoint/53-antes-bajada-frey` | Antes de agregar la bajada del Frey (versión 21). |
+| 2026-12-26 | `checkpoint/54-bajada-frey-lista` | Refugio Frey con la mañana del 6/1 y el paso a Bariloche; el 10/1 de Bariloche ocupa todo el ancho en PC (versión 22). |

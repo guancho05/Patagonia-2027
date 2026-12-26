@@ -462,3 +462,9 @@ Pedidos de Juan: el auto se salía del camino, poca maniobra, un mar que no exis
 - **Película nueva del inicio, terminada (versión 20 en celular, 21 en computadora):** cámara a 14–15 m, cordillera con roca y nieve, bosque andino, lago frío, luz de tarde, dos autos blancos, viento y polvo. Los cuadros de prueba se compararon con fotos reales de la Ruta de los 7 Lagos y se enviaron a Juan. Son 302 cuadros (12,6 s) con un fundido corto para repetir: `intro.mp4`, 1600×900 y 6,5 MB; `intro-v.mp4`, 720×1280 y 5,1 MB. La nieve de las cumbres es una licencia y la escena no reproduce un punto exacto de la ruta. Capturas en `docs/capturas/52-pelicula-andina/`. Para rehacerla: `tools/recorrido/LEEME.md`.
 - **Ajustes de la película:** compresión con más calidad en las sombras (se veía una línea en el pasto) y la foto recién se acerca a los 4 s (al arrancar se veía doble con el video).
 - **Límites:** sin señal queda la foto con el acercamiento lento, porque el video no se guarda en el teléfono. En computadora, las fechas y el botón tapan los autos en parte del recorrido. Falta que Juan lo pruebe en su iPhone.
+
+## Etapa 51: bajada del Frey (26/12, versión 22)
+
+- **Refugio Frey, Días:** segunda tarjeta con la mañana del 6/1, "Bajada del Frey", y el botón "Sigue en Bariloche". Los horarios y las ≈3 h salen de `DAYS`; se define en `sigue` de `viaje/datos.js`. No está en `dias`, así que la portada, la postal, las noches, los conteos y los gastos no cambian. El 6/1 sigue completo en Bariloche.
+- **Tarjetas solas en PC:** de los otros destinos solo pasaba en Bariloche, con el 10/1. Ahora, si los días son impares, el último ocupa todo el ancho.
+- Capturas en `docs/capturas/54-bajada-frey/`.

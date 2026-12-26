@@ -55,7 +55,7 @@ export const DESTINOS = {
     ]
   },
   frey: {
-    corto: 'Refugio Frey', base: 'Refugio Frey', nombre: ['Refugio', 'Frey'], completo: 'Refugio Frey', fechas: '5 de enero', listo: true, aPie: true, color: [112, 62, 42], leg: '5/1', dias: ['5/1'], foto: 'Laguna Toncek y las agujas del Catedral, junto al Refugio Frey',
+    corto: 'Refugio Frey', base: 'Refugio Frey', nombre: ['Refugio', 'Frey'], completo: 'Refugio Frey', fechas: '5 de enero', listo: true, aPie: true, color: [112, 62, 42], leg: '5/1', dias: ['5/1'], sigue: { dia: '6/1', t: 'Bajada del Frey', en: 'bariloche' }, foto: 'Laguna Toncek y las agujas del Catedral, junto al Refugio Frey',
     tramo: ['Villa Catedral', 'Arroyo de la Menta', 'La Piedrita', 'Laguna Toncek', 'Refugio Frey'], total: ['≈10 km', 'a pie'], viaTxt: 'Desnivel ≈750 m, dificultad media. Salida 10:30, llegada ≈14:30',
     lugares: ['Catedral', 'La Piedrita', 'Toncek', 'Schmoll'], titular: ['A pie', 'hasta Toncek'],
     plan: [['5/1', 'Salida de La Angostura 7:30 a Villa Catedral (102 km, 1 h 56). Los autos quedan en el estacionamiento. Sendero hasta la laguna Toncek y noche en carpa junto al refugio.'], ['6/1', 'Desayuno y bajada a las 8:00 (≈3 h).']],
