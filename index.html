@@ -74,7 +74,7 @@
 </div>
 <script src="js/datos.js"></script>
 <script>/* si el teléfono tenía guardada la web anterior, la borra y vuelve a cargar una vez */
-if (VIAJE.actualizado < '2026-12-24' && navigator.onLine) try { if (!sessionStorage.vieja) { sessionStorage.vieja = 1; Promise.all([navigator.serviceWorker.getRegistrations().then(l => Promise.all(l.map(r => r.unregister()))), caches.keys().then(l => Promise.all(l.map(k => caches.delete(k))))]).then(() => fetch('js/datos.js', { cache: 'reload' })).then(() => location.reload()) } } catch (e) { }</script>
+if (VIAJE.actualizado < '2026-12-26' && navigator.onLine) try { if (!sessionStorage.vieja) { sessionStorage.vieja = 1; Promise.all([navigator.serviceWorker.getRegistrations().then(l => Promise.all(l.map(r => r.unregister()))), caches.keys().then(l => Promise.all(l.map(k => caches.delete(k))))]).then(() => fetch('js/datos.js', { cache: 'reload' })).then(() => location.reload()) } } catch (e) { }</script>
 <noscript><p style="position:fixed;inset:0;z-index:99;background:#f4edd5;padding:24px">Esta página necesita JavaScript para mostrar el plan.</p></noscript>
 <script type="module" src="viaje/viaje.js"></script>
 </body>

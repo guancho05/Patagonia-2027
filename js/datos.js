@@ -2,29 +2,56 @@
    Único lugar para editar el contenido: itinerario, trayectos, casas, gastos y pesca.
    js/app.js solo dibuja lo que hay acá. Lo que no está confirmado va como "a confirmar" o null (precio sin cargar).
    Cada día: {d fecha, w día, k (casa|camp|ref|fly), t título, s resumen, lead, st datos, a actividades [hora, qué], l? links, opt? qué reemplaza el Meiling opcional}. */
-const VIAJE={personas:8,desde:"27/12/2026",hasta:"10/1/2027",noches:14,actualizado:"2026-12-24"}; // "actualizado": fecha del último cambio del itinerario (año-mes-día)
+const VIAJE={personas:8,desde:"27/12/2026",hasta:"10/1/2027",noches:14,actualizado:"2026-12-26"}; // "actualizado": fecha del último cambio del itinerario (año-mes-día)
 const KL={casa:"Casa",camp:"Camping",ref:"Refugio",fly:"Vuelo"};
 const WG_FREY=["Windguru · Frey (Refugio Lynch, Catedral)","https://www.windguru.cz/1179593"];
+/* Trayecto en auto de una actividad (tercer elemento en "a"): origen, destino, tiempo y km de Google Maps, consultados el 26/12/2026. */
+const V=(o,d,t,km)=>({o,d,t,km});
 const DAYS=[
- {d:"27/12",w:"Dom",k:"casa",t:"Buenos Aires",s:"Barco desde Montevideo y noche corta cerca del puerto",
-  lead:"Barco Montevideo → Buenos Aires a la mañana y valijas en un Airbnb cerca del puerto (a reservar). Es domingo: feria de San Telmo. Salida a Ezeiza a las 4:00.",
-  st:[["Cruce","≈2 h 15 en barco"],["Airbnb","San Telmo o Puerto Madero"],["A Ezeiza","≈40 min de noche"]],
-  a:[["Mañana","Buquebus Montevideo → Buenos Aires (o bus + barco por Colonia, más barato)"],["Mediodía","Valijas en el Airbnb: pedir al anfitrión dejarlas antes del check-in"],["Tarde","Feria de San Telmo, Plaza de Mayo y Puerto Madero"],["20:00","Cena y una birra temprano"],["22:00","A dormir"],["4:00","Salida a Ezeiza: dos autos o una combi para los 8 con valijas, reservada de antes"]],
-  f:["Feria de San Telmo domingo","Puerto Madero atardecer"],sc:{type:"town",sky:"dusk",seed:7}},
- {d:"28/12",w:"Lun",k:"casa",t:"San Martín de los Andes",s:"Llegada a Chapelco 9:09, autos en el centro, súper y casa desde las 15",
-  lead:"Aterrizaje en Chapelco a las 9:09, traslado al centro y retiro de los autos en Hertz a las 10:30; después, compras grandes. La casa se entrega a las 15:00; a la tarde, Mirador Bandurrias y Playa Catritre.",
-  st:[["Llegada","9:09"],["Aeropuerto → pueblo","23 km"],["Altura","640 m"]],
-  a:[["9:09","Aterrizaje en Chapelco; traslado al centro de San Martín (a confirmar)"],["10:30","Retiro de los autos en Hertz, centro de San Martín"],["11:00","Súper: comida para Año Nuevo y los campings"],["15:00","Entrega de la casa"],["16:00","Mirador Bandurrias, la mejor vista del pueblo"],["18:00","Playa Catritre, primer chapuzón en el Lácar"],["21:00","Asado en la casa"]],
-  f:["Mirador Bandurrias San Martín de los Andes","Playa Catritre Lago Lácar"],sc:{type:"town",sky:"dusk",seed:3}},
- {d:"29/12",w:"Mar",k:"casa",t:"Playa Yuco y Pozones del Caleufú",s:"Playa Yuco (30 km de ripio) y Pozones del Caleufú",
-  lead:"Yuco a primera hora, porque el estacionamiento se llena. A la tarde, Pozones del Caleufú por la RP 63. Unas 4 h de manejo en el día.",
-  st:[["Yuco","30 km ripio"],["Caleufú","≈50 km"],["Manejo","≈4 h"]],
-  a:[["8:00","Salida a Yuco por la RP 48, a 40 km/h"],["9:00","Cinco playas sobre el Lácar"],["13:00","Almuerzo y salida al Caleufú por la RP 63"],["14:15","Pozones: plataformas de piedra y ollas profundas"],["18:00","Últimas compras y armar todo para los campings"]],
+ {d:"27/12",w:"Dom",k:"casa",t:"Buenos Aires",s:"Bus y barco por Colonia; llegada a Buenos Aires 00:10 y de ahí a Ezeiza",
+  lead:"Buquebus por Colonia: bus desde Tres Cruces a las 19:25 y barco a las 22:40. Llegada a Buenos Aires a las 00:10 del 28/12, comida cerca de la terminal y salida a Ezeiza. No se duerme en Buenos Aires.",
+  st:[["Bus en Tres Cruces","19:25"],["Barco en Colonia","22:40"],["Llegada a Buenos Aires","00:10"]],
+  a:[
+   ["18:45","Estar en Tres Cruces: Buquebus pide 40 min de anticipación, con ticket y documento"],
+   ["19:25","Bus Tres Cruces → puerto de Colonia"],
+   ["22:40","Barco Colonia → Buenos Aires (China Zorrilla)"],
+   ["00:10","Llegada a la terminal de Buquebus. Comer algo por la zona (lugar a confirmar)"],
+   ["4:00","Salida a Ezeiza: dos autos o una combi para los 8 con valijas, reservada de antes",V("Terminal Buquebus","Aeropuerto de Ezeiza","31 min","33 km")]],
+  f:["Terminal Buquebus Buenos Aires","Puerto Madero de noche"],sc:{type:"town",sky:"dusk",seed:7}},
+ {d:"28/12",w:"Lun",k:"casa",t:"San Martín de los Andes",s:"Vuelo 7:00, llegada a Chapelco 9:24, autos, compras y centro",
+  lead:"Vuelo JetSMART JA 3181 desde Ezeiza a las 7:00, llegada a Chapelco a las 9:24. Autos en Hertz a las 10:30, compras y centro de San Martín. La casa se entrega a las 15:00.",
+  st:[["Vuelo","7:00 → 9:24"],["Autos","10:30"],["Casa","15:00"]],
+  a:[
+   ["7:00","Vuelo JA 3181, Ezeiza → Chapelco"],
+   ["9:24","Aterrizaje en Chapelco; traslado al centro (a confirmar)",V("Aeropuerto Chapelco","Centro de San Martín","30 min","23 km")],
+   ["10:30","Retiro de los autos en Hertz, centro de San Martín"],
+   ["11:00","Súper: comida para Año Nuevo y los campings"],
+   ["Mediodía","Almuerzo y vuelta por el centro de San Martín"],
+   ["14:20","Salida a la casa",V("Centro de San Martín","Las Pendientes","39 min","23 km")],
+   ["15:00","Entrega de la casa"],
+   ["21:00","Asado en la casa"]],
+  f:["San Martín de los Andes centro","Lago Lácar San Martín de los Andes"],sc:{type:"town",sky:"dusk",seed:3}},
+ {d:"29/12",w:"Mar",k:"casa",t:"Playa Yuco y Pozones del Caleufú",s:"Playa Yuco a la mañana y Pozones del Caleufú a la tarde",
+  lead:"Yuco a primera hora, porque el estacionamiento se llena. A la tarde, Pozones del Caleufú por la RP 63. En total, 4 h 27 min de manejo y 172 km.",
+  st:[["Manejo del día","4 h 27 min"],["Distancia","172 km"],["Yuco","30 km de ripio"]],
+  a:[
+   ["8:00","Salida a Yuco por la RP 48; el ripio, a 40 km/h",V("Las Pendientes","Playa Yuco","1 h 19 min","39 km")],
+   ["≈9:20","Cinco playas sobre el Lácar"],
+   ["12:30","Almuerzo hecho y salida al Caleufú por la RP 63",V("Playa Yuco","Pozones del Caleufú","1 h 56 min","83 km")],
+   ["≈14:30","Pozones: plataformas de piedra y ollas profundas"],
+   ["18:00","Vuelta a la casa",V("Pozones del Caleufú","Las Pendientes","1 h 12 min","50 km")],
+   ["≈19:15","Armar todo para los campings"]],
   f:["Playa Yuco Lago Lácar","Pozones del Caleufú"],sc:{type:"river",sky:"day",seed:11}},
- {d:"30/12",w:"Mié",k:"camp",t:"Ruta de los 7 Lagos hasta el Falkner",s:"48 km por la Ruta de los 7 Lagos al Camping Lago Falkner",
-  lead:"48 km con paradas en miradores y lagos. Llegar temprano al Camping Lago Falkner para conseguir dos parcelas juntas.",
-  st:[["Distancia","48 km"],["Parcelas","2 contiguas"],["Pesca","Río Falkner–Villarino"]],
-  a:[["Mañana","Mirador del Pil Pil y Laguna Fría"],["","Lago Machónico, el primero de los 7"],["","Lago Hermoso: muelle y cascada"],["","Cascada Vuliñanco, 20 m de caída"],["Tarde","Carpas armadas, playa en la unión con el Villarino"]],
+ {d:"30/12",w:"Mié",k:"camp",t:"Ruta de los 7 Lagos hasta el Falkner",s:"Salida 9:00 por la Ruta de los 7 Lagos al Camping Lago Falkner",
+  lead:"Salida a las 9:00. 41 km con paradas en miradores y lagos. Llegar temprano al Camping Lago Falkner para conseguir dos parcelas juntas.",
+  st:[["Salida","9:00"],["Distancia","41 km"],["Parcelas","2 contiguas"]],
+  a:[
+   ["9:00","Salida al Falkner; las paradas de abajo están en el camino",V("Las Pendientes","Lago Falkner","49 min","41 km")],
+   ["","Mirador del Pil Pil y Laguna Fría"],
+   ["","Lago Machónico, el primero de los 7"],
+   ["","Lago Hermoso: muelle y cascada"],
+   ["","Cascada Vuliñanco, 20 m de caída"],
+   ["Tarde","Carpas armadas, playa en la unión con el Villarino"]],
   f:["Lago Machónico Ruta 7 Lagos","Cascada Vuliñanco","Camping Lago Falkner"],sc:{type:"lake",sky:"day",seed:21}},
  {d:"31/12",w:"Jue",k:"camp",t:"Año Nuevo en el Lago Falkner",s:"Cerro Falkner (opcional) y Año Nuevo en el camping",
   lead:"Cerro Falkner para el que quiera: día completo, difícil. El resto, costa del Villarino y el Escondido. Año Nuevo en el camping.",
@@ -34,7 +61,10 @@ const DAYS=[
  {d:"1/1",w:"Vie",k:"camp",t:"Villa Traful",s:"55 km a Villa Traful, Camping Paloma Araucana",
   lead:"Traslado por la RN 40 y la RP 65 (55 km, 1 h 19 min). Camping Paloma Araucana, con fogón y luz en cada parcela. En Villa Traful hay una sola estación de servicio.",
   st:[["Distancia","55 km"],["Manejo","1 h 19 min"],["Nafta","Una sola estación"]],
-  a:[["Mañana","Desarme y salida por la Ruta 7 Lagos"],["Tarde","Mirador del Viento, vista de todo el lago"],["Noche","Asado en el camping"]],
+  a:[
+   ["Mañana","Desarme y salida por la Ruta 7 Lagos",V("Lago Falkner","Villa Traful","1 h 19 min","55 km")],
+   ["Tarde","Mirador del Viento, vista de todo el lago",V("Villa Traful","Mirador del Viento","12 min","6 km")],
+   ["Noche","Asado en el camping"]],
   f:["Mirador del Viento Villa Traful","Lago Traful"],sc:{type:"lake",sky:"dusk",seed:33}},
  {d:"2/1",w:"Sáb",k:"camp",t:"Bosque sumergido",s:"Kayak al bosque sumergido, cascadas y pesca",
   lead:"Kayak a la mañana, antes de que suba el viento, hasta el bosque sumergido. A la tarde, cascadas Coa Có y Co Lochi; al atardecer, pesca desde la costa.",
@@ -44,57 +74,95 @@ const DAYS=[
  {d:"3/1",w:"Dom",k:"casa",t:"Villa La Angostura",s:"Belvedere, Inacayal y el Correntoso",
   lead:"57 km de Traful a la casa de La Angostura. A la tarde, mirador Belvedere y cascada Inacayal (≈3 h, fácil); al atardecer, pesca en la desembocadura del Correntoso.",
   st:[["Distancia","57 km"],["Trekking","Fácil, 3 h"],["Pesca","Mosca, zona preferencial"]],
-  a:[["Mañana","Traslado y ducha"],["Tarde","Mirador Belvedere + Cascada Inacayal"],["Atardecer","Desembocadura del Correntoso"]],
+  a:[
+   ["Mañana","Traslado a La Angostura. El departamento se entrega a las 15:00",V("Villa Traful","Villa La Angostura","1 h 26 min","57 km")],
+   ["Tarde","Mirador Belvedere + Cascada Inacayal",V("BOG Angostura","Cascada Inacayal","10 min","4 km")],
+   ["Atardecer","Desembocadura del Correntoso",V("BOG Angostura","Río Correntoso","10 min","4,5 km")]],
   f:["Mirador Belvedere Villa La Angostura","Río Correntoso desembocadura"],sc:{type:"lake",sky:"dusk",seed:52}},
  {d:"4/1",w:"Lun",k:"casa",t:"Día en La Angostura",s:"Filo del Belvedere, kayak o Bosque de Arrayanes",
   lead:"Día en La Angostura, a elegir: Filo del Cerro Belvedere (≈3 h de subida, ≈800 m de desnivel), kayak en el Nahuel Huapi o Bosque de Arrayanes (12 km de ida, vuelta en barco).",
   st:[["Filo del Belvedere","≈3 h · ≈800 m"],["Arrayanes","12 km ida · vuelta en barco"],["Kayak","Nahuel Huapi"]],
-  a:[["8:30","Filo del Belvedere: inicio del sendero, marcas rojas en los troncos"],["11:30","Filo y cruz de la cumbre; bajada y Lago Espejo"],["Mañana","O kayak en el Nahuel Huapi"],["Tarde","O Bosque de Arrayanes (vuelta en barco)"],["Noche","Mochilas para el Frey"]],
+  a:[
+   ["8:30","Filo del Belvedere: inicio del sendero, marcas rojas en los troncos. Trayecto en auto: a confirmar"],
+   ["11:30","Filo y cruz de la cumbre; bajada y Lago Espejo"],
+   ["Mañana","O kayak en el Nahuel Huapi"],
+   ["Tarde","O Bosque de Arrayanes (vuelta en barco)",V("BOG Angostura","Parque Nacional Los Arrayanes","8 min","3,6 km")],
+   ["Noche","Mochilas para el Frey"]],
   f:["Filo Cerro Belvedere","Bosque de Arrayanes Quetrihué","Villa La Angostura kayak"],sc:{type:"forest",sky:"day",seed:73},p:9},
  {d:"5/1",w:"Mar",k:"ref",t:"Refugio Frey",s:"Trekking y carpa en la laguna Toncek",
   lead:"Salida de La Angostura a Villa Catedral (1 h 56, 102 km). Sendero al Refugio Frey: ≈10 km y 750 m de desnivel hasta la laguna Toncek. Noche en carpa junto al refugio; los autos quedan en el estacionamiento de Catedral.",
   st:[["Sendero","≈10 km"],["Desnivel","≈750 m"],["Dificultad","Media"]],
-  a:[["7:30","Salida de La Angostura"],["10:00","Villa Catedral: autos en el estacionamiento"],["10:30","Inicio del sendero al Frey"],["≈14:30","Refugio Frey y laguna Toncek"],["Tarde","Armar carpas; el que quiera, sube a la laguna Schmoll"],["Noche","Cena en el refugio o en las carpas"]],
+  a:[
+   ["7:30","Salida de La Angostura",V("Villa La Angostura","Villa Catedral","1 h 56 min","102 km")],
+   ["10:00","Villa Catedral: autos en el estacionamiento"],
+   ["10:30","Inicio del sendero al Frey, a pie"],
+   ["≈14:30","Refugio Frey y laguna Toncek"],
+   ["Tarde","Armar carpas; el que quiera, sube a la laguna Schmoll"],
+   ["Noche","Cena en el refugio o en las carpas"]],
   f:["Refugio Frey laguna Toncek","Agujas Frey Cerro Catedral"],
   l:[WG_FREY,["Registro de trekking","https://nahuelhuapi.gov.ar/refugio-frey-desde-villa-catedral/"],["Refugio Frey","https://refugiofreybariloche.com/"]],
   sc:{type:"peak",sky:"dusk",seed:71},p:null},
  {d:"6/1",w:"Mié",k:"casa",t:"Bajada del Frey y Bariloche",s:"Bajada (≈3 h) y casa de Bariloche",
   lead:"Bajada del Frey (≈3 h) y autos en Villa Catedral. Llegada a la casa de Bariloche, confirmada del 6 al 10/1.",
-  st:[["Bajada","≈3 h"],["Catedral → Bariloche","a confirmar"],["Casa","Bariloche, 6 al 10/1"]],
-  a:[["8:00","Desayuno y bajada"],["11:30","Villa Catedral, autos y salida"],["Tarde","Casa de Bariloche"]],
+  st:[["Bajada","≈3 h"],["Catedral → Bariloche","29 min · 19 km"],["Casa","Bariloche, 6 al 10/1"]],
+  a:[
+   ["8:00","Desayuno y bajada"],
+   ["11:30","Villa Catedral, autos y salida",V("Villa Catedral","Centro de Bariloche","29 min","19 km")],
+   ["Tarde","Casa de Bariloche"]],
   f:["Refugio Frey bajada","Bariloche"],sc:{type:"lake",sky:"dusk",seed:101},p:null},
- {d:"7/1",w:"Jue",k:"casa",t:"Circuito Chico en bici",s:"Llao Llao y Bahía López en bici (≈4 h)",
-  lead:"Circuito Chico en bici por Llao Llao y Bahía López (≈4 h). Almuerzo en Colonia Suiza.",
-  st:[["Bici","≈4 h"],["Almuerzo","Colonia Suiza"]],
-  a:[["13:45","Almuerzo en Colonia Suiza"],["15:15","Circuito Chico en bici"]],
+ {d:"7/1",w:"Jue",k:"casa",t:"Circuito Chico en bici",s:"Llao Llao y Bahía López en bici (≈4 h) y Berlina a la noche",
+  lead:"Almuerzo en Colonia Suiza y Circuito Chico en bici por Llao Llao y Bahía López (≈4 h). A la vuelta, cerveza en Berlina, en el km 12 de Bustillo.",
+  st:[["Bici","≈4 h"],["Bahía López","Km 31"],["Berlina","Km 12"]],
+  a:[
+   ["13:00","Salida a Colonia Suiza",V("Centro de Bariloche","Colonia Suiza","40 min","24 km")],
+   ["13:45","Almuerzo en Colonia Suiza"],
+   ["15:15","Circuito Chico en bici"],
+   ["","Bahía López: mirador en el km 31 de Circuito Chico, sobre el Nahuel Huapi y al pie del cerro López"],
+   ["≈20:00","Berlina km 12",V("Colonia Suiza","Berlina km 12","21 min","12 km")],
+   ["Noche","Vuelta a la casa",V("Berlina km 12","Centro de Bariloche","21 min","12 km")]],
   f:["Circuito Chico Bariloche Llao Llao"],sc:{type:"lake",sky:"day",seed:107},p:null},
  {d:"8/1",w:"Vie",k:"casa",t:"Rafting en el río Manso",s:"Rafting en el Manso (clase IV) y atardecer en el Lago Moreno",
-  lead:"Rafting Manso a la Frontera: ≈2 h de rápidos clase IV hasta el límite con Chile, sin experiencia previa. A las 19:30, Cervecería Patagonia (km 24,7) frente al Lago Moreno.",
-  st:[["Rafting","Clase IV"],["Duración","Día completo"],["Atardecer","≈21:15"]],
-  a:[["Mañana","Traslado al Manso inferior"],["Mediodía","≈2 h de rápidos hasta la frontera"],["19:30","Cervecería Patagonia, km 24,7"]],
+  lead:"Punto de encuentro a las 8:30 en Campichuelo y Pioneros, Bariloche. Rafting Manso a la Frontera: ≈2 h de rápidos clase IV hasta el límite con Chile, sin experiencia previa. A las 19:30, Cervecería Patagonia (km 24,7) frente al Lago Moreno.",
+  st:[["Encuentro","8:30"],["Rafting","Clase IV"],["Atardecer","≈21:15"]],
+  a:[
+   ["8:30","Punto de encuentro: Campichuelo y Av. de los Pioneros",V("Centro de Bariloche","Campichuelo y Pioneros","5 min","1,3 km")],
+   ["Mañana","Traslado al Manso inferior"],
+   ["Mediodía","≈2 h de rápidos hasta la frontera"],
+   ["19:30","Cervecería Patagonia, km 24,7",V("Centro de Bariloche","Cervecería Patagonia","39 min","24 km")]],
   f:["Rafting río Manso Bariloche","Cervecería Patagonia Circuito Chico vista"],sc:{type:"river",sky:"dusk",seed:103}},
- {d:"9/1",w:"Sáb",k:"casa",t:"Día libre en Bariloche",s:"Pesca, playa o Cerro Otto",
-  lead:"Día sin agenda fija: pesca en el Nahuel Huapi o el Gutiérrez, Playa Bonita o Cerro Otto. A la noche, valijas: el 10/1 se sale a las 6:30.",
-  st:[["Agenda","Libre"],["Opciones","Pesca · playa · Cerro Otto"],["Salida 10/1","6:30"]],
-  a:[["Mañana","Pesca o Playa Bonita"],["Tarde","Cerro Otto o compras en el centro"],["Noche","Cena de despedida y valijas"]],
+ {d:"9/1",w:"Sáb",k:"casa",t:"Día libre en Bariloche",s:"Pesca, playa o Cerro Otto, y asado a la noche",
+  lead:"Día sin agenda fija: pesca en el Nahuel Huapi o el Gutiérrez, Playa Bonita o Cerro Otto. A la noche, asado en la casa y valijas: el 10/1 se sale a las 6:30.",
+  st:[["Agenda","Libre"],["Noche","Asado en la casa"],["Salida 10/1","6:30"]],
+  a:[
+   ["Mañana","Pesca o Playa Bonita",V("Centro de Bariloche","Playa Bonita","17 min","8,5 km")],
+   ["Tarde","Cerro Otto o compras en el centro",V("Centro de Bariloche","Teleférico Cerro Otto","12 min","6 km")],
+   ["Noche","Asado en la casa, última noche, y valijas"]],
   f:["Playa Bonita Bariloche","Cerro Otto Bariloche"],sc:{type:"lake",sky:"day",seed:113},p:null},
- {d:"10/1",w:"Dom",k:"fly",t:"Vuelta a casa",s:"Salida 6:30, vuelo 13:50",
-  lead:"Salida de Bariloche 6:30 por la RN 237 y la RN 40. Los autos se devuelven a las 10:30 en Hertz, en el centro de San Martín; de ahí, traslado al aeropuerto Chapelco (a confirmar) para el vuelo de las 13:50.",
-  st:[["Salida","6:30"],["Distancia","≈240 km"],["Vuelo","13:50"]],
-  a:[["6:30","Salida por RN 237 y RN 40"],["10:30","Devolución de los autos en Hertz, centro de San Martín"],["Después","Traslado al aeropuerto Chapelco, 23 km (a confirmar)"],["13:50","Vuelo"]],
+ {d:"10/1",w:"Dom",k:"fly",t:"Vuelta a casa",s:"Salida 6:30, vuelo 13:50, barco 19:50",
+  lead:"Salida de Bariloche a las 6:30 por la RN 40. Autos a las 10:30 en Hertz, centro de San Martín, y traslado a Chapelco (a confirmar). Vuelo JA 3182 a las 13:50, llegada a Aeroparque 15:51. Buquebus a las 19:50, llegada a Montevideo 00:05.",
+  st:[["Vuelo","13:50 → 15:51"],["Barco","19:50"],["Montevideo","00:05"]],
+  a:[
+   ["6:30","Salida por la RN 40",V("Centro de Bariloche","Centro de San Martín","3 h 8 min","191 km")],
+   ["10:30","Devolución de los autos en Hertz, centro de San Martín"],
+   ["Después","Traslado al aeropuerto Chapelco (a confirmar)",V("Centro de San Martín","Aeropuerto Chapelco","30 min","23 km")],
+   ["13:50","Vuelo JA 3182, Chapelco → Aeroparque"],
+   ["15:51","Llegada a Aeroparque y traslado a la terminal de Buquebus",V("Aeroparque","Terminal Buquebus","21 min","7,3 km")],
+   ["17:50","Estar en la terminal: Buquebus pide 2 h de anticipación"],
+   ["19:50","Barco Buenos Aires → Colonia (China Zorrilla) y bus a Montevideo"],
+   ["00:05","Llegada a Montevideo"]],
   f:["Ruta 237 estepa Neuquén","Aeropuerto Chapelco"],sc:{type:"steppe",sky:"dawn",seed:127}}
 ];
 /* Bases del viaje (franja de ruta): d = índice del primer día en DAYS; o = opcional */
 const BASES=[
- {n:"Buenos Aires",e:"1 noche corta",d:0},{n:"San Martín",e:"2 noches",d:1},{n:"Lago Falkner",e:"2 · Año Nuevo",d:3},{n:"Villa Traful",e:"2 noches",d:5},
+ {n:"Buenos Aires",e:"de paso",d:0},{n:"San Martín",e:"2 noches",d:1},{n:"Lago Falkner",e:"2 · Año Nuevo",d:3},{n:"Villa Traful",e:"2 noches",d:5},
  {n:"La Angostura",e:"2 noches",d:7},{n:"Refugio Frey",e:"1 · carpa",d:9},{n:"Bariloche",e:"4 noches",d:10}];
 /* Trayectos en auto por fecha. Tiempo y distancia de Google Maps, sin tráfico ni paradas. */
 const LEG=(o,d,t,km,via)=>({o,d,t,km,via});
-const LEGS={"28/12":LEG("Aeropuerto Chapelco","San Martín de los Andes","30 min","23 km","RN40"),"30/12":LEG("San Martín de los Andes","Lago Falkner","51 min","48 km","RN40, Ruta de los 7 Lagos"),"1/1":LEG("Lago Falkner","Villa Traful","1 h 19 min","55 km","RN40 y RP65"),"3/1":LEG("Villa Traful","Villa La Angostura","1 h 26 min","57 km","RP65 y RN40"),"5/1":LEG("Villa La Angostura","Villa Catedral","1 h 56 min","102 km","RN40"),"6/1":LEG("Villa Catedral","San Carlos de Bariloche","a confirmar","a confirmar","a confirmar"),"10/1":LEG("San Carlos de Bariloche","San Martín de los Andes","a confirmar","a confirmar","a confirmar")};
-const QP={"Lago Falkner":"Camping Nuevo Falkner, Neuquén","Villa Catedral":"Villa Catedral, San Carlos de Bariloche","Aeropuerto Chapelco":"Aeropuerto Chapelco, Neuquén"};
+const LEGS={"27/12":LEG("Terminal Buquebus","Aeropuerto de Ezeiza","31 min","33 km","autopistas 25 de Mayo y Riccheri"),"28/12":LEG("Aeropuerto Chapelco","San Martín de los Andes","30 min","23 km","RN40"),"30/12":LEG("Las Pendientes","Lago Falkner","49 min","41 km","RP19 y RN40, Ruta de los 7 Lagos"),"1/1":LEG("Lago Falkner","Villa Traful","1 h 19 min","55 km","RN40 y RP65"),"3/1":LEG("Villa Traful","Villa La Angostura","1 h 26 min","57 km","RP65 y RN40"),"5/1":LEG("Villa La Angostura","Villa Catedral","1 h 56 min","102 km","RN40"),"6/1":LEG("Villa Catedral","San Carlos de Bariloche","29 min","19 km","Av. Bustillo"),"10/1":LEG("San Carlos de Bariloche","San Martín de los Andes","3 h 8 min","191 km","RN40")};
+const QP={"Terminal Buquebus":"Av. Antártida Argentina 821, Buenos Aires, Argentina","Aeropuerto de Ezeiza":"Aeropuerto Internacional Ezeiza, Argentina","Aeroparque":"Aeroparque Jorge Newbery, Buenos Aires","Centro de San Martín":"Plaza San Martín, San Martín de los Andes, Neuquén","Las Pendientes":"Las Pendientes, San Martín de los Andes, Neuquén","Playa Yuco":"Playa Yuco, Neuquén","Pozones del Caleufú":"Pozones del Caleufú, Neuquén","Mirador del Viento":"Mirador del Viento, Villa Traful, Neuquén","BOG Angostura":"Av. Arrayanes 275, Villa La Angostura","Cascada Inacayal":"Cascada Inacayal, Villa La Angostura","Río Correntoso":"Río Correntoso, Villa La Angostura","Parque Nacional Los Arrayanes":"Parque Nacional Los Arrayanes, Villa La Angostura","Centro de Bariloche":"Centro Cívico, San Carlos de Bariloche","Colonia Suiza":"Colonia Suiza, Río Negro","Berlina km 12":"Berlina km 12, Av. Ezequiel Bustillo 11750, San Carlos de Bariloche","Campichuelo y Pioneros":"Campichuelo y Avenida de los Pioneros, San Carlos de Bariloche","Cervecería Patagonia":"Cervecería Patagonia km 24.7, Bariloche","Playa Bonita":"Playa Bonita, San Carlos de Bariloche","Teleférico Cerro Otto":"Teleférico Cerro Otto, San Carlos de Bariloche","Lago Falkner":"Camping Nuevo Falkner, Neuquén","Villa Catedral":"Villa Catedral, San Carlos de Bariloche","Aeropuerto Chapelco":"Aeropuerto Chapelco, Neuquén"};
 /* Dónde se duerme en cada base: casa elegida (nombre en CITIES) u otro alojamiento [nombre, estado] */
 const STAY={"San Martín":"Casa en Las Pendientes","La Angostura":"BOG Angostura Apartments","Bariloche":"Dúplex con vista al lago"};
-const OTHER={"Buenos Aires":["Airbnb cerca del puerto","A reservar"],"Lago Falkner":["Camping Lago Falkner","Carpa · a cargar"],"Villa Traful":["Camping Paloma Araucana","Carpa · a cargar"],"Refugio Frey":["Carpa junto al Refugio Frey","Refugio · a cargar"]};
+const OTHER={"Buenos Aires":["Sin alojamiento: de la terminal a Ezeiza","De paso"],"Lago Falkner":["Camping Lago Falkner","Carpa · a cargar"],"Villa Traful":["Camping Paloma Araucana","Carpa · a cargar"],"Refugio Frey":["Carpa junto al Refugio Frey","Refugio · a cargar"]};
 /* Casas: datos consultados el 30/10/2026. s = puntajes [casa, ubicación, vistas, actividades, extras, precio]; tot = USD total para los 8 */
 const AIR=id=>'https://www.airbnb.com.ar/rooms/'+id;
 const MAP=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
@@ -124,7 +192,7 @@ const CONF={sma:"Casa en Las Pendientes",vla:"BOG Angostura Apartments",brc:"Dú
 /* Autos y gastos */
 const AUTOS={total:1736,detalle:"Autos: Fiat Cronos (USD 833) y Citroën Basalt (USD 903), Hertz, 13 días"};
 const PERMISO_PESCA={ars:50000,dolar:1575,fechaDolar:"17/11/2026"}; // E-L10, por persona; dólar billete venta Banco Nación
-const A_CARGAR=["Vuelos Ezeiza ⇄ Chapelco","Barco Montevideo → Buenos Aires","Airbnb en Buenos Aires","Campings: Falkner y Traful","Refugio Frey","Rafting en el Manso","Nafta","Súper y comida"];
+const A_CARGAR=["Vuelos Ezeiza ⇄ Chapelco","Barco Montevideo → Buenos Aires","Traslado terminal Buquebus → Ezeiza","Traslado Chapelco ⇄ centro de San Martín","Campings: Falkner y Traful","Refugio Frey","Rafting en el Manso","Nafta","Súper y comida"];
 /* Pesca: reglamento 2026/27 (docs/investigacion-pesca.md) */
 const REG="https://chubutstorage.s3.amazonaws.com/Pesca/Reglamento%20PDCP%202026-27%20Baja.pdf";
 const FUERA="Fuera del permiso de 10 días propuesto (31/12 al 9/1): hace falta otro permiso.";
