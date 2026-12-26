@@ -468,3 +468,8 @@ Pedidos de Juan: el auto se salía del camino, poca maniobra, un mar que no exis
 - **Refugio Frey, Días:** segunda tarjeta con la mañana del 6/1, "Bajada del Frey", y el botón "Sigue en Bariloche". Los horarios y las ≈3 h salen de `DAYS`; se define en `sigue` de `viaje/datos.js`. No está en `dias`, así que la portada, la postal, las noches, los conteos y los gastos no cambian. El 6/1 sigue completo en Bariloche.
 - **Tarjetas solas en PC:** de los otros destinos solo pasaba en Bariloche, con el 10/1. Ahora, si los días son impares, el último ocupa todo el ancho.
 - Capturas en `docs/capturas/54-bajada-frey/`.
+
+## Etapa 52: autos en el aeropuerto Chapelco (26/12, versión 24)
+
+- **Dato de Juan:** los autos se retiran el 28/12 y se devuelven el 10/1, las dos veces a las 10:30 en Hertz, en el aeropuerto Chapelco. Se sacaron los traslados entre el centro y el aeropuerto.
+- **10/1:** Bariloche → aeropuerto Chapelco, 241 km y 3 h 17 min por RN237 y RN40, de Google Maps, consultado el 26/12 a la noche. Por la RN40 son 214 km y 3 h 41 min.

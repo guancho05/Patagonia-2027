@@ -111,3 +111,5 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-12-26 | `checkpoint/54-bajada-frey-lista` | Refugio Frey con la mañana del 6/1 y el paso a Bariloche; el 10/1 de Bariloche ocupa todo el ancho en PC (versión 22). |
 | 2026-12-26 | `checkpoint/55-antes-horarios` | Antes de cargar los horarios reales de vuelos y Buquebus (versión 22). |
 | 2026-12-26 | `checkpoint/56-horarios-listo` | Horarios de vuelos, Buquebus y rafting; trayectos en auto con tiempo, km y Google Maps en cada actividad; Bahía López, Berlina y asado; página y scripts guardados siempre de la misma versión (versión 23). |
+| 2026-12-26 | `checkpoint/57-antes-autos-chapelco` | Antes de corregir dónde se retiran y se devuelven los autos (versión 23). |
+| 2026-12-26 | `checkpoint/58-autos-chapelco-listo` | Autos: retiro y devolución a las 10:30 en el aeropuerto Chapelco, sin traslados al centro (versión 24). |
