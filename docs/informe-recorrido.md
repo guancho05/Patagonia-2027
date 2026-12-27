@@ -501,4 +501,20 @@ Pedidos de Juan: el auto se salía del camino, poca maniobra, un mar que no exis
 | Teclado | 1,47 / 2,17 | 0,20 / 0,28 | 17,8 / 24,2 | 5,6 / 10,6 |
 
 - **En la página:** `node tools/recorrido/freno.cjs pc|cel` usa los eventos reales y un reloj de 60 cuadros por segundo. Todo dentro de 0,6 s en 1200 y 390 px. La inercia del trackpad está simulada: falta probarlo en la Mac y en el iPhone.
-- **Pendiente:** pasar este freno al prototipo de las partes C y D (`checkpoint/prototipo-mapa-y-fichas`), que espera el OK de Juan.
+- El freno ya está integrado con las partes C y D (etapa 55).
+
+## Etapa 54: primera publicación (27/12, versión 26)
+
+- `main` pasó de la web vieja (pat27-v11) a la nueva. «Cómo llegar» de San Martín: aeropuerto Chapelco → Las Pendientes, 33 km y 1 h 3 min. Las actividades del mapa abren su día.
+
+## Etapa 55: partes B, C y D, revisión y limpieza (27/12, versión 27)
+
+- **Mapa y fichas:** prototipo integrado con el freno y la entrada en silencio; aeropuerto con «Ir a Buenos Aires», destino Buenos Aires y fichas de los 29 lugares, con foto, trayecto y mapa de Google. Pampa Linda, opcional y sin fecha.
+- **Diseño:** tableta y celular horizontal con disposición propia; pines de 44 px; nueve fotos grandes traían un marco turquesa con esquinas blancas y se recortaron; el recorrido y «Llegada» no pisan texto; en Buenos Aires la llegada dice Aeropuerto de Ezeiza; «usá la rueda» no aparece en pantallas táctiles.
+- **Contenido:** Lago Falkner aclara que los 48 km son desde el pueblo y que desde Las Pendientes son 41 km. Los trayectos coinciden entre `LEGS`, Días, fichas y tarjetas (`coherencia.cjs`).
+- **Carga:** Días e inicio ya no esperan a Three.js: con 1,6 Mb/s, de 8,3 a 4,2 s hasta poder leer el plan, sin compresión del servidor. El mapa 3D, ≈45 s la primera vez en esa red.
+- **Limpieza:** borrados `js/app.js`, `js/hero.js`, `css/estilos.css`, `vendor/three.module.min.js`, `data/terreno*`, `data/silueta.svg`, `FOTOS` y `MOSAICO`.
+- **Copia sin señal:** ≈16 MB. Los mapas de Google y los links necesitan señal.
+- **A confirmar:** inicio del sendero y distancia del Cerro Falkner; salida y precio del kayak; trayecto al inicio del Filo del Belvedere; distancias de los senderos Coa Có y Schmoll; precios del rafting, del barco de Arrayanes, del Cerro Otto y de Pampa Linda; campings y refugio.
+- **Sin probar:** Safari y WebKit, un iPhone real y la inercia de un trackpad real. Desde este entorno no se pudieron abrir Booking, Expedia, Rentcars, Pexels ni Pixabay, que bloquean visitas automáticas.
+- Capturas en `docs/capturas/64-revision/`.
