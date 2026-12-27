@@ -37,11 +37,11 @@ const dibujarCarga = () => new Promise(r => { const t0 = performance.now(); let 
 const sin3D = !document.createElement('canvas').getContext('webgl2'); document.documentElement.classList.toggle('sin3d', sin3D); let pantalla = 'intro'; const barraLista = import('./destino.js').catch(e => (console.warn(e), null));
 const abrirMapa = async () => { mapa?.seguir(); $('carga').classList.remove('ab'); frente.color(PAPEL2); frente.poner(0, 1); pantalla = 'mapa'; await destapar(1000); frente.color(PAPEL); if (!foto) mapa?.M && $('lienzo').focus({ preventScroll: true }) };
 const terminarCarga = async () => { await dibujarCarga(); await cargaMapa; await espera(quieto ? 0 : 260) };
-const empezar = async conSonido => {
-  if (pantalla !== 'intro') return; pantalla = 'carga'; if (conSonido) sonido.poner(true); intro.salir(); frente.color(PAPEL2); await tapar(950); intro.quitar(); frente.poner(0); $('carga').classList.remove('entraC'); void $('carga').offsetWidth; $('carga').classList.add('entraC');
+const empezar = async () => {      // siempre en silencio: el sonido se prende solo desde el botón Sonido
+  if (pantalla !== 'intro') return; pantalla = 'carga'; intro.salir(); frente.color(PAPEL2); await tapar(950); intro.quitar(); frente.poner(0); $('carga').classList.remove('entraC'); void $('carga').offsetWidth; $('carga').classList.add('entraC');
   await terminarCarga(); await abrirMapa();
 };
-const intro = directo ? null : crearIntro($('intro'), R, quieto); if (intro) { $('empezar').onclick = () => empezar(true); $('callado').onclick = () => empezar(false); $('soloDatos').onclick = () => { if (pantalla !== 'intro') return; pantalla = 'carga'; $('carga').classList.remove('ab'); intro.salir(); S.abrir('dias'); setTimeout(() => intro.quitar(), 500) } }
+const intro = directo ? null : crearIntro($('intro'), R, quieto); if (intro) { $('empezar').onclick = empezar; $('soloDatos').onclick = () => { if (pantalla !== 'intro') return; pantalla = 'carga'; $('carga').classList.remove('ab'); intro.salir(); S.abrir('dias'); setTimeout(() => intro.quitar(), 500) } }
 
 // --- transición: del mapa a un destino y entre destinos
 const lTrans = lineaRuta($('lTrans'), R, { paradas: ['sma', 'falkner', 'traful', 'angostura', 'catedral', 'bariloche'] }), av = k => lTrans.en(k === 'frey' ? 'catedral' : k); let ocupada = false, actual = null, D = null;
