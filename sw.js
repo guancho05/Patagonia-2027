@@ -1,81 +1,196 @@
-/* Patagonia 2027 · service worker: la web se puede ver sin conexión después de abrirla una vez.
-   - Al instalar: guarda la página, los estilos, los scripts, los datos, el mapa, la silueta y la versión liviana del 3D.
-   - Fotos (Unsplash, Cloudinary) y tipografías: se guardan a medida que se ven; la página pide además las fotos de cada día.
-   - Sin conexión, si falta el tamaño exacto de una foto se usa otro tamaño guardado de la misma foto.
-   - Los mapas de Google no se guardan (son de otro sitio): el itinerario muestra el trayecto en texto.
-   Para publicar cambios: subir VERSION (borra la copia vieja al activarse). */
-const VERSION = 'pat27-v11';
-const BASE = VERSION + '-base', FOTOS = VERSION + '-fotos', FUENTES = VERSION + '-fuentes';
-const PRECACHE = ['./', 'index.html', '404.html', 'css/estilos.css', 'js/datos.js', 'js/app.js', 'js/hero.js', 'vendor/three.module.min.js',
-  'manifest.webmanifest', 'img/icono.svg', 'img/icono-192.png', 'img/icono-512.png', 'img/icono-180.png',
-  'data/mapa.svg', 'data/silueta.svg', 'data/terreno.json', 'data/terreno-cerca-agua.png', 'data/terreno-lejos-alt.png', 'data/terreno-lejos.jpg',
-  'data/terreno-cerca-alt-480.png', 'data/terreno-cerca-color-1024.jpg', 'data/terreno-cerca-normal-1024.jpg'];
-const MAX_FOTOS = 320;
+/* Patagonia 2027 · service worker: después de abrirla una vez con señal, la web queda completa en el teléfono.
+   - Al instalar guarda BASE: página, estilos, scripts, datos, tipografías y mapa plano.
+   - Después la página manda "guardar" y se baja RESTO: maqueta 3D, tramos y fotos (retoma donde quedó si se corta).
+   - No se guardan los videos de la intro (queda la foto), los mapas de Google ni las fotos de las casas descartadas.
+   Las listas las escribe tools/recorrido/listas-sw.py. Para publicar cambios: subir VERSION y correrlo. */
+const VERSION = 'pat27-v26', CACHE = VERSION;
+const BASE = [
+  './', 'index.html', '404.html', 'manifest.webmanifest', 'js/datos.js', 'data/mapa.svg', 'img/icono.svg', 'img/icono-192.png', 'img/icono-180.png',
+  'mapa/autos.js', 'mapa/coche.js', 'mapa/fuentes/Barlow-800.woff2', 'mapa/fuentes/KronaOne-400.woff2', 'mapa/fuentes/LeagueSpartan-900.woff2',
+  'mapa/fuentes/Norican-400.woff2', 'mapa/fuentes/Outfit.woff2', 'mapa/mapa.js', 'mapa/modelos.js', 'viaje/caminante.js', 'viaje/datos.js',
+  'viaje/destino.css', 'viaje/destino.js', 'viaje/guia.js', 'viaje/intro.js', 'viaje/mapa-ui.js', 'viaje/mapa.css', 'viaje/miniatura.js',
+  'viaje/orilla.js', 'viaje/piezas.js', 'viaje/plano.css', 'viaje/plano.js', 'viaje/secciones.css', 'viaje/secciones.js', 'viaje/sonido.js',
+  'viaje/tramos.js', 'viaje/util.js', 'viaje/viaje.css', 'viaje/viaje.js', 'viaje/visor.js', 'vendor/recorrido/three.module.min.js',
+  'vendor/recorrido/three.core.min.js', 'viaje/datos/curvas.webp', 'viaje/datos/ruta.json', 'viaje/pelicula/intro-v.jpg', 'viaje/pelicula/intro.jpg',
+  'mapa/respaldo.jpg'
+];
+const RESTO = {
+  'viaje/fotos/auto-basalt.webp': '897be7ad53',
+  'viaje/fotos/auto-cronos.webp': '05de542908',
+  'viaje/fotos/casas/brc-1.webp': '52c1587393',
+  'viaje/fotos/casas/brc-2.webp': '5507e5468d',
+  'viaje/fotos/casas/brc-3.webp': '0866e3a5f6',
+  'viaje/fotos/casas/brc-4.webp': '5873ea2d8f',
+  'viaje/fotos/casas/brc-5.webp': 'bb87a2767d',
+  'viaje/fotos/casas/sma-1.webp': '7ee4249185',
+  'viaje/fotos/casas/sma-2.webp': '9cdb0caafc',
+  'viaje/fotos/casas/sma-3.webp': '57687c2152',
+  'viaje/fotos/casas/sma-4.webp': 'bf3949bf4e',
+  'viaje/fotos/casas/sma-5.webp': 'a8c93c71d3',
+  'viaje/fotos/casas/sma-6.webp': '362c778fa4',
+  'viaje/fotos/casas/sma-7.webp': '8e886fded9',
+  'viaje/fotos/casas/sma-8.webp': 'f078acad2b',
+  'viaje/fotos/casas/vla-1.webp': '3cd8de178e',
+  'viaje/fotos/casas/vla-2.webp': 'fb255ab72c',
+  'viaje/fotos/casas/vla-3.webp': 'd62d49f4b3',
+  'viaje/fotos/casas/vla-4.webp': '3876fde8a4',
+  'viaje/fotos/casas/vla-5.webp': '865d4638a0',
+  'viaje/fotos/casas/vla-6.webp': 'abf5adc6a2',
+  'viaje/fotos/casas/vla-7.webp': '3a064419e0',
+  'viaje/fotos/casas/vla-8.webp': 'cf1ab79ad4',
+  'mapa/fotos/angostura.webp': 'aed369972e',
+  'mapa/fotos/arrayanes.webp': '27fb8a4a52',
+  'mapa/fotos/bariloche.webp': '5ddeeb2de0',
+  'mapa/fotos/cfalkner.webp': 'ae185aa27b',
+  'mapa/fotos/circuito.webp': '0fdd86f669',
+  'mapa/fotos/falkner.webp': 'a7cde42226',
+  'mapa/fotos/frey.webp': 'b0d9bc6852',
+  'mapa/fotos/manso.webp': '719e64203b',
+  'mapa/fotos/sma.webp': 'c452efcb3e',
+  'mapa/fotos/sumergido.webp': 'a78a9fc3f6',
+  'mapa/fotos/traful.webp': '1ca96286e5',
+  'mapa/fotos/yuco.webp': '3d661af741',
+  'viaje/datos/costa-angostura.webp': '7ea21a6630',
+  'viaje/datos/costa-bariloche.webp': '0f4e1beb42',
+  'viaje/datos/costa-falkner.webp': '8d32f3f280',
+  'viaje/datos/costa-frey.webp': '907633bb3c',
+  'viaje/datos/costa-mini-angostura.webp': '7aacf5b942',
+  'viaje/datos/costa-mini-bariloche.webp': 'dfe7f2f23c',
+  'viaje/datos/costa-mini-falkner.webp': 'ade2349215',
+  'viaje/datos/costa-mini-frey.webp': '392ee32296',
+  'viaje/datos/costa-mini-sma.webp': '6ff6f58aeb',
+  'viaje/datos/costa-mini-traful.webp': '0f0e450796',
+  'viaje/datos/costa-sma.webp': '8884f3fb02',
+  'viaje/datos/costa-traful.webp': 'b9c7e5d39c',
+  'viaje/datos/mini-angostura.json': '265768f3d2',
+  'viaje/datos/mini-bariloche.json': '1da50bd862',
+  'viaje/datos/mini-falkner.json': 'a5636cf7d0',
+  'viaje/datos/mini-frey.json': '646dd58e6c',
+  'viaje/datos/mini-sma.json': '597ef48e80',
+  'viaje/datos/mini-traful.json': 'bb56ca6c8f',
+  'viaje/datos/pueblo-angostura.json': 'b08df2c004',
+  'viaje/datos/pueblo-bariloche.json': 'e6ded28412',
+  'viaje/datos/pueblo-falkner.json': 'e970eb74a3',
+  'viaje/datos/pueblo-frey.json': '08bbf8bbad',
+  'viaje/datos/pueblo-sma.json': 'f668904b6a',
+  'viaje/datos/pueblo-traful.json': '830ea2e1f2',
+  'viaje/datos/puntos.json': '859582d552',
+  'viaje/datos/rel-mini-angostura.png': '14fc30e88a',
+  'viaje/datos/rel-mini-bariloche.png': 'f2a453d3ab',
+  'viaje/datos/rel-mini-falkner.png': '9be49172e7',
+  'viaje/datos/rel-mini-frey.png': 'f4f0c2947c',
+  'viaje/datos/rel-mini-sma.png': 'e0744dd492',
+  'viaje/datos/rel-mini-traful.png': '9a40336b41',
+  'viaje/datos/tramo-angostura.json': '8984f71548',
+  'viaje/datos/tramo-bariloche.json': '724821d20b',
+  'viaje/datos/tramo-falkner.json': '1f3814eb63',
+  'viaje/datos/tramo-frey.json': '11db5f4b61',
+  'viaje/datos/tramo-sma.json': '3684fe6b41',
+  'viaje/datos/tramo-traful.json': 'f3be50b9df',
+  'mapa/datos/alturas.png': '5bc33fde6b',
+  'mapa/datos/color-m.webp': '80533ccf5f',
+  'mapa/datos/dist.png': '159aa7d764',
+  'mapa/datos/lejos-a.png': 'b8ea234e15',
+  'mapa/datos/lejos-d.webp': 'e15ec4b8a5',
+  'mapa/datos/lejos-n.webp': '264e0eae9d',
+  'mapa/datos/lejos.webp': '088db735ad',
+  'mapa/datos/maqueta.json': 'b9dfdf4370',
+  'mapa/datos/normal-m.webp': 'a442c177f8',
+  'viaje/fotos/act/angostura-mirador.webp': '366d6b3951',
+  'viaje/fotos/act/arrayanes-bici.webp': '94cc219b9a',
+  'viaje/fotos/act/arrayanes.webp': 'e84810a020',
+  'viaje/fotos/act/bahia.webp': 'c83cad24ed',
+  'viaje/fotos/act/bandurrias.webp': 'dfed95adc5',
+  'viaje/fotos/act/bosque.webp': '6b46e67557',
+  'viaje/fotos/act/camping-bici.webp': '1417021896',
+  'viaje/fotos/act/camping-playa.webp': '019f58bb36',
+  'viaje/fotos/act/circuito.webp': 'e82bc72409',
+  'viaje/fotos/act/falkner-cartel.webp': '59312c6dd2',
+  'viaje/fotos/act/falkner-cerros.webp': 'bce05b24a2',
+  'viaje/fotos/act/frey-agujas.webp': '4eb2dab9e6',
+  'viaje/fotos/act/frey-laguna.webp': '8ef60e105a',
+  'viaje/fotos/act/kayak.webp': '3b6e9bd609',
+  'viaje/fotos/act/lacar.webp': '90a22990a4',
+  'viaje/fotos/act/lopez.webp': 'ac2b39b884',
+  'viaje/fotos/act/mirador-bici.webp': '48d16bcc78',
+  'viaje/fotos/act/pesca-costa.webp': 'f5f79a9709',
+  'viaje/fotos/act/pesca-rio.webp': 'bae4594dca',
+  'viaje/fotos/act/playa.webp': 'f7d5f95495',
+  'viaje/fotos/act/puente.webp': 'c0b0aa9f9a',
+  'viaje/fotos/act/rafting.webp': 'd8baeb9d08',
+  'viaje/fotos/act/rio.webp': '056e279262',
+  'viaje/fotos/act/sendero.webp': '3cb59a392b',
+  'viaje/fotos/act/sup.webp': '68b676e7ac',
+  'viaje/fotos/act/traful-muelle.webp': '84c447bae5',
+  'viaje/fotos/act/traful-pesca.webp': 'bce642bf58',
+  'viaje/fotos/angostura-2.webp': 'ca740e8cb5',
+  'viaje/fotos/angostura-3.webp': '28072c9cfe',
+  'viaje/fotos/angostura-3d.webp': 'b99674c538',
+  'viaje/fotos/angostura-4.webp': 'c743237a84',
+  'viaje/fotos/angostura-m.webp': '20e5370c53',
+  'viaje/fotos/angostura.webp': '50f09dd8e5',
+  'viaje/fotos/bariloche-2.webp': '5a9ad7cb35',
+  'viaje/fotos/bariloche-3.webp': 'd618dfd275',
+  'viaje/fotos/bariloche-3d.webp': '76e658ace4',
+  'viaje/fotos/bariloche-4.webp': 'a801afe151',
+  'viaje/fotos/bariloche-m.webp': 'bae19d1f51',
+  'viaje/fotos/bariloche.webp': '63a6adfc78',
+  'viaje/fotos/falkner-2.webp': 'cf31ec5000',
+  'viaje/fotos/falkner-3.webp': '77e4b73fda',
+  'viaje/fotos/falkner-3d.webp': '44595a00f2',
+  'viaje/fotos/falkner-4.webp': 'b50cd28492',
+  'viaje/fotos/falkner-m.webp': '203755b3d5',
+  'viaje/fotos/falkner.webp': 'b91f6179dc',
+  'viaje/fotos/frey-2.webp': '0c7f539bbc',
+  'viaje/fotos/frey-3.webp': '051ea37153',
+  'viaje/fotos/frey-3d.webp': '8d518b41c8',
+  'viaje/fotos/frey-4.webp': '7de566cfde',
+  'viaje/fotos/frey-m.webp': 'a3b4e67694',
+  'viaje/fotos/frey.webp': 'fadce10455',
+  'viaje/fotos/sma-2.webp': 'abe359a3fc',
+  'viaje/fotos/sma-3.webp': 'a8c6537870',
+  'viaje/fotos/sma-3d.webp': '0a06146fb9',
+  'viaje/fotos/sma-4.webp': 'a564ac70a5',
+  'viaje/fotos/sma-m.webp': 'c452efcb3e',
+  'viaje/fotos/sma.webp': '09069bc0bf',
+  'viaje/fotos/traful-2.webp': '9a0895e8e0',
+  'viaje/fotos/traful-3.webp': 'd2885ec704',
+  'viaje/fotos/traful-3d.webp': '42843f6860',
+  'viaje/fotos/traful-4.webp': 'af0b0e6a9f',
+  'viaje/fotos/traful-m.webp': '196e28a05b',
+  'viaje/fotos/traful.webp': 'd4406014d0'
+};
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(BASE).then(c => Promise.all(PRECACHE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
-});
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => !k.startsWith(VERSION)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
-});
+/* Una versión nueva se instala entera y espera; la página la activa cuando nadie la está usando y se vuelve a cargar. Así nunca se combinan archivos de dos versiones. */
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' }))))));
+const viejas = async () => (await caches.keys()).filter(k => k.startsWith('pat27') && k !== CACHE);
+self.addEventListener('activate', e => e.waitUntil(viejas().then(ks => Promise.all(ks.filter(k => /^pat27-v\d+-/.test(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 
-const esFoto = u => u.hostname === 'images.unsplash.com' || u.hostname === 'res.cloudinary.com';
-const esFuente = u => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
-async function recortar(cache) { const ks = await cache.keys(); for (let i = 0; i < ks.length - MAX_FOTOS; i++) await cache.delete(ks[i]) }
-/* misma foto en otro tamaño: mismo archivo y mismo recorte (Unsplash: ruta + ar + fp; Cloudinary: id final) */
-async function otraMedida(cache, url) {
-  const u = new URL(url), clave = u.hostname === 'images.unsplash.com' ? u.pathname : u.pathname.split('/').pop();
-  const ks = await cache.keys(); let mejor = null;
-  for (const k of ks) { const v = new URL(k.url); if (v.hostname !== u.hostname) continue;
-    if ((v.hostname === 'images.unsplash.com' ? v.pathname : v.pathname.split('/').pop()) !== clave) continue;
-    if (!mejor || v.searchParams.get('ar') === u.searchParams.get('ar')) mejor = k }
-  return mejor ? cache.match(mejor) : undefined;
+const huella = async r => [...new Uint8Array(await crypto.subtle.digest('SHA-1', await r.arrayBuffer()))].slice(0, 5).map(b => b.toString(16).padStart(2, '0')).join('');
+let guardando = null;
+async function guardar() {
+  const c = await caches.open(CACHE), abs = u => new URL(u, self.registration.scope).href, hay = new Set((await c.keys()).map(r => r.url)), lista = [...BASE, ...Object.keys(RESTO)], total = lista.length, cola = lista.filter(u => !hay.has(abs(u))); let listos = total - cola.length;
+  const avisar = async () => { for (const w of await self.clients.matchAll()) w.postMessage({ tipo: 'guardado', listos, total, faltan: total - listos }) }; await avisar();
+  const antes = []; for (const k of await viejas()) antes.push(await caches.open(k));
+  // lo que no cambió se copia de la versión anterior, sin volver a bajarlo
+  const copiado = async u => { for (const v of antes) { const r = await v.match(abs(u)); if (r && await huella(r.clone()) === RESTO[u]) { await c.put(abs(u), r); return true } } };
+  const uno = async () => { for (let u; u = cola.shift();) { try { if (RESTO[u] && await copiado(u)) listos++; else { const r = await fetch(abs(u)); if (r.status === 200) { await c.put(abs(u), r); listos++ } } } catch { } if (listos % 8 === 0) await avisar() } };
+  await Promise.all([uno(), uno(), uno()]); await avisar(); if (listos === total) for (const k of await viejas()) await caches.delete(k);
 }
-async function foto(req) {
-  const cache = await caches.open(FOTOS), hit = await cache.match(req.url);
-  if (hit) return hit;
-  try {
-    const res = await fetch(req);
-    if (res.ok || res.type === 'opaque') { cache.put(req.url, res.clone()).then(() => recortar(cache)).catch(() => {}) }
-    return res;
-  } catch (err) { return (await otraMedida(cache, req.url)) || Response.error() }
+self.addEventListener('message', e => { if (e.data?.tipo === 'guardar') e.waitUntil(guardando ||= guardar().finally(() => guardando = null)); else if (e.data?.tipo === 'activar') self.skipWaiting() });
+
+/* archivos propios: la copia de esta versión; si falta, la red; sin señal, las fotos y mapas de la versión anterior */
+async function copia(req) {
+  const c = await caches.open(CACHE), hit = await c.match(req, { ignoreSearch: true }); if (hit) return hit;
+  try { const r = await fetch(req); if (r.status === 200) c.put(req, r.clone()).catch(() => { }); return r }
+  catch { for (const k of await viejas()) { const r = await (await caches.open(k)).match(req, { ignoreSearch: true }); if (r) return r } return Response.error() }
 }
-async function primeroCache(req, nombre) {
-  const cache = await caches.open(nombre), hit = await cache.match(req);
-  if (hit) return hit;
-  const res = await fetch(req); if (res.ok || res.type === 'opaque') cache.put(req, res.clone()).catch(() => {}); return res;
-}
-/* archivos propios: se responde con la copia y se actualiza en segundo plano */
-async function copiaYActualiza(req) {
-  const cache = await caches.open(BASE), hit = await cache.match(req, { ignoreSearch: true });
-  const red = fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()).catch(() => {}); return res }).catch(() => null);
-  return hit || (await red) || Response.error();
-}
-/* la página: primero la red (para ver cambios); si no hay o tarda más de 3 s, la copia */
+const RAIZ = new URL('./', self.registration.scope).pathname;
 async function pagina(req) {
-  const cache = await caches.open(BASE);
-  const copia = () => cache.match('index.html').then(r => r || cache.match('./'));
-  try {
-    const res = await Promise.race([fetch(req), new Promise((_, no) => setTimeout(no, 3000))]);
-    if (res.ok && new URL(req.url).pathname.replace(/index\.html$/, '').endsWith('/')) cache.put('index.html', res.clone()).catch(() => {});
-    return res;
-  } catch (err) { return (await copia()) || Response.error() }
+  const c = await caches.open(CACHE), p = new URL(req.url).pathname, hit = p === RAIZ || p === RAIZ + 'index.html' ? await c.match('index.html') : null;
+  try { return hit || await fetch(req) } catch { return (await c.match('index.html')) || Response.error() }
 }
 self.addEventListener('fetch', e => {
-  const req = e.request; if (req.method !== 'GET') return;
-  const u = new URL(req.url);
-  if (esFoto(u)) { e.respondWith(foto(req)); return }
-  if (esFuente(u)) { e.respondWith(primeroCache(req, FUENTES)); return }
-  if (u.origin !== location.origin) return;
-  if (req.mode === 'navigate') { e.respondWith(pagina(req)); return }
-  e.respondWith(copiaYActualiza(req));
-});
-/* la página manda la lista de fotos principales para guardarlas de entrada */
-self.addEventListener('message', e => {
-  if (!e.data || e.data.tipo !== 'guardar-fotos') return;
-  e.waitUntil(caches.open(FOTOS).then(async cache => {
-    for (const url of e.data.urls) { if (await cache.match(url)) continue; try { const r = await fetch(url, { mode: 'cors' }); if (r.ok) await cache.put(url, r) } catch (err) {} }
-    const fu = await caches.open(FUENTES);
-    for (const url of e.data.fuentes || []) { if (await fu.match(url)) continue; try { const r = await fetch(url, { mode: 'cors' }); if (r.ok) await fu.put(url, r) } catch (err) {} }
-  }));
+  const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin || r.headers.has('range') || u.pathname.endsWith('.mp4')) return;
+  e.respondWith(r.mode === 'navigate' ? pagina(r) : copia(r));
 });

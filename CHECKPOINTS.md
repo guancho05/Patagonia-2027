@@ -76,3 +76,45 @@ Esta sesión se hizo en una PC con Windows sin Git, Node ni Python, a partir del
 | 2026-11-19 | `Patagonia-2027-rediseno-libre` (carpeta aparte) | Etapa 5: rediseño libre. Equivale a la rama `rediseno-libre`; no mezclar con `main`. |
 
 Publicación (etapa 4): **pendiente**, no se pudo hacer desde esta PC. Pasos en `docs/informe-noche.md`, sección del 19/11.
+## Rediseño "Recorrido 3D" (rama `recorrido-3d`, desde el 21/11/2026)
+
+Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Preview de la rama: https://patagonia-2027-git-recorrido-3d-juans-projects-9f7b2d3f.vercel.app
+
+| Fecha | Checkpoint | Qué tiene |
+|---|---|---|
+| 2026-11-21 | `checkpoint/30-antes-recorrido-3d` | `main` publicado (5ff8558), punto de partida del rediseño. |
+| 2026-11-21 | (rama `recorrido-3d`) | Fase 0, primer plan en `docs/informe-recorrido.md`, sin cambios en la web. |
+| 2026-11-23 | `checkpoint/31-antes-plan-route66` | `recorrido-3d` con `main` traído (La Angostura confirmada) y el primer plan. |
+| 2026-11-23 | (rama `recorrido-3d`) | Fase 0 (v2) con la referencia de Route 66: plan en `docs/informe-recorrido.md` y en el artifact https://claude.ai/artifact/HL7Gj71o68WYX44ht7SPjW. Sin cambios en la web. Esperando OK. |
+| 2026-12-24 | `checkpoint/32-antes-mapa-y-estilo` | `recorrido-3d` con `main` traído, antes de la fase 1 del brief de Route 66. |
+| 2026-12-24 | (rama `recorrido-3d`) | Fase 1: prototipo del mapa 3D en `prototipos/31-mapa.html`. La web no cambia. Esperando OK. |
+| 2026-12-24 | `checkpoint/33-mapa-y-estilo-aprobado` | Fase 1 aprobada. |
+| 2026-12-24 | `checkpoint/34-antes-auto-y-mapa` | Antes de corregir el auto y el mapa. |
+| 2026-12-24 | `checkpoint/35-auto-y-mapa-listo` | Auto con trayectoria propia, color, nombres, 390 px y menos triángulos. |
+| 2026-12-24 | `checkpoint/36-antes-intro-carga-transicion` | Antes de la intro, la carga y la transición. |
+| 2026-12-24 | `checkpoint/37-intro-carga-transicion-listo` | Intro con la película al Frey, carga y transición; La Angostura en primera versión. |
+| 2026-12-24 | `checkpoint/38-la-angostura-lista` | La Angostura completa con miniatura 3D en `prototipos/32-viaje.html`. |
+| 2026-12-24 | `checkpoint/40-correcciones-y-seis-destinos` | Las 7 correcciones contra las capturas y los seis destinos con la plantilla; el Frey, a pie. |
+| 2026-12-24 | `checkpoint/41-antes-integracion` | Antes de pasar la web nueva a la raíz: el inicio todavía es la web anterior. |
+| 2026-12-24 | `checkpoint/42-web-completa-lista` | La web nueva es el inicio, con Días, Mapa, Casas, Autos, Gastos y Pesca, sin conexión y sin Otto Meiling. |
+| 2026-12-24 | `checkpoint/43-antes-ajustes-revision` | Igual a la 42: antes de los ajustes de la revisión de Juan. |
+| 2026-12-24 | `checkpoint/44-ajustes-revision-listo` | La rueda mueve el auto, el auto no se sale de la ruta, actividades con fotos, casa o camping al final y una sola entrada al 3D. |
+| 2026-12-24 | `checkpoint/45-sin-auto-en-color` | Igual a la 44, sin el auto que tapaba los nombres en la sección de color. |
+| 2026-12-24 | `checkpoint/46-antes-auto-e-intro` | Antes de rehacer el movimiento del auto en el mapa, el terreno de los bordes, los tramos en 3D y el inicio. |
+| 2026-12-24 | `checkpoint/47-mapa-y-tramos-listo` | Mapa más grande y sin mar, auto siempre sobre la línea, fotos reales del Falkner y tramos en 3D con relieve, altura y nombres. Inicio todavía con la película anterior. |
+| 2026-12-25 | `checkpoint/48-inicio-ruta40-listo` | Película nueva del inicio (RN40 y lago Villarino) en PC y celular, y copia sin señal corregida (versión 18). |
+| 2026-12-25 | `checkpoint/49-antes-iphone` | Antes de los arreglos vistos en el iPhone. |
+| 2026-12-25 | `checkpoint/50-iphone-listo` | Mapa y Menú en todas las pantallas, fotos a pantalla completa, auto que acompaña la velocidad del gesto, flechas dibujadas, créditos simples, inicio con acercamiento de respaldo y recarga desde el inicio (versión 19). |
+| 2026-12-25 | `checkpoint/51-antes-pelicula-andina` | Antes de cambiar la película del inicio (versión 19). |
+| 2026-12-25 | `checkpoint/52-pelicula-andina-lista` | Película andina del inicio en celular y computadora (versión 21). |
+| 2026-12-26 | `checkpoint/53-antes-bajada-frey` | Antes de agregar la bajada del Frey (versión 21). |
+| 2026-12-26 | `checkpoint/54-bajada-frey-lista` | Refugio Frey con la mañana del 6/1 y el paso a Bariloche; el 10/1 de Bariloche ocupa todo el ancho en PC (versión 22). |
+| 2026-12-26 | `checkpoint/55-antes-horarios` | Antes de cargar los horarios reales de vuelos y Buquebus (versión 22). |
+| 2026-12-26 | `checkpoint/56-horarios-listo` | Horarios de vuelos, Buquebus y rafting; trayectos en auto con tiempo, km y Google Maps en cada actividad; Bahía López, Berlina y asado; página y scripts guardados siempre de la misma versión (versión 23). |
+| 2026-12-26 | `checkpoint/57-antes-autos-chapelco` | Antes de corregir dónde se retiran y se devuelven los autos (versión 23). |
+| 2026-12-26 | `checkpoint/58-autos-chapelco-listo` | Autos: retiro y devolución a las 10:30 en el aeropuerto Chapelco, sin traslados al centro (versión 24). |
+| 2026-12-27 | `checkpoint/59-antes-freno` | Antes de sacar el sonido inicial y de cambiar el freno del auto (versión 24). |
+| 2026-12-27 | `checkpoint/60-freno-listo` | Entra siempre en silencio; el auto va pegado al gesto y frena enseguida, en el mapa y en el tramo en 3D (versión 25). |
+| 2026-12-27 | `checkpoint/61-main-antes-de-publicar` | `main` con la web anterior (pat27-v11), antes de publicar la nueva. |
+| 2026-12-27 | `checkpoint/61-recorrido-antes-de-publicar` | `recorrido-3d` en la versión 25, antes de los arreglos para publicar. |
+| 2026-12-27 | `checkpoint/62-publicada-v26` | Primera publicación de la web nueva en `main` (versión 26): Chapelco → Las Pendientes, actividades del mapa que abren su día y actualización sin combinar versiones. |

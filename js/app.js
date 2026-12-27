@@ -69,9 +69,6 @@ const qp = n => QP[n] || n + ', Argentina';
 const lugar = s => encodeURIComponent(s).replace(/%20/g, '+').replace(/%2C/g, ',');   // mismo formato que usa Google al redirigir
 const mapaEmbed = (o, d) => 'https://www.google.com/maps/embed?origin=mfe&pb=!1m6!4m4!4m1!2s' + lugar(qp(o)) + '!4m1!2s' + lugar(qp(d)) + '!5e0!3m1!1ses!5m1!1ses';
 const mapaLink = (o, d) => 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(qp(o)) + '&destination=' + encodeURIComponent(qp(d)) + '&travelmode=driving';
-// Trayecto en auto de una actividad: de dónde a dónde, tiempo, km y una línea cuyo largo es el tiempo de manejo (entera = 3 h 8 min, el tramo más largo). Abre Google Maps.
-const minutos = t => { const h = /(\d+) h/.exec(t), m = /(\d+) min/.exec(t); return (h ? h[1] * 60 : 0) + (m ? +m[1] : 0) };
-const viajeAuto = (v, url) => v ? `<a class="viaje-auto" href="${url(v.o, v.d)}" target="_blank" rel="noopener" aria-label="En auto de ${v.o} a ${v.d}: ${v.t}, ${v.km}. Abrir en Google Maps"><span class="va-r">${v.o} → ${v.d}</span><span class="va-n"><b>${v.t}</b><b>${v.km}</b></span><span class="va-l" style="--p:${Math.max(6, Math.min(100, minutos(v.t) / 188 * 100)).toFixed(0)}%"><i><svg class="va-c" viewBox="0 0 34 16" aria-hidden="true"><path d="M3 12h28c.6 0 1-.4 1-1V9.500c0-1-.6-1.700-1.600-1.900L24 6.500l-4-3.700c-.5-.5-1.200-.8-2-.8H9.500c-.8 0-1.500.4-1.900 1.100L5.500 6.700 3 7.500C2.300 7.700 2 8.300 2 9v2c0 .6.4 1 1 1Z"/><circle cx="9" cy="12" r="2.800"/><circle cx="25" cy="12" r="2.800"/></svg></i></span><span class="va-g">Abrir en Google Maps</span></a>` : '';
 let legObs = null;
 function renderLeg(d) {
   const el = $('leg'), L = LEGS[d.d];
@@ -112,7 +109,7 @@ function select(i, user) {
   $('eb').innerHTML = `<span class="tag" style="background:var(--k-${d.k})">${KL[d.k]}</span><span>Día ${i + 1} · ${d.w} ${d.d}</span>`;
   $('ttl').textContent = d.t; $('lead').textContent = d.lead;
   $('stats').innerHTML = d.st.map(s => `<div class="stat"><dt>${s[0]}</dt><dd>${s[1]}</dd></div>`).join('');
-  $('acts').innerHTML = d.a.map(a => `<li><span class="h">${a[0]}</span><span>${a[1]}${viajeAuto(a[2], mapaLink)}</span></li>`).join('');
+  $('acts').innerHTML = d.a.map(a => `<li><span class="h">${a[0]}</span><span>${a[1]}</span></li>`).join('');
   renderStay(i, d); renderLeg(d); renderFish(d); renderOpt(d);
   $('links').innerHTML = (d.l || []).map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${l[0]} ↗</a>`).join('');
   $('prev').disabled = i === 0; $('next').disabled = i === DAYS.length - 1;

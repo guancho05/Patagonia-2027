@@ -478,11 +478,3 @@ body.lb-open{overflow:hidden}
 .sinred{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--barra-bot) + 10px);z-index:65;max-width:min(92vw,520px);margin:0;padding:8px 14px;border-radius:999px;
   background:var(--pizarra);color:var(--nieve);font-size:.8125rem;line-height:1.35;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.3);border:1px solid var(--granito)}
 .sinred::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pastizal);margin-right:8px}
-
-/* trayecto en auto dentro de una actividad */
-.viaje-auto{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin-top:8px;padding:10px 12px;min-height:44px;border:1px solid var(--linea);border-radius:8px;background:var(--sup-2);color:inherit;text-decoration:none;line-height:1.3}
-.viaje-auto:hover{border-color:var(--polar)}.viaje-auto:focus-visible{outline:3px solid var(--polar);outline-offset:2px}
-.va-r{font-size:14px;grid-column:1/-1}.va-n{display:flex;gap:12px;grid-column:1/-1;font:600 1.15rem/1.2 var(--mono);color:var(--polar)}
-.va-l{grid-column:1/-1;position:relative;height:20px;border-bottom:3px solid var(--linea);margin-top:-2px}.va-l:after{content:"";position:absolute;left:0;bottom:-3px;height:3px;width:var(--p);background:var(--polar)}
-.va-l i{position:absolute;bottom:0;left:max(34px,var(--p));transform:translateX(-100%);width:34px;height:16px}.va-l .va-c{display:block;width:34px;height:16px;fill:var(--polar)}.va-l circle{stroke:var(--sup-2);stroke-width:1.500}
-.va-g{grid-column:1/-1;font-size:13px;text-decoration:underline;text-underline-offset:3px;color:var(--texto-2)}
