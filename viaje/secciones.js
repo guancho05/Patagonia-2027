@@ -1,7 +1,7 @@
 // El plan en texto: Días, Mapa plano, Casas, Autos, Gastos y Pesca. Todo sale de js/datos.js y no necesita 3D ni señal.
 /* global VIAJE, KL, DAYS, BASES, LEGS, QP, STAY, OTHER, AIR, MAP, SC, CITIES, NOCHES_COTIZADAS, AUTOS, PERMISO_PESCA, A_CARGAR, REG, PZ, SPOTS, GUIDES */
 import { DESTINOS } from './datos.js';
-import { afuera, viajeAuto } from './util.js';
+import { afuera, viajeAuto, conDia, noCortar } from './util.js';
 const N = VIAJE.personas, quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const SECC = { dias: 'Días', plano: 'Mapa', casas: 'Casas', autos: 'Autos', gastos: 'Gastos', pesca: 'Pesca' }, ALIAS = { itinerario: 'dias' };
 const usd = n => n == null || isNaN(n) ? 'a confirmar' : 'USD ' + Math.round(n).toLocaleString('es-AR'), noches = n => n + (n === 1 ? ' noche' : ' noches'), casa = n => { for (const c of CITIES) for (const h of c.h) if (h.n === n) return { ...h, c } };
@@ -45,22 +45,22 @@ const HACER = {
 };
 
 function dia(i) {
-  const d = DAYS[i], b = baseDe(i), L = LEGS[d.d], f = PZ[d.t], k = Object.keys(DESTINOS).find(k => DESTINOS[k].dias.includes(d.d)), h = b && STAY[b] && casa(STAY[b]), falta = L?.t === 'a confirmar';
+  const d = DAYS[i], b = baseDe(i), L = LEGS[d.d], f = PZ[d.t], ks = Object.keys(DESTINOS).filter(k => DESTINOS[k].dias.includes(d.d)), h = b && STAY[b] && casa(STAY[b]), falta = L?.t === 'a confirmar';
   return `<header><b>${d.d}</b><i>${DIA[d.w] || d.w}</i><span class="cha">Día ${i + 1} · ${KL[d.k]}</span></header><h2>${d.t}</h2><p class="lead">${d.lead}</p>${datos(d.st)}
-    <dl class="hor">${d.a.map(a => `<div><dt>${a[0] || '·'}</dt><dd>${a[1]}${viajeAuto(a[2], ruta)}</dd></div>`).join('')}</dl>
+    <dl class="hor">${conDia(d).map(a => `<div><dt>${a[0] || '·'}</dt><dd>${a[1]}${viajeAuto(a[2], ruta)}</dd></div>`).join('')}</dl>
     <div class="dos g">${L ? `<section class="caja"><p class="cha">Trayecto</p><h3>${L.o} → ${L.d}</h3><p>${falta ? 'Tiempo, km y ruta: a confirmar' : `<b>${L.km} · ${L.t}</b> por ${L.via}`}</p><p class="ac">${fuera(ruta(L.o, L.d), 'Abrir en Maps')}</p></section>` : ''}${b ? `<section class="caja"><p class="cha">Dormimos</p><h3>${h ? h.n : OTHER[b][0]}</h3><p>${h ? `Confirmada · ${usd(h.tot / N)} por persona, ${noches(nochesEn(b))}` : OTHER[b][1]}</p>${h ? `<p class="ac">${fuera(MAP(h.map), 'Ver en el mapa')}</p>` : ''}</section>` : ''}${f ? `<section class="caja"><p class="cha">Pesca</p><h3>${f.l}</h3><p>${f.no ? '' : f.m + '. ' + f.h + '. '}${f.r}</p></section>` : ''}</div>
-    ${(d.l || []).length ? `<p class="ac">${d.l.map(l => fuera(l[1], l[0])).join('')}</p>` : ''}<nav class="ant"><button class="bt cl" data-d="${i - 1}"${i ? '' : ' disabled'}>← Anterior</button>${k ? `<button class="bt" data-dest="${k}">Ver ${DESTINOS[k].corto}</button>` : ''}<button class="bt cl" data-d="${i + 1}"${i < DAYS.length - 1 ? '' : ' disabled'}>Siguiente →</button></nav>`;
+    ${(d.l || []).length ? `<p class="ac">${d.l.map(l => fuera(l[1], l[0])).join('')}</p>` : ''}<nav class="ant"><button class="bt cl" data-d="${i - 1}"${i ? '' : ' disabled'}>← Anterior</button>${ks.length ? `<span class="ver">${ks.map(k => `<button class="bt" data-dest="${k}">Ver ${DESTINOS[k].corto}</button>`).join('')}</span>` : ''}<button class="bt cl" data-d="${i + 1}"${i < DAYS.length - 1 ? '' : ' disabled'}>Siguiente →</button></nav>`;
 }
 
 export function crearSecciones({ raiz, irDestino, alCerrar }) {
   raiz.innerHTML = `<div class="cab"><h1 class="oculto">El viaje</h1><nav aria-label="Secciones del plan">${Object.entries(SECC).map(([k, n]) => `<button data-s="${k}">${n}</button>`).join('')}</nav><button class="cerrar" aria-label="Cerrar">×</button></div><p class="sinred" role="status" hidden>Sin señal: estás viendo la copia guardada.</p><div class="cuerpo"></div><p class="guardado" role="status"></p>`;
   const q = s => raiz.querySelector(s), C = q('.cuerpo'); let act = null, d = hoy() >= 0 ? hoy() : Math.min(DAYS.length - 1, Math.max(0, parseInt(leer('pat-day', '0')) || 0));
-  const ponerDia = (i, sube) => { d = i; guardar('pat-day', i); q('.dia').innerHTML = dia(i); C.querySelectorAll('.tira2 button').forEach((b, j) => { j === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current') }); const b = C.querySelector(`.tira2 [data-i="${i}"]`), t = q('.tira2'); t.scrollTo({ left: b.offsetLeft - t.clientWidth / 2 + b.clientWidth / 2, behavior: sube && !quieto ? 'smooth' : 'auto' }); if (sube) raiz.scrollTo({ top: 0 }) };
+  const ponerDia = (i, sube) => { d = i; guardar('pat-day', i); q('.dia').innerHTML = dia(i); noCortar(q('.dia')); C.querySelectorAll('.tira2 button').forEach((b, j) => { j === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current') }); const b = C.querySelector(`.tira2 [data-i="${i}"]`), t = q('.tira2'); t.scrollTo({ left: b.offsetLeft - t.clientWidth / 2 + b.clientWidth / 2, behavior: sube && !quieto ? 'smooth' : 'auto' }); if (sube) raiz.scrollTo({ top: 0 }) };
   // cada pestaña se dibuja una vez y queda armada (el mapa plano conserva su zoom)
   const hojas = {}, abrir = (k, fecha) => {      // fecha: abre Días en ese día
     const nd = fecha ? DAYS.findIndex(x => x.d === fecha) : -1; if (nd >= 0) d = nd;
     k = ALIAS[k] || k; if (!SECC[k]) k = 'dias'; act = k; for (const j in hojas) hojas[j].hidden = j !== k;
-    if (!hojas[k]) { const e = hojas[k] = document.createElement('section'); e.className = 'hoja h-' + k; e.setAttribute('aria-label', SECC[k]); e.innerHTML = (k === 'dias' ? '' : `<h2 class="tit">${SECC[k]}</h2>`) + HACER[k](); C.append(e); if (k === 'plano') import('./plano.js').then(m => m.montarPlano(e.querySelector('.plano'))).catch(() => { e.querySelector('.mapa-svg').innerHTML = '<p class="nota">No se pudo cargar el mapa.</p>' }) }
+    if (!hojas[k]) { const e = hojas[k] = document.createElement('section'); e.className = 'hoja h-' + k; e.setAttribute('aria-label', SECC[k]); e.innerHTML = (k === 'dias' ? '' : `<h2 class="tit">${SECC[k]}</h2>`) + HACER[k](); noCortar(e); C.append(e); if (k === 'plano') import('./plano.js').then(m => m.montarPlano(e.querySelector('.plano'))).catch(() => { e.querySelector('.mapa-svg').innerHTML = '<p class="nota">No se pudo cargar el mapa.</p>' }) }
     raiz.querySelectorAll('.cab nav button').forEach(b => b.dataset.s === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); const b = q('.cab [aria-current]'), n = q('.cab nav'); n.scrollLeft = b.offsetLeft - n.clientWidth / 2 + b.clientWidth / 2; raiz.scrollTop = 0; if (k === 'dias') ponerDia(d);
     raiz.classList.add('ab', 'viva'); history.replaceState(null, '', '#' + k);
   };

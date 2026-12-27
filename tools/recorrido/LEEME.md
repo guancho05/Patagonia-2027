@@ -34,3 +34,24 @@ En `tools/recorrido/pelicula/`, con Blender como módulo de Python (`pip install
 ## Prueba del recorrido completo
 
 Con la carpeta del repo servida en `http://localhost:8123` (o `BASE=...`): `node tools/recorrido/flujo.cjs pc|cel|sin|quieto`.
+
+## Geografía del mapa
+
+- Exageración vertical: una sola para todo el mapa, **1,33 veces** (1,8 unidades por km de altura contra 1,35 por km en planta).
+- Zona con detalle: -39,52 a -41,66 de latitud (incluye el rafting en el Manso y Pampa Linda), -72,08 a -70,92 de longitud.
+- `geo/desvios.json`: trazas de OSRM y OpenStreetMap de los desvíos en auto, los senderos y Pampa Linda. Se copia a la carpeta de datos antes de correr `hornear.py`.
+- `geo/posiciones.json`: coordenada real, posición en el mapa y error de cada lugar, antes y después.
+- `comparar-lagos.py`: cuánto coincide el agua dibujada con OpenStreetMap y con el satélite.
+
+## Pruebas de la revisión final
+
+Con el repo servido en el puerto 8123:
+- `revision.cjs <ancho>x<alto> plan|destinos|mapa|links`: ancho de página, áreas táctiles, textos cortados o encimados y consola. `links` lista todos los links.
+- `llegada.cjs <ancho>x<alto> …`: que el recorrido y «Llegada» no pisen texto en ningún destino.
+- `fichas.cjs pc|cel`: las 29 fichas del mapa.
+- `coherencia.cjs`: el mismo trayecto con el mismo tiempo y km en `LEGS`, Días, fichas y tarjetas.
+- `lenta.cjs`: tiempo de carga con 1,6 Mb/s.
+- `actualizar.cjs <carpeta vieja>`: actualización desde otra versión y uso sin señal, con destinos y fichas.
+- `produccion.cjs [url]`: la web publicada.
+
+`parches.cjs` escribe `viaje/parches.js`. Correrlo si cambia `ICONOS` en `mapa/modelos.js`.

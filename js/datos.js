@@ -1,14 +1,14 @@
 /* Patagonia 2027 · DATOS DEL VIAJE
    Único lugar para editar el contenido: itinerario, trayectos, casas, gastos y pesca.
-   js/app.js solo dibuja lo que hay acá. Lo que no está confirmado va como "a confirmar" o null (precio sin cargar).
-   Cada día: {d fecha, w día, k (casa|camp|ref|fly), t título, s resumen, lead, st datos, a actividades [hora, qué], l? links, opt? qué reemplaza el Meiling opcional}. */
-const VIAJE={personas:8,desde:"27/12/2026",hasta:"10/1/2027",noches:14,actualizado:"2026-12-27",version:"pat27-v26"}; // "actualizado": fecha del último cambio del itinerario (año-mes-día). "version" la escribe tools/recorrido/listas-sw.py
-const KL={casa:"Casa",camp:"Camping",ref:"Refugio",fly:"Vuelo"};
+   La web (viaje/ y mapa/) solo dibuja lo que hay acá. Lo que no está confirmado va como "a confirmar" o null (precio sin cargar).
+   Cada día: {d fecha, w día, k (paso|casa|camp|ref|fly), t título, s resumen, lead, st datos, a actividades [hora, qué], l? links}. */
+const VIAJE={personas:8,desde:"27/12/2026",hasta:"10/1/2027",noches:14,actualizado:"2026-12-27",version:"pat27-v27"}; // "actualizado": fecha del último cambio del itinerario (año-mes-día). "version" la escribe tools/recorrido/listas-sw.py
+const KL={paso:"De paso",casa:"Casa",camp:"Camping",ref:"Refugio",fly:"Vuelo"};
 const WG_FREY=["Windguru · Frey (Refugio Lynch, Catedral)","https://www.windguru.cz/1179593"];
 /* Trayecto en auto de una actividad (tercer elemento en "a"): origen, destino, tiempo y km de Google Maps, consultados el 26/12/2026. */
 const V=(o,d,t,km)=>({o,d,t,km});
 const DAYS=[
- {d:"27/12",w:"Dom",k:"casa",t:"Buenos Aires",s:"Bus y barco por Colonia; llegada a Buenos Aires 00:10 y de ahí a Ezeiza",
+ {d:"27/12",w:"Dom",k:"paso",t:"Buenos Aires",s:"Bus y barco por Colonia; llegada a Buenos Aires 00:10 y de ahí a Ezeiza",
   lead:"Buquebus por Colonia: bus desde Tres Cruces a las 19:25 y barco a las 22:40. Llegada a Buenos Aires a las 00:10 del 28/12, comida cerca de la terminal y salida a Ezeiza. No se duerme en Buenos Aires.",
   st:[["Bus en Tres Cruces","19:25"],["Barco en Colonia","22:40"],["Llegada a Buenos Aires","00:10"]],
   a:[
@@ -158,7 +158,7 @@ const BASES=[
 /* Trayectos en auto por fecha. Tiempo y distancia de Google Maps, sin tráfico ni paradas. */
 const LEG=(o,d,t,km,via)=>({o,d,t,km,via});
 const LEGS={"27/12":LEG("Terminal Buquebus","Aeropuerto de Ezeiza","31 min","33 km","autopistas 25 de Mayo y Riccheri"),"28/12":LEG("Aeropuerto Chapelco","Las Pendientes","1 h 3 min","33 km","RN40"),"30/12":LEG("Las Pendientes","Lago Falkner","49 min","41 km","RP19 y RN40, Ruta de los 7 Lagos"),"1/1":LEG("Lago Falkner","Villa Traful","1 h 19 min","55 km","RN40 y RP65"),"3/1":LEG("Villa Traful","Villa La Angostura","1 h 26 min","57 km","RP65 y RN40"),"5/1":LEG("Villa La Angostura","Villa Catedral","1 h 56 min","102 km","RN40"),"6/1":LEG("Villa Catedral","San Carlos de Bariloche","29 min","19 km","Av. Bustillo"),"10/1":LEG("San Carlos de Bariloche","Aeropuerto Chapelco","3 h 17 min","241 km","RN237 y RN40")};
-const QP={"Terminal Buquebus":"Av. Antártida Argentina 821, Buenos Aires, Argentina","Aeropuerto de Ezeiza":"Aeropuerto Internacional Ezeiza, Argentina","Aeroparque":"Aeroparque Jorge Newbery, Buenos Aires","Centro de San Martín":"Plaza San Martín, San Martín de los Andes, Neuquén","Las Pendientes":"Las Pendientes, San Martín de los Andes, Neuquén","Playa Yuco":"Playa Yuco, Neuquén","Pozones del Caleufú":"Pozones del Caleufú, Neuquén","Mirador del Viento":"Mirador del Viento, Villa Traful, Neuquén","BOG Angostura":"Av. Arrayanes 275, Villa La Angostura","Cascada Inacayal":"Cascada Inacayal, Villa La Angostura","Río Correntoso":"Río Correntoso, Villa La Angostura","Parque Nacional Los Arrayanes":"Parque Nacional Los Arrayanes, Villa La Angostura","Centro de Bariloche":"Centro Cívico, San Carlos de Bariloche","Colonia Suiza":"Colonia Suiza, Río Negro","Berlina km 12":"Berlina km 12, Av. Ezequiel Bustillo 11750, San Carlos de Bariloche","Campichuelo y Pioneros":"Campichuelo y Avenida de los Pioneros, San Carlos de Bariloche","Cervecería Patagonia":"Cervecería Patagonia km 24.7, Bariloche","Playa Bonita":"Playa Bonita, San Carlos de Bariloche","Teleférico Cerro Otto":"Teleférico Cerro Otto, San Carlos de Bariloche","Lago Falkner":"Camping Nuevo Falkner, Neuquén","Villa Catedral":"Villa Catedral, San Carlos de Bariloche","Aeropuerto Chapelco":"Aeropuerto Chapelco, Neuquén"};
+const QP={"Terminal Buquebus":"Av. Antártida Argentina 821, Buenos Aires, Argentina","Aeropuerto de Ezeiza":"Aeropuerto Internacional Ezeiza, Argentina","Aeroparque":"Aeroparque Jorge Newbery, Buenos Aires","Centro de San Martín":"Plaza San Martín, San Martín de los Andes, Neuquén","Las Pendientes":"Las Pendientes, San Martín de los Andes, Neuquén","Playa Yuco":"Playa Yuco, Neuquén","Pozones del Caleufú":"Pozones del Caleufú, Neuquén","Mirador del Viento":"Mirador del Viento, Villa Traful, Neuquén","BOG Angostura":"Av. Arrayanes 275, Villa La Angostura","Cascada Inacayal":"Cascada Inacayal, Villa La Angostura","Río Correntoso":"Río Correntoso, Villa La Angostura","Parque Nacional Los Arrayanes":"Parque Nacional Los Arrayanes, Villa La Angostura","Centro de Bariloche":"Centro Cívico, San Carlos de Bariloche","Colonia Suiza":"Colonia Suiza, Río Negro","Berlina km 12":"Berlina km 12, Av. Ezequiel Bustillo 11750, San Carlos de Bariloche","Campichuelo y Pioneros":"Campichuelo y Avenida de los Pioneros, San Carlos de Bariloche","Cervecería Patagonia":"Cervecería Patagonia km 24.7, Bariloche","Playa Bonita":"Playa Bonita, San Carlos de Bariloche","Teleférico Cerro Otto":"Teleférico Cerro Otto, San Carlos de Bariloche","Lago Falkner":"Camping Nuevo Falkner, Neuquén","Villa Catedral":"Villa Catedral, San Carlos de Bariloche","Mirador Bandurrias":"Mirador Bandurrias, San Martín de los Andes","Playa Catritre":"Playa Catritre, San Martín de los Andes","Mirador del Pil Pil":"Mirador Pil Pil, San Martín de los Andes","Lago Machónico":"Lago Machónico, Neuquén","Lago Hermoso":"Lago Hermoso, Neuquén","Cascada Vuliñanco":"Cascada Vuliñanco, Neuquén","Lago Villarino":"Lago Villarino, Neuquén","Cascadas Coa Có y Co Lochi":"Cascada Coa Có, Villa Traful","Lago Espejo":"Playa Lago Espejo, Ruta 40, Neuquén","Bahía López":"Mirador Bahía López, Circuito Chico, San Carlos de Bariloche","Pampa Linda":"Pampa Linda, Río Negro, Argentina","Aeropuerto Chapelco":"Aeropuerto Chapelco, Neuquén"};
 /* Dónde se duerme en cada base: casa elegida (nombre en CITIES) u otro alojamiento [nombre, estado] */
 const STAY={"San Martín":"Casa en Las Pendientes","La Angostura":"BOG Angostura Apartments","Bariloche":"Dúplex con vista al lago"};
 const OTHER={"Buenos Aires":["Sin alojamiento: de la terminal a Ezeiza","De paso"],"Lago Falkner":["Camping Lago Falkner","Carpa · a cargar"],"Villa Traful":["Camping Paloma Araucana","Carpa · a cargar"],"Refugio Frey":["Carpa junto al Refugio Frey","Refugio · a cargar"]};
@@ -191,7 +191,7 @@ const CONF={sma:"Casa en Las Pendientes",vla:"BOG Angostura Apartments",brc:"Dú
 /* Autos y gastos */
 const AUTOS={total:1736,detalle:"Autos: Fiat Cronos (USD 833) y Citroën Basalt (USD 903), Hertz, 13 días"};
 const PERMISO_PESCA={ars:50000,dolar:1575,fechaDolar:"17/11/2026"}; // E-L10, por persona; dólar billete venta Banco Nación
-const A_CARGAR=["Vuelos Ezeiza ⇄ Chapelco","Barco Montevideo → Buenos Aires","Traslado terminal Buquebus → Ezeiza","Campings: Falkner y Traful","Refugio Frey","Rafting en el Manso","Nafta","Súper y comida"];
+const A_CARGAR=["Vuelos Ezeiza → Chapelco y Chapelco → Aeroparque","Buquebus Montevideo ⇄ Buenos Aires","Traslado terminal Buquebus → Ezeiza","Campings: Falkner y Traful","Refugio Frey","Rafting en el Manso","Nafta","Súper y comida"];
 /* Pesca: reglamento 2026/27 (docs/investigacion-pesca.md) */
 const REG="https://chubutstorage.s3.amazonaws.com/Pesca/Reglamento%20PDCP%202026-27%20Baja.pdf";
 const FUERA="Fuera del permiso de 10 días propuesto (31/12 al 9/1): hace falta otro permiso.";
@@ -223,28 +223,4 @@ const GUIDES=[
  ["Bariloche · río Limay","Southern Rivers Patagonia","Medio día, bote, guía, traslado y equipo","USD 410 por bote (1 o 2 personas)","https://southernriverspatagonia.com/daily-trips.html"],
  ["Bariloche · Nahuel Huapi, Moreno o Gutiérrez","Tangol","5 h, spinning, mosca o trolling, máx. 2","Desde USD 362 por persona (a confirmar)","https://www.tangol.com/en/bariloche/day-tours/half-day-fishing-in-nahuel-huapi-moreno-or-gutierrez-lakes/t-2321"],
  ["Villa La Angostura","Cordillera Fly","Iniciación en mosca, medio día","A confirmar","https://www.expedia.com/things-to-do/half-day-initiation-in-fly-fishing-in-villa-la-angostura.a49482849.activity-details"],
- ["Villa Traful · San Martín","—","Sin tarifas publicadas","A confirmar",null]];
-/* Fotos de cada día (por título) y del resumen. u = id de Unsplash; fx, fy = punto de interés (0 a 1) para el recorte;
-   c = id de Cloudinary (Wikimedia Commons) con su crédito. Si un día no tiene foto, se dibuja la ilustración (sc). */
-const FOTOS={
- "Buenos Aires":{u:"1638154642608-da44b991fb6b",alt:"Calle con murales en Buenos Aires"},
- "San Martín de los Andes":{u:"1577931751802-068d861ba420",fy:.76,alt:"San Martín de los Andes: el pueblo, la playa y el muelle sobre el lago Lácar"},
- "Playa Yuco y Pozones del Caleufú":{u:"1551494394-bef2583a09ce",alt:"El lago Lácar entre cerros con bosque"},
- "Ruta de los 7 Lagos hasta el Falkner":{u:"1664349976193-0b9cb8d74329",alt:"El lago Lácar y San Martín de los Andes, donde empieza la Ruta de los 7 Lagos"},
- "Villa Traful":{u:"1677282658035-b22f304341e7",fy:.42,alt:"Muelle de madera sobre el lago Traful"},
- "Bosque sumergido":{u:"1677282658069-d9bd2e9f59c0",fy:.62,alt:"Pescador con mosca metido en el lago"},
- "Villa La Angostura":{u:"1612611155301-ac3e1734c91c",alt:"Bahía del Nahuel Huapi en Villa La Angostura, con bosque y cerros"},
- "Día en La Angostura":{u:"1630548718381-9aed78b3ef81",alt:"Lagos y bosque de Villa La Angostura vistos desde un mirador"},
- "Refugio Frey":{u:"1591043345548-c5cd13e2be51",alt:"Laguna Toncek y las agujas del Catedral junto al Refugio Frey"},
- "Bajada del Frey y Bariloche":{u:"1698006812846-09a8022e549d",alt:"Bariloche: la costanera, la catedral y el lago Nahuel Huapi"},
- "Circuito Chico en bici":{u:"1575819453111-abb276cd4973",fy:.55,alt:"Lagos y penínsulas del Circuito Chico desde la altura"},
- "Rafting en el río Manso":{u:"1737466614751-373adf598fef",fy:.6,alt:"Gomones con gente remando"},
- "Día libre en Bariloche":{u:"1589836262351-edc2c3e1f09d",alt:"Puerto de Bariloche con el centro detrás"},
- "Vuelta a casa":{c:"398b0d86a0",cred:"Dario Alpern, CC BY-SA 4.0 · Wikimedia Commons",alt:"Ruta en la estepa de Neuquén"}
-};
-const MOSAICO=[
- {u:"1577931751802-068d861ba420",fy:.72,alt:"San Martín de los Andes: el pueblo, la playa y el muelle sobre el lago Lácar",t:"San Martín de los Andes",s:"28 al 30/12"},
- {u:"1677282658035-b22f304341e7",fy:.45,alt:"Muelle de madera sobre el lago Traful",t:"Villa Traful",s:"1 y 2/1"},
- {u:"1591043345548-c5cd13e2be51",alt:"Laguna Toncek junto al Refugio Frey",t:"Refugio Frey",s:"5/1"},
- {u:"1698006812846-09a8022e549d",alt:"Bariloche: la costanera, la catedral y el lago Nahuel Huapi",t:"Bariloche",s:"6 al 10/1"}
-];
+ ["Villa Traful · San Martín","Sin tarifas publicadas","Guía y precio","A confirmar",null]];

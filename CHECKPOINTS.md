@@ -118,3 +118,7 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-12-27 | `checkpoint/61-main-antes-de-publicar` | `main` con la web anterior (pat27-v11), antes de publicar la nueva. |
 | 2026-12-27 | `checkpoint/61-recorrido-antes-de-publicar` | `recorrido-3d` en la versión 25, antes de los arreglos para publicar. |
 | 2026-12-27 | `checkpoint/62-publicada-v26` | Primera publicación de la web nueva en `main` (versión 26): Chapelco → Las Pendientes, actividades del mapa que abren su día y actualización sin combinar versiones. |
+| 2026-12-27 | `checkpoint/63-antes-terminar` | Antes de integrar mapa, fichas y Buenos Aires (versión 26). |
+| 2026-12-27 | `checkpoint/64-main-antes-de-publicar` | `main` en la versión 26, antes de publicar la 27. |
+| 2026-12-27 | `checkpoint/64-recorrido-antes-de-publicar` | `recorrido-3d` con la versión 27 terminada y probada. |
+| 2026-12-27 | `checkpoint/65-publicada-v27` | Versión 27 publicada en `main`: 29 fichas, aeropuerto, Buenos Aires, mapa fiel y revisión completa. |

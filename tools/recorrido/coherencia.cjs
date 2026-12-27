@@ -1,0 +1,9 @@
+// Compara trayectos y horarios entre LEGS, Días, fichas y tarjetas, y lista todo el plan: node tools/recorrido/coherencia.cjs
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--disable-3d-apis']}),p=await(await b.newContext()).newPage();await p.goto('http://localhost:8123/index.html?nosw#dias');await p.waitForTimeout(1500);
+const r=await p.evaluate(async()=>{const {LUGARES}=await import('./viaje/lugares.js'),{DESTINOS}=await import('./viaje/datos.js');const o=[];const v={};const par=(de,x)=>{const k=[x.o,x.d].join('→');(v[k]??={})[x.t.replace(/ min$/,'')+' / '+x.km]=((v[k]||{})[x.t.replace(/ min$/,'')+' / '+x.km]||'')+de+' '};
+for(const k in LEGS)par('LEGS',LEGS[k]);for(const d of DAYS)for(const a of d.a)if(a[2])par('DAYS '+d.d,a[2]);for(const k in LUGARES)if(LUGARES[k].auto)par('ficha '+k,LUGARES[k].auto);for(const k in DESTINOS)for(const a of DESTINOS[k].opcionales||[])if(a[5])par('tarjeta '+k,a[5]);
+for(const k in v)if(Object.keys(v[k]).length>1)o.push('DISTINTO '+k+' '+JSON.stringify(v[k]));
+for(const k in LUGARES){const l=LUGARES[k];if(l.dia&&!l.hora)o.push('sin hora '+k);if(l.dia&&!DESTINOS[l.base].dias.includes(l.dia))o.push('día fuera '+k)}
+const lista=Object.entries(v).map(([k,x])=>k+' '+Object.keys(x)[0]);
+return {o,lista,dias:DAYS.map(d=>[d.d,d.w,d.s,d.lead,d.st.map(s=>s.join(' ')).join('; '),d.a.map(a=>a[0]+' '+a[1]+(a[2]?` [${a[2].t} ${a[2].km}]`:'')).join(' / ')]),des:Object.entries(DESTINOS).map(([k,d])=>[k,d.fechas,(d.plan||[]).map(x=>x.join(' ')).join(' | '),(d.total||[]).join(' '),(d.opcionales||[]).map(x=>x.slice(0,3).join(' · ')).join(' | ')]),legs:LEGS}});
+console.log(r.o.join('\n')||'sin diferencias');console.log(r.lista.join('\n'));for(const d of r.dias)console.log('\n'+d.join('\n  '));for(const d of r.des)console.log('\n'+d.join('\n  '));await b.close()})()

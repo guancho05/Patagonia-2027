@@ -94,7 +94,7 @@ function mapaZoom(fig, txt) {
     box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Mapa de la ruta. Con el teclado: + y − para acercar y alejar, flechas para mover, 0 para la vista general.');
     box.addEventListener('keydown', e => { if (e.target !== box) return; const s = vb[2] * 0.2, m = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
       if (m) { if (!zoomed()) return; vb[0] += m[0]; vb[1] += m[1]; fix(vb); req(); later() } else if (e.key === '+' || e.key === '=') ir(around(2)); else if (e.key === '-') ir(around(0.5)); else if (e.key === '0') ir(home); else return; e.preventDefault() });
-    const hint = fig.querySelector('.mapa-hint'); if (hint) hint.textContent = matchMedia('(pointer: coarse)').matches ? 'Dos dedos para acercar; con zoom, un dedo mueve el mapa' : 'Ctrl + rueda o + y − para acercar; con zoom, arrastrá con el mouse';
+    const hint = fig.querySelector('.mapa-hint'); if (hint) hint.textContent = matchMedia('(pointer: coarse)').matches ? 'Dos dedos para acercar; con zoom, un dedo mueve el mapa.' : 'Ctrl + rueda o + y − para acercar; con zoom, arrastrá con el mouse.';
     medir(); vb = home.slice(); labels(kA, Z0[2]); commit();
     new ResizeObserver(() => { const w = box.clientWidth, h = box.clientHeight; if (!w || (Math.abs(w - W) < 1 && Math.abs(h - H) < 1)) return; stop(); medir(); vb = home.slice(); labels(kA, Z0[2]); commit() }).observe(box);
   } catch (e) { console.warn('Mapa', e); box.innerHTML = txt }
