@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { azar, cipres, copa, piedra, coiron, pin, auto, entorno, conBrillo, ROJO } from './modelos.js';
 import { fila } from '../viaje/caminante.js';
+import { aeropuerto, avion, lejosDe, TERMINAL, CENTRO, aLocal } from './aeropuerto.js';
 import { crearCarril, banquina, apoyar, RADIO } from './coche.js';
 
 const SOL = new THREE.Vector3(.62, .56, -.52).normalize();      // tarde de verano: noroeste, arriba a la derecha
@@ -57,11 +58,13 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   // centro con detalle y, alrededor, el mismo relieve con menos puntos: en el borde las dos alturas coinciden
   const alt = leerAlt(bmp, MW, MH), altL = leerAlt(bmpL, ...G.malla), lejosY = (x, z) => bil(altL, ...G.malla, (x - G.x0) / G.lx, (z - G.z0) / G.lz), dentro = (x, z) => Math.min(LX / 2 - Math.abs(x), LZ / 2 - Math.abs(z));
   for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) { const x = (i / (MW - 1) - .5) * LX, z = (j / (MH - 1) - .5) * LZ, d = dentro(x, z); if (d < 6) { const k = suave(0, 6, d); alt[j * MW + i] = alt[j * MW + i] * k + lejosY(x, z) * (1 - k) } }
+  // el aeropuerto va sobre terreno llano, que se funde con el de alrededor
+  const yAero = bil(alt, MW, MH, CENTRO[0] / LX + .5, CENTRO[1] / LZ + .5); for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) { const x = (i / (MW - 1) - .5) * LX, z = (j / (MH - 1) - .5) * LZ, d = lejosDe(x, z); if (d < 5) { const k = suave(.8, 5, d); alt[j * MW + i] = alt[j * MW + i] * k + yAero * (1 - k) } }
   const alto = (x, z) => dentro(x, z) < 0 ? lejosY(x, z) : bil(alt, MW, MH, x / LX + .5, z / LZ + .5);
   const distD = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * LZ / LX); const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(tDist.image, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data; return (X, Z) => { const i = lim(Math.round((X / LX + .5) * c.width), 0, c.width - 1), j = lim(Math.round((Z / LZ + .5) * c.height), 0, c.height - 1), k = (j * c.width + i) * 4; return [(d[k] / 127.5 - 1) * D.rangoAgua, (d[k + 1] / 127.5 - 1) * D.rangoBorde] } })();
 
   // ---------- el auto: trayectoria propia y banquina alisada (el terreno que se ve es el mismo que pisan las ruedas)
-  const TA = .8, andar = crearCarril({ ruta: D.ruta, sigma: 2.8, retro: 13, esc: TA, agua: (x, z) => distD(x, z)[0] }), curvas = andar.curvas(), suelo = banquina(alt, MW, MH, LX, LZ, curvas, (x, z) => distD(x, z)[0] > 0);
+  const TA = .8, andar = crearCarril({ ruta: D.ruta, sigma: 2.8, retro: 13, esc: TA, sale: { de: TERMINAL, lejos: 11 }, agua: (x, z) => distD(x, z)[0] }), curvas = andar.curvas(), suelo = banquina(alt, MW, MH, LX, LZ, curvas, (x, z) => distD(x, z)[0] > 0);
   const altoS = (x, z) => { const u = lim((x / LX + .5) * (MW - 1), 0, MW - 1.001), v = lim((z / LZ + .5) * (MH - 1), 0, MH - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * MW + i; return (suelo[k] * (1 - a) + suelo[k + 1] * a) * (1 - b) + (suelo[k + MW] * (1 - a) + suelo[k + MW + 1] * a) * b };
 
   const E = new THREE.Scene(), cam = new THREE.PerspectiveCamera(17, 2, 60, 1600), reloj = { value: 0 }, tR = ruidoTex();
@@ -114,15 +117,15 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
     const w = s / (L / n), o = P.map((q, i) => { let x = 0, z = 0, t = 0; const m = Math.min(Math.ceil(w * 2.5), i, n - i); for (let j = -m; j <= m; j++) { const g = Math.exp(-.5 * (j / w) ** 2); x += P[i + j][0] * g; z += P[i + j][1] * g; t += g } return [x / t, z / t] }); return o };
   const piso = (x, z, r) => { let h = -9; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * .7, r * .7], [-r * .7, -r * .7], [r * .7, -r * .7], [-r * .7, r * .7]]) h = Math.max(h, alto(x + a, z + b)); return h };
   const cinta = (pts, r, eleva) => { let ys = pts.map(p => piso(p[0], p[1], r * 1.2) + eleva); for (let k = 0; k < 3; k++) ys = ys.map((y, i) => Math.max(y, (ys[Math.max(0, i - 1)] + y + ys[Math.min(ys.length - 1, i + 1)]) / 3)); return pts.map((p, i) => new THREE.Vector3(p[0], ys[i], p[1])) };
-  const NR = celular ? 1000 : 1400, rutaP = Array.from({ length: NR + 1 }, (_, i) => curvas[Math.round(i / NR * (curvas.length - 1))]), ruta3 = cinta(rutaP, .42, .12), mRuta = new THREE.MeshStandardMaterial({ color: ROJO, roughness: .6, emissive: ROJO, emissiveIntensity: .40 });
-  { const p = [], id = [], K = celular ? 5 : 8; ruta3.forEach((v, i) => { const a = ruta3[Math.max(0, i - 1)], b = ruta3[Math.min(NR, i + 1)], t = b.clone().sub(a).setY(0).normalize(), n = new THREE.Vector3(-t.z, 0, t.x); for (let k = 0; k <= K; k++) { const g = k / K * Math.PI; p.push(v.x + n.x * Math.cos(g) * .33, v.y - .16 + Math.sin(g) * .32, v.z + n.z * Math.cos(g) * .33) } if (i) for (let k = 0; k < K; k++) { const o = (i - 1) * (K + 1) + k; id.push(o, o + 1, o + K + 1, o + 1, o + K + 2, o + K + 1) } });
+  const NR = celular ? 1000 : 1400, rutaP = Array.from({ length: NR + 1 }, (_, i) => curvas[Math.round(i / NR * (curvas.length - 1))]), ruta3 = cinta(rutaP, .42, .12), iR = rutaP.findLastIndex((p, i) => i < NR * .2 && Math.hypot(p[0] - TERMINAL[0], p[1] - TERMINAL[1]) < 4.2), mRuta = new THREE.MeshStandardMaterial({ color: ROJO, roughness: .6, emissive: ROJO, emissiveIntensity: .40 });
+  { const p = [], id = [], K = celular ? 5 : 8; ruta3.forEach((v, i) => { const a = ruta3[Math.max(0, i - 1)], b = ruta3[Math.min(NR, i + 1)], t = b.clone().sub(a).setY(0).normalize(), n = new THREE.Vector3(-t.z, 0, t.x); for (let k = 0; k <= K; k++) { const g = k / K * Math.PI; p.push(v.x + n.x * Math.cos(g) * .33, v.y - .16 + Math.sin(g) * .32, v.z + n.z * Math.cos(g) * .33) } if (i > iR + 1) for (let k = 0; k < K; k++) { const o = (i - 1) * (K + 1) + k; id.push(o, o + 1, o + K + 1, o + 1, o + K + 2, o + K + 1) } });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(id); g.computeVertexNormals(); const m = new THREE.Mesh(g, mRuta); m.material.side = THREE.DoubleSide; m.receiveShadow = true; E.add(m) }
   const freyP = pulir(D.frey, .25, 200), LF = freyP.reduce((s, p, i) => i ? s + Math.hypot(p[0] - freyP[i - 1][0], p[1] - freyP[i - 1][1]) : 0, 0);
   { const n = Math.round(LF / .85), g = new THREE.SphereGeometry(.27, 10, 8), m = new THREE.InstancedMesh(g, mRuta, n + 1), o = new THREE.Object3D(); for (let i = 0; i <= n; i++) { const p = freyP[Math.round(i / n * 200)]; o.position.set(p[0], piso(p[0], p[1], .3) + .12, p[1]); o.scale.set(1, .7, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix) } E.add(m) }
   // avance (0 a 1) de cada parada sobre la ruta
   // el auto frena en el punto más cercano donde entra entero en tierra (la huella no pisa el agua)
   const moja = i => { const p = rutaP[i], a = rutaP[Math.max(0, i - 6)], b = rutaP[Math.min(NR, i + 6)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, c = (b[0] - a[0]) / l, s = (b[1] - a[1]) / l; let n = 0; for (const u of [-3.6, -1.8, 0, 1.8, 3.6]) for (const v of [-1.9, 0, 1.9]) if (distD(p[0] + c * u - s * v, p[1] + s * u + c * v)[0] > -.12) n++; return n };
-  const frenos = {}, cerca = k => frenos[k] ??= (() => { const q = D.paradas[k]; let m = 1e9, r = 0; rutaP.forEach((p, i) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d > 22) return; const c = d + moja(i) * 3; if (c < m) { m = c; r = i } }); return r / NR })();
+  const frenos = {}, cerca = k => k === 'chapelco' ? andar.inicio : frenos[k] ??= (() => { const q = D.paradas[k]; let m = 1e9, r = 0; rutaP.forEach((p, i) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d > 22) return; const c = d + moja(i) * 3; if (c < m) { m = c; r = i } }); return r / NR })();
 
   // ---------- pines
   const pines = [], adentro = (x, z) => { let [, b] = distD(x, z); for (let i = 0; i < 80 && b < 3; i++) { const d = Math.hypot(x, z) || 1; x -= x / d * .8; z -= z / d * .8; b = distD(x, z)[1] } return [x, z] };
@@ -152,6 +155,8 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   D.arbolesL.forEach(([x, z, p, este], i) => { if (celular && i % 2) return; const u = az(), t = u < .46 + este * .25 ? 'cip' : u < .76 ? 'len' : 'coi'; tipos[t].push([x, z, (t === 'cip' ? 6.2 + az() * 3.6 : 4.6 + az() * 2.0) * (.86 + .22 * p)]) });
   const mA = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), O = new THREE.Object3D(), col = new THREE.Color();
   mA.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal=normalize(vNormal+vec3(0.,1e-4,1e-4));') };   // las dos caras con la misma luz
+  // nada de árboles sobre el aeropuerto ni delante de él
+  const despeja = l => l.filter(([x, z, h = 1]) => { for (let d = 0; d <= h * .8 + 1; d += 1.5) if (lejosDe(x, z - d) < 1.6) return false; return true }); for (const t in tipos) tipos[t] = despeja(tipos[t]);
   const sembrar = (geos, lista, f) => geos.forEach((g, k) => { const l = lista.filter((_, i) => i % geos.length === k); if (!l.length) return; const m = new THREE.InstancedMesh(g, mA, l.length); l.forEach((q, i) => { f(q); O.updateMatrix(); m.setMatrixAt(i, O.matrix); const v = .84 + az() * .36; m.setColorAt(i, col.setRGB(v * (1 + (az() - .5) * .16), v, v * .94)) }); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; E.add(m) });
   const arbol = q => { O.position.set(q[0], alto(q[0], q[1]) - .12, q[1]); O.rotation.set(-.30 + (az() - .5) * .10, az() * 6.28, (az() - .5) * .10, 'XYZ'); O.scale.set(q[2] * (.95 + az() * .25), q[2], q[2] * (.95 + az() * .25)) };
   const den = celular ? .5 : 1;
@@ -159,6 +164,9 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   const suelto = (n, f) => { const l = []; for (let i = 0; i < n * 6 && l.length < n; i++) { const x = (az() - .5) * LX, z = (az() - .5) * LZ, [a, b] = distD(x, z); if (a > -.7 || b < 1.4 || tapa(x, z, 1)) continue; if (f(x, z)) l.push([x, z]) } return l };
   sembrar([piedra(2), piedra(5), piedra(11)], suelto(celular ? 70 : 150, () => true), q => { O.position.set(q[0], alto(...q) - .05, q[1]); O.rotation.set(0, az() * 6.28, (az() - .5) * .5); O.scale.setScalar(.38 + az() * az() * .85) });
   sembrar([coiron(3), coiron(7)], suelto(celular ? 110 : 240, (x, z) => z > -12 || az() < .25), q => { O.position.set(q[0], alto(...q) - .05, q[1]); O.rotation.set(0, az() * 6.28, 0); O.scale.setScalar(1.1 + az() * 1.1) });
+
+  // ---------- aeropuerto
+  const aero = aeropuerto(yAero, celular), aeroP = { x: CENTRO[0], y: yAero, z: CENTRO[1] }; E.add(aero.g);
 
   // ---------- autos
   const autos = { cronos: auto('cronos', celular), basalt: auto('basalt', celular) }, coche = new THREE.Group(); let cual = 'cronos';
@@ -175,7 +183,7 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   // ---------- cámara y avance
   const e0 = andar.est, est = { get avance() { return e0.t }, get meta() { return andar.meta }, zoom: celular ? 1 : 0, zoomMeta: celular ? 1 : 0, w: 1, h: 1, foco: new THREE.Vector3(), auto: e0 };
   const enRuta = t => { const f = lim(t, 0, 1) * NR, i = Math.min(NR - 1, f | 0); return ruta3[i].clone().lerp(ruta3[i + 1], f - i) };
-  const rX = resorte(4.6), rZ = resorte(4.6), rK = resorte(2.4), rAx = resorte(3.2), rAz = resorte(3.2), rV = resorte(2.6);
+  const rX = resorte(4.6), rZ = resorte(4.6), rK = resorte(2.4), rAx = resorte(3.2), rAz = resorte(3.2), rV = resorte(2.6), T0 = andar.inicio, LA = andar.LARGO;
   const pisar = e => { const A = apoyar(e, altoS, TA), a = autos[cual], cj = a.userData.caja; coche.position.set(e.x, A.y + .03, e.z); coche.rotation.set(-A.rolido, -e.rumbo, A.cabeceo); cj.rotation.set(-e.rolido, 0, e.cabeceo); cj.position.y = -Math.abs(e.cabeceo) * .3; for (const r of a.children) if (r.userData.rueda) { const i = (r.userData.delantera ? 0 : 2) + (r.userData.lado > 0 ? 0 : 1); r.position.y = r.userData.radio + A.susp[i] / (2.45 * TA); r.rotation.y = r.userData.delantera ? -e.doblar : 0; r.rotation.z = -e.dist / (r.userData.radio * 2.45 * TA) } uAuto.value.set(e.x, e.z, Math.cos(e.rumbo), Math.sin(e.rumbo)) };
   const ubicar = dt => {
     const e = andar.mover(dt); pisar(e); if (!quieto && dt < .5) polvo(dt, e);
@@ -183,7 +191,8 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
     // encuadre: toda la maqueta o cerca del auto. Mira un poco hacia adelante y acompaña con un leve retraso
     const asp = est.w / est.h, k = est.zoom, vert = asp < 1, ancho0 = vert ? 62 : 250, ancho1 = vert ? 44 : 104, prisa = rV(suave(45, 190, e.v), dt), ancho = (ancho0 + (ancho1 - ancho0) * k) * (1 + prisa * (vert ? .55 : .32)), sigue = Math.max(4.6, e.v * (vert ? .34 : .2)), inc = THREE.MathUtils.lerp(vert ? 64 : 63, vert ? 60 : 53, k) * Math.PI / 180;
     const ax = rAx(lim(e.v * .30, 0, 9) * Math.cos(e.rumbo), dt), az = rAz(lim(e.v * .30, 0, 9) * Math.sin(e.rumbo), dt), px = e.x + ax, pz = e.z + az, alto2 = ancho / asp / Math.sin(inc) / 2;
-    const tx = THREE.MathUtils.lerp(lim(px * .06, -5, 5) - 1, lim(px, -LX / 2 + ancho * .36, LX / 2 - ancho * .36), vert ? 1 : k), tz = vert ? lim(pz, Math.min(-2, -50 + alto2 * .92), Math.max(-2, 44 - alto2 * .74)) : THREE.MathUtils.lerp(4, lim(pz, -26, 24), k);
+    const k0 = vert ? 1 - suave(0, 46, (e.t - T0) * LA) : 0;      // al comienzo, en vertical, el encuadre baja para mostrar el aeropuerto
+    const tx = 4 * k0 + THREE.MathUtils.lerp(lim(px * .06, -5, 5) - 1, lim(px, -LX / 2 + ancho * .36, LX / 2 - ancho * .36), vert ? 1 : k), tz = vert ? lim(pz, Math.min(-2, -50 + alto2 * .92), Math.max(-2, 44 + 27 * k0 - alto2 * .74)) : THREE.MathUtils.lerp(4, lim(pz, -26, 24), k);
     est.foco.set(rX(tx, dt, sigue), 0, rZ(tz, dt, sigue));   // más rápido: la cámara se aleja y no se queda atrás
     const dist = ancho / 2 / (Math.tan(cam.fov / 2 * Math.PI / 180) * asp); cam.position.set(est.foco.x, est.foco.y + Math.sin(inc) * dist, est.foco.z + Math.cos(inc) * dist); cam.lookAt(est.foco); cam.updateMatrixWorld();
   };
@@ -198,25 +207,25 @@ export async function crearMapa({ lienzo, base, destinos, desvios, alCargar = ()
   let sobre = null, alCuadro = null;
   const cuadro = dt => {
     dt = Math.max(0, dt);
-    reloj.value += quieto ? 0 : dt; ubicar(dt);
+    reloj.value += quieto ? 0 : dt; ubicar(dt); aero.mover(dt);
     for (const p of pines) { p.objetivo = sobre === p.id ? 1 : 0; const junto = p.chico ? 0 : suave(15, 8, Math.hypot(p.x - e0.x, p.z - e0.z)); p.junto = (p.junto || 0) + (junto - (p.junto || 0)) * (1 - Math.exp(-dt * 5)); p.sube += (p.objetivo - p.sube) * (1 - Math.exp(-dt * 9)); if (!quieto) p.fase += dt * (.62 + (p.chico ? .1 : 0)) * (1 - p.sube); const s = Math.sin(p.fase) * 1.25, frente = 0; p.eje.rotation.y = s * (1 - p.sube) + frente * p.sube; p.g.position.y = (p.y0 ??= piso(p.x, p.z, .5)) + p.sube * .9 + p.junto * 1.6 + (quieto ? 0 : Math.sin(p.fase * 1.7) * .05); p.g.scale.setScalar(p.e * (1 + p.sube * .14)) }
     const yF = proy(est.foco.x, 0, est.foco.z)[1] / est.h; mF.uniforms.foco.value = 1 - THREE.MathUtils.lerp(.55, lim(proy(coche.position.x, coche.position.y, coche.position.z)[1] / est.h, .36, .62), est.zoom); mF.uniforms.banda.value = est.w < est.h ? .16 : .13;
     R.setRenderTarget(rt); R.render(E, cam); R.setRenderTarget(null); R.render(esc, FS);
-    if (alCuadro) alCuadro(pines.map(p => { const e = p.e, a = proy(p.x, p.g.position.y + e * .58, p.z - e * .41), b = proy(p.x, p.g.position.y + e * 1.02, p.z - e * .73); return { id: p.id, x: a[0], y: a[1], r: Math.max(14, (a[1] - b[1]) * 1.06), z: p.z, junto: p.junto, rx: Math.abs(proy(p.x + p.e * .56, p.g.position.y + e * .6, p.z)[0] - a[0]) } }));
+    if (alCuadro) alCuadro(pines.map(p => { const e = p.e, a = proy(p.x, p.g.position.y + e * .58, p.z - e * .41), b = proy(p.x, p.g.position.y + e * 1.02, p.z - e * .73); return { id: p.id, x: a[0], y: a[1], r: Math.max(14, (a[1] - b[1]) * 1.06), z: p.z, junto: p.junto, rx: Math.abs(proy(p.x + p.e * .56, p.g.position.y + e * .6, p.z)[0] - a[0]) } }), (() => { const a = proy(aeroP.x, aeroP.y + .5, aeroP.z), u = (est.w < est.h ? 44 : THREE.MathUtils.lerp(250, 104, est.zoom)) / est.w; return { id: 'aero', x: a[0], y: a[1], rx: 7 / u, r: 8.4 / u } })());
   };
-  andar.poner(0, .05); R.shadowMap.needsUpdate = true; ubicar(1); await R.compileAsync(E, cam).catch(() => { }); cuadro(.016);
+  andar.poner(andar.inicio, 1); R.shadowMap.needsUpdate = true; ubicar(1); await R.compileAsync(E, cam).catch(() => { }); cuadro(.016);
 
   // miniaturas de la interfaz: se dibujan con la misma maqueta
   const mini = (escena, c, w, h) => { const t = new THREE.WebGLRenderTarget(w, h, { samples: 4 }); t.texture.colorSpace = THREE.SRGBColorSpace; R.setRenderTarget(t); const o = R.getClearAlpha(); R.setClearColor(0, 0); R.clear(); R.render(escena, c); const b = new Uint8Array(w * h * 4); R.readRenderTargetPixels(t, 0, 0, w, h, b); R.setRenderTarget(null); R.setClearAlpha(o); t.dispose(); const k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d'), im = x.createImageData(w, h); for (let y = 0; y < h; y++) im.data.set(b.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); x.putImageData(im, 0, 0); return k };
   const lineal = k => { const x = k.getContext('2d'), d = x.getImageData(0, 0, k.width, k.height); for (let i = 0; i < d.data.length; i += 4) for (let c = 0; c < 3; c++) { const v = d.data[i + c] / 255; d.data[i + c] = 255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055) } x.putImageData(d, 0, 0); return k };
   return {
-    pines, est, D, renderer: R, cerca, andar, proy, alto,
+    aero, pines, est, D, renderer: R, cerca, andar, proy, alto,
     avanzar(d, v) { andar.arrastrar(d, v); if (est.zoomMeta < .6) est.zoomMeta = 1 }, soltar(v) { andar.soltar(v) }, ir(t) { return andar.ir(t) }, acercar(z) { est.zoomMeta = lim(z, 0, 1) },
     kmPorPixel() { return (est.w < est.h ? 44 : THREE.MathUtils.lerp(250, 104, est.zoom)) / est.w },
     senalar(id) { sobre = id }, alCuadro(f) { alCuadro = f }, cuadro, saltar(t = andar.meta, hacia) { andar.poner(t, hacia); ubicar(1); ubicar(1) },
     cambiarAuto(k) { cual = k; for (const n in autos) autos[n].visible = n === k }, autoActual: () => cual,
     girarPines(f) { pines.forEach((p, i) => p.fase = f + i * 1.37) },
-    retrato(k, w = 320, h = 200, ang = .62, cam = [4.6, 11.6, .62, 15.5]) { const s = new THREE.Scene(); s.environment = E.environment; s.environmentIntensity = .4; const a = k === 'pie' ? fila() : auto(k); a.rotation.y = ang; if (k === 'pie') { const f = ang > 1 ? 1 : 1.35; a.scale.setScalar(f) } s.add(a); const l = new THREE.DirectionalLight('#ffe6bd', 2.1); l.position.set(5, 8, 6); s.add(l, new THREE.HemisphereLight('#dfe8f5', '#8d7a58', .8)); const c = new THREE.PerspectiveCamera(cam[3], w / h, .1, 60); c.position.set(0, cam[0], cam[1]); c.lookAt(0, cam[2], 0); return lineal(mini(s, c, w, h)) },
+    retrato(k, w = 320, h = 200, ang = .62, cam = [4.6, 11.6, .62, 15.5]) { const s = new THREE.Scene(); s.environment = E.environment; s.environmentIntensity = .4; const a = k === 'pie' ? fila() : k === 'avion' ? avion() : auto(k); if (k === 'avion') a.scale.setScalar(.52); a.rotation.y = ang; if (k === 'pie') { const f = ang > 1 ? 1 : 1.35; a.scale.setScalar(f) } s.add(a); const l = new THREE.DirectionalLight('#ffe6bd', 2.1); l.position.set(5, 8, 6); s.add(l, new THREE.HemisphereLight('#dfe8f5', '#8d7a58', .8)); const c = new THREE.PerspectiveCamera(cam[3], w / h, .1, 60); c.position.set(0, cam[0], cam[1]); c.lookAt(0, cam[2], 0); return lineal(mini(s, c, w, h)) },
     vistaChica(t, w = 200, h = 200) { const p = enRuta(t), c = new THREE.PerspectiveCamera(30, w / h, 5, 500); c.position.set(p.x, 58, p.z + 46); c.lookAt(p.x, 0, p.z); const o = andar.est.t; andar.poner(t); pisar(andar.mover(0)); const k = lineal(mini(E, c, w, h)); andar.poner(o); pisar(andar.mover(0)); return k },
     calidad(v) { if (v) { dpr = v; medir() } return dpr }
   };

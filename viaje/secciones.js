@@ -45,11 +45,11 @@ const HACER = {
 };
 
 function dia(i) {
-  const d = DAYS[i], b = baseDe(i), L = LEGS[d.d], f = PZ[d.t], k = Object.keys(DESTINOS).find(k => DESTINOS[k].dias.includes(d.d)), h = b && STAY[b] && casa(STAY[b]), falta = L?.t === 'a confirmar';
+  const d = DAYS[i], b = baseDe(i), L = LEGS[d.d], f = PZ[d.t], ks = Object.keys(DESTINOS).filter(k => DESTINOS[k].dias.includes(d.d)), h = b && STAY[b] && casa(STAY[b]), falta = L?.t === 'a confirmar';
   return `<header><b>${d.d}</b><i>${DIA[d.w] || d.w}</i><span class="cha">Día ${i + 1} · ${KL[d.k]}</span></header><h2>${d.t}</h2><p class="lead">${d.lead}</p>${datos(d.st)}
     <dl class="hor">${d.a.map(a => `<div><dt>${a[0] || '·'}</dt><dd>${a[1]}${viajeAuto(a[2], ruta)}</dd></div>`).join('')}</dl>
     <div class="dos g">${L ? `<section class="caja"><p class="cha">Trayecto</p><h3>${L.o} → ${L.d}</h3><p>${falta ? 'Tiempo, km y ruta: a confirmar' : `<b>${L.km} · ${L.t}</b> por ${L.via}`}</p><p class="ac">${fuera(ruta(L.o, L.d), 'Abrir en Maps')}</p></section>` : ''}${b ? `<section class="caja"><p class="cha">Dormimos</p><h3>${h ? h.n : OTHER[b][0]}</h3><p>${h ? `Confirmada · ${usd(h.tot / N)} por persona, ${noches(nochesEn(b))}` : OTHER[b][1]}</p>${h ? `<p class="ac">${fuera(MAP(h.map), 'Ver en el mapa')}</p>` : ''}</section>` : ''}${f ? `<section class="caja"><p class="cha">Pesca</p><h3>${f.l}</h3><p>${f.no ? '' : f.m + '. ' + f.h + '. '}${f.r}</p></section>` : ''}</div>
-    ${(d.l || []).length ? `<p class="ac">${d.l.map(l => fuera(l[1], l[0])).join('')}</p>` : ''}<nav class="ant"><button class="bt cl" data-d="${i - 1}"${i ? '' : ' disabled'}>← Anterior</button>${k ? `<button class="bt" data-dest="${k}">Ver ${DESTINOS[k].corto}</button>` : ''}<button class="bt cl" data-d="${i + 1}"${i < DAYS.length - 1 ? '' : ' disabled'}>Siguiente →</button></nav>`;
+    ${(d.l || []).length ? `<p class="ac">${d.l.map(l => fuera(l[1], l[0])).join('')}</p>` : ''}<nav class="ant"><button class="bt cl" data-d="${i - 1}"${i ? '' : ' disabled'}>← Anterior</button>${ks.length ? `<span class="ver">${ks.map(k => `<button class="bt" data-dest="${k}">Ver ${DESTINOS[k].corto}</button>`).join('')}</span>` : ''}<button class="bt cl" data-d="${i + 1}"${i < DAYS.length - 1 ? '' : ' disabled'}>Siguiente →</button></nav>`;
 }
 
 export function crearSecciones({ raiz, irDestino, alCerrar }) {

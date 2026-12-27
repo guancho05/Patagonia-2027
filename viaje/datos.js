@@ -1,7 +1,8 @@
 // Textos de las pantallas nuevas. Los datos del viaje salen de js/datos.js (DAYS, LEGS, CITIES, STAY…).
-export const RECORRIDO = ['sma', 'falkner', 'traful', 'angostura', 'frey', 'bariloche'];
+export const RECORRIDO = ['ba', 'sma', 'falkner', 'traful', 'angostura', 'frey', 'bariloche'];
 export const DATO = ['El Parque Nacional Los Arrayanes conserva más de 1.700 hectáreas', 'y tiene árboles de más de 650 años.'];   // Fotos de actividades (viaje/fotos/act/): [archivo, qué se ve, 1 si es de referencia y no del lugar exacto], en el orden de `opcionales`.
 export const FOTO_ACT = {
+  ba: [['ba-diques', 'Los diques de Puerto Madero', 1]],
   sma: [['bandurrias', 'San Martín de los Andes y el Lácar desde arriba'], ['sup', 'Una persona en tabla sobre un lago del Parque Nacional Lanín', 1], ['lacar', 'El lago Lácar entre cerros con bosque'], ['rio', 'Río de agua verde entre el bosque', 1]],
   falkner: [['falkner-cerros', 'Cerros nevados sobre el Lago Falkner'], ['falkner-cartel', 'El cartel del Lago Falkner, con el lago detrás'], ['puente', 'Río de montaña entre rocas y bosque, con un puente peatonal', 1], ['pesca-rio', 'Pescador con mosca metido en un río', 1]],
   traful: [['traful-muelle', 'Muelle de madera sobre el lago Traful', 1], ['kayak', 'Una persona en kayak en un lago', 1], ['rio', 'Río de agua verde entre el bosque', 1], ['traful-pesca', 'Pescador con mosca metido en el lago Traful']],
@@ -11,11 +12,25 @@ export const FOTO_ACT = {
 };
 // Las seis fotos que pasan en la sección de color y la de la carpa donde todavía no hay foto propia del lugar.
 export const COLLA = {
+  ba: ['ba-puente', 'ba-diques', 'ba-atardecer'],
   sma: ['bandurrias', 'sup', 'lacar', 'rio', 'pesca-costa', 'playa'], falkner: ['falkner-cartel', 'pesca-rio', 'bosque', 'falkner-cerros', 'puente', 'camping-bici'], traful: ['traful-pesca', 'kayak', 'traful-muelle', 'rio', 'camping-bici', 'bosque'],
   angostura: ['arrayanes', 'kayak', 'angostura-mirador', 'pesca-costa', 'arrayanes-bici', 'bahia'], frey: ['frey-laguna', 'sendero', 'frey-agujas', 'bosque', 'camping-bici', 'lopez'], bariloche: ['mirador-bici', 'rafting', 'circuito', 'pesca-rio', 'kayak', 'lopez']
 };
 export const CARPA = { falkner: ['camping-playa', 'Una casilla y una mesa en la playa de un lago', 1], traful: ['camping-bici', 'Carpa y bicicletas junto a un lago', 1] };
+/* global DAYS, LEGS */
+const dia = d => DAYS.find(x => x.d === d);
 export const DESTINOS = {
+  // de paso: no se duerme, no lleva casa, tramo en 3D ni parche. Los horarios, km y tiempos salen de DAYS y LEGS.
+  ba: {
+    corto: 'Buenos Aires', base: 'Buenos Aires', nombre: ['Buenos', 'Aires'], completo: 'Buenos Aires', fechas: '27 de diciembre y 10 de enero', listo: true, dePaso: true, color: [84, 42, 72], leg: '27/12', dias: ['27/12', '10/1'], foto: 'El Puente de la Mujer y las torres de Puerto Madero, de noche',
+    tramo: ['Terminal Buquebus', 'Autopista 25 de Mayo', 'Autopista Riccheri', 'Aeropuerto de Ezeiza'], via: 'autopistas 25 de Mayo y Riccheri', get total() { const l = LEGS['27/12']; return [l.km, l.t] },
+    lugares: ['Buquebus', 'Ezeiza', 'Aeroparque'], titular: ['Ida', 'y vuelta'],
+    get plan() { return [['27/12', dia('27/12').lead], ['10/1', dia('10/1').st.map(s => `${s[0]} ${s[1]}`).join('. ') + '.']] },
+    // tarjetas de Días: ida, el 27/12 entero y el vuelo del 28/12; vuelta, el 10/1 desde Aeroparque
+    get tarjetas() { const i = dia('27/12'), v = dia('28/12'), r = dia('10/1'), n = r.a.findIndex(a => /Aeroparque y traslado/.test(a[1])); return [{ x: i, t: 'Ida', s: i.s, a: [...i.a, ...v.a.filter(a => /^Vuelo/.test(a[1])).map(a => [`${a[0]}<small>${v.d}</small>`, a[1], a[2]])], st: i.st }, { x: r, t: 'Vuelta', a: r.a.slice(n), st: r.st.filter(s => s[0] !== 'Vuelo') }] },
+    get llegar() { const l = LEGS['27/12'], v = dia('10/1').a.find(a => a[2]?.o === 'Aeroparque')[2]; return [{ n: '28/12, a la ida', ...l }, { n: '10/1, a la vuelta', ...v }] },
+    opcionales: [['Comer cerca de la terminal', '28/12 · al llegar, 00:10', 'Lugar a confirmar.', 'https://www.google.com/maps/search/?api=1&query=Terminal+Buquebus+Buenos+Aires', 'Ver la zona en el mapa']]
+  },
   sma: {
     corto: 'San Martín', base: 'San Martín', nombre: ['San Martín', 'de los Andes'], completo: 'San Martín de los Andes', fechas: '28 y 29 de diciembre', listo: true, color: [36, 84, 66], leg: '28/12', dias: ['28/12', '29/12'], ciudad: 'sma', noches: 2, foto: 'San Martín de los Andes desde arriba: la playa, el muelle y el lago Lácar',
     tramo: ['Aeropuerto Chapelco', 'Chapelco Grande', 'Chapelco Chico', 'Arroyo del Molino', 'San Martín de los Andes'], via: 'RN40', total: ['23 km', '30 min'],
