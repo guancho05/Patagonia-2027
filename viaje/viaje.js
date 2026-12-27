@@ -7,6 +7,8 @@ import { animar, espera, AVION } from './util.js';
 import { crearSecciones, SECC, ALIAS } from './secciones.js';
 import './visor.js';
 import { crearGuia } from './guia.js';
+import { crearFicha } from './ficha.js';
+import { LUGARES, HASH_L } from './lugares.js';
 import { DATO, DESTINOS, RECORRIDO } from './datos.js';
 const $ = i => document.getElementById(i), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, Q = new URLSearchParams(location.search), foto = Q.has('foto'), PAPEL = [244, 237, 213], PAPEL2 = [235, 229, 208];
 { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), d = x.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 150; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255 } x.putImageData(d, 0, 0); $('grano').style.background = `url(${c.toDataURL()}) 0 0/170px` }
@@ -31,7 +33,7 @@ const lCarga = lineaRuta($('lCarga'), R, { paradas: ['sma', 'bariloche'] }), des
 const directo = destinoDe[0] !== '' || foto; if (directo) $('intro').remove(); else $('intro').classList.add('ab'); const alPlan = !!(SECC[destinoDe[0]] || ALIAS[destinoDe[0]]); if (!alPlan) $('carga').classList.add('ab', 'entraC');
 // si se entra directo al plan, el 3D no se baja hasta que haga falta
 let pedirMapa; const hace3D = new Promise(r => pedirMapa = r); if (!alPlan) pedirMapa();
-const cargaMapa = hace3D.then(() => montarMapa({ alCargar: p => real = p * .82, destinoListo: k => !!DESTINOS[k]?.listo, alEntrar: (k, corta) => irA(k, corta) })).then(m => { mapa = m; real = 1; if (m && pantalla !== 'mapa' && (alPlan || !directo)) m.pausar(); return m });
+const cargaMapa = hace3D.then(() => montarMapa({ alCargar: p => real = p * .82, destinoListo: k => !!DESTINOS[k]?.listo, alEntrar: (k, corta) => irA(k, corta), alLugar: k => { FI.abrir(k); poner('#' + HASH_L[k]); if (innerWidth <= 760) setTimeout(() => FI.abierta && mapa?.pausar(), 700) } })).then(m => { mapa = m; real = 1; if (m && pantalla !== 'mapa' && (alPlan || !directo)) m.pausar(); return m });
 const dibujarCarga = () => new Promise(r => { const t0 = performance.now(); let ant = t0; const paso = t => { const dt = Math.min(.1, (t - ant) / 1000); ant = t; const tope = quieto || foto ? 1 : Math.min(1, (t - t0) / 1500); visto += Math.max(0, Math.min(real, tope) - visto) * (1 - Math.exp(-dt * 9)); if (real >= 1 && tope >= 1 && visto > .994) visto = 1; lCarga.poner(visto); $('carga').setAttribute('aria-valuenow', Math.round(visto * 100)); visto < 1 ? requestAnimationFrame(paso) : r() }; requestAnimationFrame(paso) });
 
 const sin3D = !document.createElement('canvas').getContext('webgl2'); document.documentElement.classList.toggle('sin3d', sin3D); let pantalla = 'intro'; const barraLista = import('./destino.js').catch(e => (console.warn(e), null));
@@ -59,7 +61,7 @@ export async function transicion(k, cambiar, corta) {   // corta: desde el menú
   T.classList.add('chau'); await espera(quieto ? 0 : 300); frente.poner(0, 1); T.classList.remove('ab', 'viva', 'chau'); asfalto.parar(); actual = k; await destapar(corta ? 650 : 950); ocupada = false;
 }
 async function irA(k, corta) {
-  const m = await barraLista; if (!m) return avisar('No se pudo abrir el destino'); D ||= m.crearDestino({ raiz: $('destino'), R, conseguir, contar, volver, ir, abrirMini, quieto, foto }); if (ocupada) return;
+  const m = await barraLista; if (!m) return avisar('No se pudo abrir el destino'); D ||= m.crearDestino({ raiz: $('destino'), R, conseguir, contar, volver, ir, abrirMini, quieto, foto, abrirLugar: k => FI.abrir(k) }); if (ocupada) return;
   await transicion(k, async () => { dejarMini(); await D.preparar(k); $('destino').classList.add('ab'); pantalla = 'destino' }, corta === true); poner('#' + HASH[k]); D.entrar();
 }
 const HASH = { ba: 'buenos-aires', sma: 'san-martin', falkner: 'lago-falkner', traful: 'villa-traful', angostura: 'la-angostura', frey: 'refugio-frey', bariloche: 'bariloche' }, deHash = h => Object.keys(HASH).find(k => HASH[k] === h), poner = h => { if (location.hash !== h) history.replaceState(null, '', h) };
@@ -72,6 +74,9 @@ let mini = null, miniDe = ''; const dejarMini = () => { if (pantalla !== 'mini')
   try { const m = await import('./miniatura.js'); const id = k + (DESTINOS[k].aPie ? '' : mapa?.M.autoActual()); if (miniDe !== id) { mini?.cerrar(); mini = null; miniDe = '' } if (!mini) $('miniCarga').hidden = false; mini ||= await m.crearMiniatura({ raiz: $('mini3d'), k, auto: mapa?.M.autoActual() || 'cronos', cerrar: cerrarMini, quieto, foto, dpr: +Q.get('dpr') || 0 }); miniDe = id } catch (e) { console.warn(e); await tapar(400); $('mini3d').classList.remove('ab'); D?.seguir(); frente.poner(0, 1); await destapar(700); ocupada = false; return avisar('Este equipo no puede mostrar el 3D') } mini.entrar(); $('miniCarga').hidden = true; pantalla = 'mini'; poner('#' + HASH[k] + '/3d'); await destapar(900); ocupada = false;
 }
 async function cerrarMini() { if (ocupada) return; ocupada = true; await tapar(700); mini.salir(); $('mini3d').classList.remove('ab'); D?.seguir(); pantalla = 'destino'; poner('#' + HASH[actual]); frente.poner(0, 1); await destapar(800); ocupada = false }
+
+// --- ficha de un lugar: se abre sobre el mapa o sobre el destino
+const FI = crearFicha({ raiz: $('ficha'), alCerrar: () => { if (pantalla === 'mapa') { poner('#mapa'); if (!S.abierta) mapa?.seguir() } }, verDia: f => { FI.cerrar(); S.verDia(f) }, irDestino: k => { FI.cerrar(); if (pantalla === 'destino' && actual === k) return D.rollo.scrollTo({ top: 0, behavior: 'smooth' }); saltarA(k) }, verMapa: async k => { FI.cerrar(); if (S.abierta) S.cerrar(true); if (pantalla === 'destino') await volver(); mapa?.verLugar(k, false) }, enMapa: () => pantalla === 'mapa' && !!mapa });
 
 // --- lista de destinos: versión liviana, para quien quiere el dato
 function abrirDestinos() { const p = $('destinos'); barraLista.then(m => { m.listaDestinos(p.querySelector('.fichas'), { parches, ir: k => { cerrarDestinos(1); DESTINOS[k].listo ? irA(k) : pantalla === 'mapa' ? mapa?.entrar(k) : ir(k) } }); p.classList.add('ab', 'viva'); p.querySelector('.cerrar').focus() }) }
@@ -91,7 +96,7 @@ $('autos').addEventListener('click', e => { if (e.target.closest('a')) { e.preve
 addEventListener('hashchange', () => { const k = location.hash.slice(1); if (SECC[k] || ALIAS[k]) S.abrir(k) });
 
 // --- links directos: #mapa, #destinos, #la-angostura, #la-angostura/3d
-if (alPlan) { pantalla = 'carga'; S.abrir(destinoDe[0]) } else if (directo) { pantalla = 'carga'; await terminarCarga(); const kd = deHash(destinoDe[0]); if (kd) { const m = await barraLista; D = m.crearDestino({ raiz: $('destino'), R, conseguir, contar, volver, ir, abrirMini, quieto, foto }); await D.preparar(kd); mapa?.pausar(); $('destino').classList.add('ab'); $('carga').classList.remove('ab'); actual = kd; pantalla = 'destino'; D.entrar(); if (destinoDe[1] === '3d') await abrirMini(kd) } else { await abrirMapa(); if (destinoDe[0] === 'destinos') abrirDestinos() } }
+if (alPlan) { pantalla = 'carga'; S.abrir(destinoDe[0]) } else if (directo) { pantalla = 'carga'; await terminarCarga(); const kd = deHash(destinoDe[0]); if (kd) { const m = await barraLista; D = m.crearDestino({ raiz: $('destino'), R, conseguir, contar, volver, ir, abrirMini, quieto, foto, abrirLugar: k => FI.abrir(k) }); await D.preparar(kd); mapa?.pausar(); $('destino').classList.add('ab'); $('carga').classList.remove('ab'); actual = kd; pantalla = 'destino'; D.entrar(); if (destinoDe[1] === '3d') await abrirMini(kd) } else { const kl = Object.keys(HASH_L).find(k => HASH_L[k] === destinoDe[0]); if (kl && mapa) mapa.verLugar(kl, false); await abrirMapa(); if (destinoDe[0] === 'destinos') abrirDestinos(); if (kl) mapa ? mapa.verLugar(kl) : FI.abrir(kl) } }
 Object.assign(window, { VIAJE_UI: { ir: irA, volver, abrirMini, empezar, frente, get pantalla() { return pantalla }, get mini() { return mini }, get destino() { return D } }, M: mapa?.M }); cargaMapa.then(m => { window.M = m?.M; window.listo = 1 });
 
 // --- sin conexión: guarda la web completa en el teléfono y avisa cuándo termina

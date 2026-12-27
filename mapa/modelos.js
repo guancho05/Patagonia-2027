@@ -124,3 +124,13 @@ export function entorno(render) {
   const sol = new THREE.Mesh(new THREE.SphereGeometry(7, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 7.4, 5) })); sol.position.set(28, 24, -26); s.add(sol);
   const pm = new THREE.PMREMGenerator(render), t = pm.fromScene(s, .03).texture; pm.dispose(); return t;
 }
+
+// casita de los pueblos: cuatro paredes y techo a dos aguas
+export function casita(techo) {
+  const g = new THREE.BufferGeometry(), P = [], K = [], a = .5, b = .36, h = .34, c = .62, v = .06, m = new THREE.Color('#e6d6b8'), t = new THREE.Color(techo);
+  const cara = (l, k) => { for (const i of l.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]) { P.push(...l[i]); K.push(k.r, k.g, k.b) } };
+  cara([[-a, 0, b], [a, 0, b], [a, h, b], [-a, h, b]], m); cara([[a, 0, -b], [-a, 0, -b], [-a, h, -b], [a, h, -b]], m);
+  for (const x of [-a, a]) { cara([[x, 0, -b], [x, 0, b], [x, h, b], [x, h, -b]], m); cara([[x, h, -b], [x, h, b], [x, c, 0]], m) }
+  cara([[-a - v, h - .04, b + v], [a + v, h - .04, b + v], [a + v, c, 0], [-a - v, c, 0]], t); cara([[a + v, h - .04, -b - v], [-a - v, h - .04, -b - v], [-a - v, c, 0], [a + v, c, 0]], t);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.computeVertexNormals(); return g;
+}

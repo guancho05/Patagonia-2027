@@ -67,5 +67,5 @@ export function crearSecciones({ raiz, irDestino, alCerrar }) {
   raiz.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) abrir(b.dataset.s); else if (b.dataset.i) ponerDia(+b.dataset.i, 1); else if (b.dataset.d) ponerDia(+b.dataset.d, 1); else if (b.dataset.dest) irDestino(b.dataset.dest); else if (b.className === 'cerrar') cerrar(); });
   addEventListener('keydown', e => { if (!act) return; if (e.key === 'Escape') cerrar(); else if (act === 'dias' && !e.target.closest?.('.mapa-svg')) { if (e.key === 'ArrowLeft' && d) ponerDia(d - 1, 1); else if (e.key === 'ArrowRight' && d < DAYS.length - 1) ponerDia(d + 1, 1) } });
   const red = () => q('.sinred').hidden = navigator.onLine; addEventListener('online', red); addEventListener('offline', red); red();
-  return { abrir, cerrar, get abierta() { return act }, guardado(t) { q('.guardado').textContent = t } };
+  return { abrir, cerrar, verDia(f) { abrir('dias'); ponerDia(DAYS.findIndex(x => x.d === f), 1) }, get abierta() { return act }, guardado(t) { q('.guardado').textContent = t } };
 }

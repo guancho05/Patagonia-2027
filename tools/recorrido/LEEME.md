@@ -34,3 +34,11 @@ En `tools/recorrido/pelicula/`, con Blender como módulo de Python (`pip install
 ## Prueba del recorrido completo
 
 Con la carpeta del repo servida en `http://localhost:8123` (o `BASE=...`): `node tools/recorrido/flujo.cjs pc|cel|sin|quieto`.
+
+## Prototipo sin aprobar: geografía del mapa
+
+- Exageración vertical: una sola para todo el mapa, **1,33 veces** (1,8 unidades por km de altura contra 1,35 por km en planta).
+- Zona con detalle: -39,52 a -41,66 de latitud (incluye el rafting en el Manso y Pampa Linda), -72,08 a -70,92 de longitud.
+- `geo/desvios.json`: trazas de OSRM y OpenStreetMap de los desvíos en auto, los senderos y Pampa Linda. Se copia a la carpeta de datos antes de correr `hornear.py`.
+- `geo/posiciones.json`: coordenada real, posición en el mapa y error de cada lugar, antes y después.
+- `comparar-lagos.py`: cuánto coincide el agua dibujada con OpenStreetMap y con el satélite.
