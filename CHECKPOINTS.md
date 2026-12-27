@@ -122,3 +122,4 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-12-27 | `checkpoint/64-main-antes-de-publicar` | `main` en la versión 26, antes de publicar la 27. |
 | 2026-12-27 | `checkpoint/64-recorrido-antes-de-publicar` | `recorrido-3d` con la versión 27 terminada y probada. |
 | 2026-12-27 | `checkpoint/65-publicada-v27` | Versión 27 publicada en `main`: 29 fichas, aeropuerto, Buenos Aires, mapa fiel y revisión completa. |
+| 2026-12-27 | `checkpoint/66-envion-celular-listo` | En el celular el auto sigue con envión al levantar el dedo; PC igual (versión 28). Para volver: `checkpoint/65-publicada-v27`. |

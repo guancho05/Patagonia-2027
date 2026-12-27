@@ -16,9 +16,11 @@ const tanda=(donde,t0)=>p.evaluate(async([donde,t0,cel])=>{
  const cola=px=>(k,f)=>{const d=Math.round(px*f/1000*Math.exp(-k/325));if(d)rueda(d)};
  RELOJ.on();await new Promise(r=>setTimeout(r,900));RELOJ.paso(F);      // el cuadro que estaba pedido pasa a la cola del reloj
  for(const[n,px,ms,max]of[['lento',250,800,.3],['medio',900,700,.6],['rápido',2600,mini?300:450,.6]]){const g=(k,f)=>rueda(Math.round(px*f/1000));caso('rueda '+n,max,ms,g);caso('trackpad con inercia '+n,max+.03,ms,g,null,cola(px))}
- for(const[n,v,ms,max]of[['lento',50,900,.3],['medio',170,700,.4],['rápido',650,350,.6]]){let x=X-120;punt('pointermove',x,Y);caso('dedo '+n,max,ms,(k,f)=>{if(!k)punt('pointerdown',x,Y);x+=v*f/1000;punt('pointermove',x,Y)},()=>punt('pointerup',x,Y))}
+ for(const[n,v,ms,max]of[['lento',50,900,cel?.4:.3],['medio',170,700,cel?.6:.4],['rápido',650,350,cel?1:.6]]){let x=X-120;punt('pointermove',x,Y);caso('dedo '+n,max,ms,(k,f)=>{if(!k)punt('pointerdown',x,Y);x+=v*f/1000;punt('pointermove',x,Y)},()=>punt('pointerup',x,Y))}
  caso('teclado',.4,700,k=>k||tecla('keydown'),()=>tecla('keyup'));
  caso('tocar mientras anda',.6,700,(k,f)=>rueda(Math.round(900*f/1000)),()=>{punt('pointerdown',X,Y);punt('pointerup',X,Y)},cola(900));
+ // con el dedo: el envión sigue después de levantarlo, y tocar lo corta
+ if(cel){const env=(n,max,toca,min)=>{let x=X-120;punt('pointermove',x,Y);caso(n,max,250,(k,f)=>{if(!k)punt('pointerdown',x,Y);x+=900*f/1000;punt('pointermove',x,Y)},()=>punt('pointerup',x,Y),k=>{if(toca&&Math.abs(k-100)<9){punt('pointerdown',X,Y);punt('pointerup',X,Y)}});const r=sal[sal.length-1],u=+/ y ([\d.]+) u;/.exec(r[0])[1];r[1]=r[1]&&(!min||u>=min)};env('envión del dedo',1.05,false,8);env('tocar corta el envión',.5,true)}
  // para el otro lado: cuánto sigue hacia adelante
  {if(mini){A.poner(t0);U.mini.saltar()}else M.saltar(t0);for(let k=0;k<40;k++){rueda(15);RELOJ.paso(F)}const a=e.t*A.LARGO;let m=a,q=0;for(let k=0;k<60;k++){if(k<20)rueda(-6);RELOJ.paso(F);const z=e.t*A.LARGO;if(z>m+.01){m=z;q=(k+1)*F/1000}}sal.push([`${donde} para el otro lado: sigue ${(m-a).toFixed(1)} u durante ${q.toFixed(2)} s`,q<=.5])}
  for(let k=0;k<30;k++)RELOJ.paso(F);if(mini){U.mini.solo(true);const a=e.t;for(let k=0;k<90;k++)RELOJ.paso(F);const v=(e.t-a)*A.LARGO/1.5;U.mini.solo(false);const h=e.t*A.LARGO;for(let k=0;k<60;k++)RELOJ.paso(F);sal.push([`tramo «Andar» solo: ${v.toFixed(1)} u/s; con «Parar» sigue ${(e.t*A.LARGO-h).toFixed(1)} u`,v>3&&e.modo==='quieto'])}

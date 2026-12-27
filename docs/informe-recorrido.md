@@ -518,3 +518,11 @@ Pedidos de Juan: el auto se salía del camino, poca maniobra, un mar que no exis
 - **A confirmar:** inicio del sendero y distancia del Cerro Falkner; salida y precio del kayak; trayecto al inicio del Filo del Belvedere; distancias de los senderos Coa Có y Schmoll; precios del rafting, del barco de Arrayanes, del Cerro Otto y de Pampa Linda; campings y refugio.
 - **Sin probar:** Safari y WebKit, un iPhone real y la inercia de un trackpad real. Desde este entorno no se pudieron abrir Booking, Expedia, Rentcars, Pexels ni Pixabay, que bloquean visitas automáticas.
 - Capturas en `docs/capturas/64-revision/`.
+
+## Etapa 56: envión del auto en el celular (27/12, versión 28)
+
+- **Pedido de Juan:** en PC está bien; en el celular había que deslizar demasiado.
+- **Qué cambia:** en pantalla táctil, al levantar el dedo en movimiento el auto sigue hasta ≈0,75 s y pierde velocidad de a poco (`soltar`, en `mapa/coche.js`). Con el dedo lento o quieto, para enseguida como antes. Tocar la pantalla corta el envión. Vale en el mapa y en el tramo en 3D; no se aplica con `prefers-reduced-motion`.
+- **Pasadas de dedo de 230 px para recorrer todo, en 390 px:** mapa, de 22 a 8; tramo de La Angostura, de 15 a 9.
+- **PC:** mouse, rueda, trackpad y teclado dan los mismos números que antes.
+- Para ajustarlo: `T` en `soltar` (segundos que dura). Falta probarlo en un iPhone real.

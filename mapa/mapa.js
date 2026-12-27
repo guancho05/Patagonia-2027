@@ -255,7 +255,7 @@ export async function crearMapa({ lienzo, base, destinos, desvios, primeros = de
   const lineal = k => { const x = k.getContext('2d'), d = x.getImageData(0, 0, k.width, k.height); for (let i = 0; i < d.data.length; i += 4) for (let c = 0; c < 3; c++) { const v = d.data[i + c] / 255; d.data[i + c] = 255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055) } x.putImageData(d, 0, 0); return k };
   return {
     aero, pines, est, D, renderer: R, cerca, andar, proy, alto,
-    avanzar(d, v) { fijo = null; corre.X = corre.Z = 0; andar.arrastrar(d, v); if (est.zoomMeta < .6) est.zoomMeta = 1 }, frenar(pronto) { andar.frenar(pronto) }, llevar(k) { fijo = null; corre.X = corre.Z = 0; andar.llevar(k); if (k && est.zoomMeta < .6) est.zoomMeta = 1 }, ir(t) { fijo = null; corre.X = corre.Z = 0; return andar.ir(t) }, acercar(z) { est.zoomMeta = lim(z, 0, 2) },
+    avanzar(d, v) { fijo = null; corre.X = corre.Z = 0; andar.arrastrar(d, v); if (est.zoomMeta < .6) est.zoomMeta = 1 }, frenar(pronto) { andar.frenar(pronto) }, soltar(v) { andar.soltar(v) }, llevar(k) { fijo = null; corre.X = corre.Z = 0; andar.llevar(k); if (k && est.zoomMeta < .6) est.zoomMeta = 1 }, ir(t) { fijo = null; corre.X = corre.Z = 0; return andar.ir(t) }, acercar(z) { est.zoomMeta = lim(z, 0, 2) },
     kmPorPixel() { return anchos(est.zoom) / est.w },
     // mueve la vista sin mover el auto; vuelve sola cuando el auto anda
     desplazar(dx, dz) { fijo = null; const [bx, bz] = est.base; corre.X = lim(corre.X + dx, X0 + 10 - bx, X0 + LX - 10 - bx); corre.Z = lim(corre.Z + dz, -LZ / 2 + 4 - bz, LZ / 2 - 4 - bz) },
