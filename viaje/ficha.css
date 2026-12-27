@@ -19,3 +19,4 @@
 .zum{position:absolute;right:18px;bottom:86px;z-index:8;display:grid;border-radius:14px;overflow:hidden;background:var(--papel);box-shadow:0 4px 16px #0004}.zum button{width:46px;height:46px;display:grid;place-items:center}.zum button+button{border-top:1px solid #ddd3b8}.zum button:hover{background:var(--claro)}.zum svg{width:20px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;fill:none}
 @media(max-width:760px){.ficha{inset:0;width:auto;border-radius:0;padding:0;transform:translateY(102%)}.fr2,.ficha figure{border-radius:0}.ficha figure img{aspect-ratio:5/4}.fc{padding:16px 16px 26px}.ficha h2{font-size:44px}.zum{right:12px;bottom:80px}}
 @media(prefers-reduced-motion:reduce){.ficha{transition:none}}
+.fsin{border:2px dashed #b9ab84;border-radius:12px;padding:13px 14px;margin:0 0 12px;font-weight:700;font-size:15.5px;line-height:1.35}.fpie{font-size:15px;line-height:1.42;margin:-2px 0 12px}.fc>a{display:inline-flex;align-items:center;min-height:44px}

@@ -8,7 +8,7 @@ const lugar = s => encodeURIComponent(s).replace(/%20/g, '+').replace(/%2C/g, ',
 export function crearFicha({ raiz, alCerrar, verDia, irDestino, verMapa, enMapa }) {
   let k = null, antes = null, t;
   // el mapa de Google se carga recién acá. Sin señal queda el aviso, y aparece solo cuando vuelve
-  const ponerMapa = () => { const g = raiz.querySelector('.gm'), l = LUGARES[k]; if (!g || g.firstElementChild?.tagName === 'IFRAME') return; g.innerHTML = navigator.onLine === false ? '<p>Sin señal: el mapa de Google se ve cuando vuelva la conexión.</p>' : `<iframe src="${embed(l.auto.o, l.auto.d)}" title="Mapa de Google: ${l.auto.o} a ${l.auto.d}" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>` };
+  const ponerMapa = () => { const g = raiz.querySelector('.gm'), l = LUGARES[k]; if (!g || g.firstElementChild?.tagName === 'IFRAME') return; g.innerHTML = navigator.onLine === false ? '<p>Sin señal: el mapa de Google se ve cuando vuelva la conexión.</p>' : `<iframe src="${l.auto ? embed(l.auto.o, l.auto.d) : 'https://maps.google.com/maps?hl=es&z=12&output=embed&q=' + encodeURIComponent(l.donde)}" title="Mapa de Google: ${l.auto ? l.auto.o + ' a ' + l.auto.d : l.n}" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>` };
   addEventListener('online', () => k && ponerMapa());
   const cerrar = () => { if (!k) return; k = null; raiz.classList.remove('ab'); clearTimeout(t); t = setTimeout(() => { raiz.hidden = true; raiz.innerHTML = '' }, 420); alCerrar(); antes?.isConnected && antes.focus({ preventScroll: true }) };
   const abrir = id => {
@@ -18,9 +18,9 @@ export function crearFicha({ raiz, alCerrar, verDia, irDestino, verMapa, enMapa 
       <div class="fc"><p class="fd">${x ? `<b>${x.w} ${x.d}</b><span>${l.hora}</span>` : `<b class="op">${l.opcional}</b>`}</p><p class="ft">${l.texto}</p>
       ${l.aviso ? `<div class="fav"><p>${l.aviso.t}</p>${link(l.aviso.u, 'Fuente: ' + l.aviso.de)}</div>` : ''}
       ${l.horarios ? `<div class="fho"><h3>${l.horarios.t}</h3><dl>${l.horarios.f.map(h => `<div><dt>${h[0]}</dt><dd>${h[1]}</dd></div>`).join('')}</dl>${link(l.horarios.u, 'Fuente: ' + l.horarios.de)}</div>` : ''}
-      ${l.autoTxt ? `<p class="fat">${l.autoTxt}</p>` : ''}${viajeAuto(l.auto, llegar)}<div class="gm"></div>
+      ${l.autoTxt ? `<p class="fat">${l.autoTxt}</p>` : ''}${l.auto ? viajeAuto(l.auto, llegar) : `<p class="fsin">${l.sin}</p>`}${l.pie ? `<p class="fpie">${l.pie}</p>` : ''}<div class="gm"></div>${l.auto ? '' : link('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l.donde), 'Abrir en Google Maps')}
       <div class="fb">${x ? `<button data-a="dia">Ver el día ${x.d}</button>` : ''}<button data-a="des">Ir a ${d.corto}</button>${enMapa() ? '' : '<button data-a="map">Ver en el mapa</button>'}</div>
-      <p class="cre">Foto: <a href="${c.u}" target="_blank" rel="noopener">${c.n}, en ${c.en}</a> (<a href="${c.lu}" target="_blank" rel="noopener">${c.l}</a>), recortada. Tiempo y distancia: Google Maps, 26/12/2026.</p></div></div>`;
+      <p class="cre">Foto: <a href="${c.u}" target="_blank" rel="noopener">${c.n}${c.en ? ', en ' + c.en : ''}</a> (<a href="${c.lu}" target="_blank" rel="noopener">${c.l}</a>), recortada.${l.auto ? ' Tiempo y distancia: Google Maps, sin tráfico ni paradas.' : ''}</p></div></div>`;
     raiz.hidden = false; void raiz.offsetWidth; raiz.classList.add('ab'); raiz.querySelector('.fx').focus({ preventScroll: true }); ponerMapa();
   };
   raiz.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.className === 'fx') cerrar(); else if (b.dataset.a === 'dia') verDia(LUGARES[k].dia); else if (b.dataset.a === 'des') irDestino(LUGARES[k].base); else if (b.dataset.a === 'map') verMapa(k) });

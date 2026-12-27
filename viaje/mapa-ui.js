@@ -1,17 +1,17 @@
 // Interfaz del mapa: pines, postal, nombres, arrastre, autos y bucle de dibujo.
 import { sonido } from './sonido.js';
 import { medidor, ruedaAuto, AVION } from './util.js';
-import { LUGARES, NOMBRES, PRIMEROS } from './lugares.js';
+import { LUGARES, PRIMEROS } from './lugares.js';
 const $ = i => document.getElementById(i), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, chico = matchMedia('(max-width:760px)'), Q = new URLSearchParams(location.search);
 // textos y fechas del brief y de js/datos.js
 export const DEST = { sma: ['San Martín', '28 y 29/12'], falkner: ['Lago Falkner', '30 y 31/12'], traful: ['Villa Traful', '1 y 2/1'], angostura: ['La Angostura', '3 y 4/1'], frey: ['Refugio Frey', '5/1 · a pie desde Catedral'], bariloche: ['Bariloche', '6 al 10/1'] };
-const DESV = Object.fromEntries(Object.entries(NOMBRES).map(([k, n]) => [k, n[0]]));
+const DESV = Object.fromEntries(Object.entries(LUGARES).map(([k, l]) => [k, l.n]));
 let tAviso; export const avisar = t => { $('aviso').textContent = t; $('aviso').classList.add('ab'); clearTimeout(tAviso); tAviso = setTimeout(() => $('aviso').classList.remove('ab'), 2800) };
 document.querySelectorAll('[data-pronto]').forEach(b => b.onclick = () => avisar(b.dataset.pronto));
 const abre = (b, p) => { const v = f => { b.setAttribute('aria-expanded', f); p.classList.toggle('ab', f) }; b.addEventListener('click', e => { e.stopPropagation(); v(b.getAttribute('aria-expanded') !== 'true') }); addEventListener('click', e => { if (!p.contains(e.target)) v(false) }); addEventListener('keydown', e => { if (e.key === 'Escape' && p.classList.contains('ab')) { v(false); b.focus() } }) };
 abre($('bViaje'), $('viaje')); abre($('bAuto'), $('autos'));
 const sin3d = () => { const s = $('sin3d'); s.hidden = false; s.innerHTML = '<img src="mapa/respaldo.jpg" alt="La ruta de San Martín a Bariloche sobre la maqueta"><ol>' + Object.values(DEST).map(d => `<li><b>${d[0]}</b> · ${d[1]}</li>`).join('') + '</ol>'; document.querySelectorAll('.ayuda,.cambiar,.sonido,#lienzo').forEach(e => e.style.display = 'none') };
-export async function montarMapa({ alLugar = () => { }, alCargar = () => { }, destinoListo = () => false, alEntrar = () => { } } = {}) {
+export async function montarMapa({ alLugar = () => { }, alCargar = () => { }, alEntrar = () => { } } = {}) {
 let M; try { if (Q.has('sin3d')) throw 0; const { crearMapa } = await import('../mapa/mapa.js'); M = await crearMapa({ lienzo: $('lienzo'), base: 'mapa/datos/', destinos: Object.keys(DEST), desvios: Object.keys(DESV), primeros: PRIMEROS, alCargar, celular: chico.matches, quieto, calidad: +Q.get('dpr') || 0 }) } catch (e) { if (e) console.warn('Mapa 3D no disponible:', e.message); sin3d() }
 if (!M) return null;
 let andando = !Q.has('foto');
@@ -22,10 +22,10 @@ let andando = !Q.has('foto');
   M.pines.slice().sort((a, b) => (a.chico - b.chico)).forEach(p => $('toques').append(bot[p.id]));
   const barra = () => $('lienzo').offsetTop; let activo = null, ult = {};
   const mostrar = id => { if (activo === id) return; activo = id; M.senalar(id); if (id && !$('ayuda').classList.contains('ya')) { $('ayuda').classList.add('ya'); setTimeout(medirFijos, 600) } const P = $('postal'); if (!id) { P.classList.remove('ab'); $('cursor').classList.remove('ab'); return }
-    const d = DEST[id], n = d ? d[0] : DESV[id]; P.querySelector('img').src = `mapa/fotos/${d || LUGARES[id] ? id : NOMBRES[id][1]}.webp`; P.querySelector('i').textContent = d ? 'Destino' : LUGARES[id] ? 'Actividad' : DEST[NOMBRES[id][1]][0]; const b = P.querySelector('b'); b.textContent = n; b.className = n.length > 15 ? 'muy' : n.length > 10 ? 'largo' : ''; P.querySelector('small').textContent = d ? d[1] : '';
+    const d = DEST[id], n = d ? d[0] : DESV[id]; P.querySelector('img').src = `mapa/fotos/${id}.webp`; P.querySelector('i').textContent = d ? 'Destino' : 'Actividad'; const b = P.querySelector('b'); b.textContent = n; b.className = n.length > 15 ? 'muy' : n.length > 10 ? 'largo' : ''; P.querySelector('small').textContent = d ? d[1] : LUGARES[id].dia ? `${LUGARES[id].dia} · ${LUGARES[id].hora}` : LUGARES[id].opcional;
     if (!chico.matches) { const o = ult[id], W = innerWidth, H = innerHeight; let x = o.x + 26, y = o.y + barra() - 118; if (x + 380 > W) x = o.x - 386; P.style.setProperty('--x', Math.max(20, x) + 'px'); P.style.setProperty('--y', Math.min(H - 275, Math.max(barra() + 34, y)) + 'px') }
     P.classList.add('ab') };
-  const entrar = id => { $('ayuda').classList.add('ya'); setTimeout(medirFijos, 600); M.ir(M.cerca(id === 'frey' ? 'catedral' : id)); if (DEST[id]) M.acercar(1); mostrar(null); if (DEST[id]) destinoListo(id) ? alEntrar(id) : avisar(`La pantalla de ${DEST[id][0]} todavía no está hecha`); else if (LUGARES[id]) verLugar(id); else alEntrar(NOMBRES[id][1]) };
+  const entrar = id => { $('ayuda').classList.add('ya'); setTimeout(medirFijos, 600); M.ir(M.cerca(id === 'frey' ? 'catedral' : id)); if (DEST[id]) M.acercar(1); mostrar(null); if (DEST[id]) alEntrar(id); else verLugar(id) };
   // lleva la vista al lugar, sin tapar con la ficha, y la abre
   const verLugar = (id, conFicha = true) => { mostrar(null); M.ir(M.cerca(id)); M.mirar(id, 1.75, conFicha && !chico.matches ? 230 : 0); if (conFicha) alLugar(id) };
   for (const id in bot) { const b = bot[id]; b.onpointerenter = e => { if (e.pointerType === 'mouse') { mostrar(id); $('cursor').classList.add('ab') } }; b.onpointerleave = e => { if (e.pointerType === 'mouse') mostrar(null) }; b.onfocus = () => b.matches(':focus-visible') && mostrar(id); b.onblur = () => activo === id && mostrar(null); b.onclick = e => { if (movio) return; let k = id; if (e.pointerType === 'touch') { let m = 1e9; for (const q in bot) { const r = bot[q].getBoundingClientRect(), d = Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY); if (r.width && getComputedStyle(bot[q]).visibility !== 'hidden' && d < m) { m = d; k = q } } if (activo !== k && DEST[k]) return mostrar(k) } entrar(k) } }      // con el dedo, si dos pines están cerca, vale el más cercano
