@@ -115,3 +115,6 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-12-26 | `checkpoint/58-autos-chapelco-listo` | Autos: retiro y devolución a las 10:30 en el aeropuerto Chapelco, sin traslados al centro (versión 24). |
 | 2026-12-27 | `checkpoint/59-antes-freno` | Antes de sacar el sonido inicial y de cambiar el freno del auto (versión 24). |
 | 2026-12-27 | `checkpoint/60-freno-listo` | Entra siempre en silencio; el auto va pegado al gesto y frena enseguida, en el mapa y en el tramo en 3D (versión 25). |
+| 2026-12-27 | `checkpoint/61-main-antes-de-publicar` | `main` con la web anterior (pat27-v11), antes de publicar la nueva. |
+| 2026-12-27 | `checkpoint/61-recorrido-antes-de-publicar` | `recorrido-3d` en la versión 25, antes de los arreglos para publicar. |
+| 2026-12-27 | `checkpoint/62-publicada-v26` | Primera publicación de la web nueva en `main` (versión 26): Chapelco → Las Pendientes, actividades del mapa que abren su día y actualización sin combinar versiones. |

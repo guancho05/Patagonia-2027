@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-AR">
+<html lang="es-AR" data-version="pat27-v26">
 <head>
 <meta charset="utf-8">
 <title>Patagonia 2027 · 27/12 al 10/1</title>
@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-title" content="Patagonia 27">
 <link rel="preload" href="mapa/fuentes/LeagueSpartan-900.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="mapa/fuentes/Barlow-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="viaje/mapa.css"><link rel="stylesheet" href="viaje/viaje.css"><link rel="stylesheet" href="viaje/destino.css"><link rel="stylesheet" href="viaje/secciones.css"><link rel="stylesheet" href="viaje/plano.css">
-<script type="importmap">{"imports":{"three":"./vendor/recorrido/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/recorrido/three.module.min.js"}}</script><link rel="modulepreload" href="viaje/viaje.js">
 </head>
 <body>
 <div class="marco">
@@ -73,9 +73,16 @@
   <div class="grano" id="grano"></div>
 </div>
 <script src="js/datos.js"></script>
-<script>/* si el teléfono tenía guardada la web anterior, la borra y vuelve a cargar una vez */
-if (VIAJE.actualizado < '2026-12-26' && navigator.onLine) try { if (!sessionStorage.vieja) { sessionStorage.vieja = 1; Promise.all([navigator.serviceWorker.getRegistrations().then(l => Promise.all(l.map(r => r.unregister()))), caches.keys().then(l => Promise.all(l.map(k => caches.delete(k))))]).then(() => fetch('js/datos.js', { cache: 'reload' })).then(() => location.reload()) } } catch (e) { }</script>
+<script>/* La página y los archivos tienen que ser de la misma versión. Si el teléfono todavía usa la copia anterior, baja la nueva entera, la activa y vuelve a cargar. */
+(() => {
+  const V = document.documentElement.dataset.version, sw = navigator.serviceWorker, arrancar = () => { const s = document.createElement('script'); s.type = 'module'; s.src = 'viaje/viaje.js'; document.body.append(s) };
+  let ya; try { ya = sessionStorage.actualizada === V } catch { }
+  if (VIAJE.version === V || ya || !sw || !sw.controller) return arrancar();
+  const a = document.createElement('p'); a.className = 'actualiza'; a.setAttribute('role', 'status'); a.textContent = 'Actualizando el plan…'; a.style.cssText = 'position:fixed;inset:0;z-index:99;margin:0;display:grid;place-items:center;background:#f4edd5;color:#1d2a26;font:700 16px/1.3 Outfit,sans-serif'; document.body.append(a);
+  let fin = false; const seguir = () => { if (!fin) { fin = true; a.remove(); arrancar() } }, t = setTimeout(seguir, 20000);
+  sw.addEventListener('controllerchange', () => { if (fin) return; fin = true; clearTimeout(t); try { sessionStorage.actualizada = V; sessionStorage.sinInicio = 1 } catch { } location.reload() });
+  sw.register('sw.js', { updateViaCache: 'none' }).then(r => { const pasar = () => r.waiting && r.waiting.postMessage({ tipo: 'activar' }), mirar = () => { const w = r.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') pasar(); else if (w.state === 'redundant') seguir() }) }; r.addEventListener('updatefound', mirar); mirar(); pasar(); return r.update() }).catch(seguir);
+})();</script>
 <noscript><p style="position:fixed;inset:0;z-index:99;background:#f4edd5;padding:24px">Esta página necesita JavaScript para mostrar el plan.</p></noscript>
-<script type="module" src="viaje/viaje.js"></script>
 </body>
 </html>

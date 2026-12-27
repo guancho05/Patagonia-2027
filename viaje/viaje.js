@@ -24,14 +24,14 @@ const frente = crearOrilla($('frente'), { src: 'viaje/datos/costa-angostura.webp
 const tapar = (ms = 900) => frente.listo.then(() => animar(ms, k => frente.poner(k), t => t)), destapar = (ms = 900) => animar(ms, k => frente.poner(k, 1), t => t);
 
 // al recargar se vuelve a la imagen del inicio. Un link abierto por primera vez (#gastos, #bariloche) va directo a su pantalla
-function alInicio() { if (new URLSearchParams(location.search).has('foto') || performance.getEntriesByType('navigation')[0]?.type !== 'reload') return false; history.replaceState(null, '', location.pathname + location.search); return true }
+function alInicio() { try { if (sessionStorage.sinInicio) { delete sessionStorage.sinInicio; return false } } catch { } if (new URLSearchParams(location.search).has('foto') || performance.getEntriesByType('navigation')[0]?.type !== 'reload') return false; history.replaceState(null, '', location.pathname + location.search); return true }
 
 // --- mapa: se descarga y se compila mientras se ve la intro
 const lCarga = lineaRuta($('lCarga'), R, { paradas: ['sma', 'bariloche'] }), destinoDe = (alInicio() ? '' : location.hash.slice(1)).split('/'); let real = 0, visto = 0, mapa = null; $('sabe').innerHTML = DATO.join(' <br>');
 const directo = destinoDe[0] !== '' || foto; if (directo) $('intro').remove(); else $('intro').classList.add('ab'); const alPlan = !!(SECC[destinoDe[0]] || ALIAS[destinoDe[0]]); if (!alPlan) $('carga').classList.add('ab', 'entraC');
 // si se entra directo al plan, el 3D no se baja hasta que haga falta
 let pedirMapa; const hace3D = new Promise(r => pedirMapa = r); if (!alPlan) pedirMapa();
-const cargaMapa = hace3D.then(() => montarMapa({ alCargar: p => real = p * .82, destinoListo: k => !!DESTINOS[k]?.listo, alEntrar: k => irA(k) })).then(m => { mapa = m; real = 1; if (m && pantalla !== 'mapa' && (alPlan || !directo)) m.pausar(); return m });
+const cargaMapa = hace3D.then(() => montarMapa({ alCargar: p => real = p * .82, destinoListo: k => !!DESTINOS[k]?.listo, alEntrar: k => irA(k), alDia: f => S.abrir('dias', f) })).then(m => { mapa = m; real = 1; if (m && pantalla !== 'mapa' && (alPlan || !directo)) m.pausar(); return m });
 const dibujarCarga = () => new Promise(r => { const t0 = performance.now(); let ant = t0; const paso = t => { const dt = Math.min(.1, (t - ant) / 1000); ant = t; const tope = quieto || foto ? 1 : Math.min(1, (t - t0) / 1500); visto += Math.max(0, Math.min(real, tope) - visto) * (1 - Math.exp(-dt * 9)); if (real >= 1 && tope >= 1 && visto > .994) visto = 1; lCarga.poner(visto); $('carga').setAttribute('aria-valuenow', Math.round(visto * 100)); visto < 1 ? requestAnimationFrame(paso) : r() }; requestAnimationFrame(paso) });
 
 const sin3D = !document.createElement('canvas').getContext('webgl2'); document.documentElement.classList.toggle('sin3d', sin3D); let pantalla = 'intro'; const barraLista = import('./destino.js').catch(e => (console.warn(e), null));
@@ -66,7 +66,7 @@ const HASH = { sma: 'san-martin', falkner: 'lago-falkner', traful: 'villa-traful
 async function volver(k = actual) {   // del destino al mapa
   if (ocupada) return; ocupada = true; await tapar(700); dejarMini(); D?.salir(); $('destino').classList.remove('ab'); pedirMapa(); await cargaMapa; mapa?.seguir(); if (mapa && k) { mapa.M.saltar(mapa.M.cerca(k === 'frey' ? 'catedral' : k)); } pantalla = 'mapa'; poner('#mapa'); await espera(80); frente.poner(0, 1); await destapar(900); ocupada = false;
 }
-async function ir(k) { if (DESTINOS[k]?.listo) return irA(k); await volver(k); avisar(`La pantalla de ${DESTINOS[k].corto} todavía no está hecha`) }
+async function ir(k) { return DESTINOS[k]?.listo ? irA(k) : volver(k) }
 let mini = null, miniDe = ''; const dejarMini = () => { if (pantalla !== 'mini') return; mini?.salir(); $('mini3d').classList.remove('ab') }; async function abrirMini(k) {
   if (ocupada) return; ocupada = true; await tapar(800); D?.pausar(); $('mini3d').classList.add('ab'); $('mini3d').querySelector('#miniCarga') || $('mini3d').insertAdjacentHTML('afterbegin', '<p id="miniCarga">Armando el tramo</p>'); $('miniCarga').hidden = false; frente.poner(0, 1);
   try { const m = await import('./miniatura.js'); const id = k + (DESTINOS[k].aPie ? '' : mapa?.M.autoActual()); if (miniDe !== id) { mini?.cerrar(); mini = null; miniDe = '' } if (!mini) $('miniCarga').hidden = false; mini ||= await m.crearMiniatura({ raiz: $('mini3d'), k, auto: mapa?.M.autoActual() || 'cronos', cerrar: cerrarMini, quieto, foto, dpr: +Q.get('dpr') || 0 }); miniDe = id } catch (e) { console.warn(e); await tapar(400); $('mini3d').classList.remove('ab'); D?.seguir(); frente.poner(0, 1); await destapar(700); ocupada = false; return avisar('Este equipo no puede mostrar el 3D') } mini.entrar(); $('miniCarga').hidden = true; pantalla = 'mini'; poner('#' + HASH[k] + '/3d'); await destapar(900); ocupada = false;
@@ -97,6 +97,11 @@ Object.assign(window, { VIAJE_UI: { ir: irA, volver, abrirMini, empezar, frente,
 // --- sin conexión: guarda la web completa en el teléfono y avisa cuándo termina
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !Q.has('nosw') && !foto) {
   navigator.serviceWorker.addEventListener('message', e => { const d = e.data || {}; if (d.tipo !== 'guardado') return; S.guardado(d.faltan ? `Guardando para usar sin señal: ${d.listos} de ${d.total}` : 'Todo guardado en este teléfono para usar sin señal ✓') });
+  // versión nueva: ya está bajada entera. Se activa si todavía no se tocó nada, o al volver después de más de 10 minutos
+  const sw = navigator.serviceWorker, habia = !!sw.controller; let toco = false, cambia = false, desde = 0; for (const t of ['pointerdown', 'keydown', 'wheel']) addEventListener(t, () => toco = true, { once: true, capture: true });
+  const pasar = r => { if (!r.waiting || !habia) return; cambia = true; r.waiting.postMessage({ tipo: 'activar' }) }, nueva = r => toco || pasar(r);
+  sw.addEventListener('controllerchange', () => { if (!cambia) return; try { sessionStorage.sinInicio = 1 } catch { } location.reload() });
+  sw.getRegistration().then(r => { if (!r) return; nueva(r); r.addEventListener('updatefound', () => { const w = r.installing; w?.addEventListener('statechange', () => w.state === 'installed' && nueva(r)) }); document.addEventListener('visibilitychange', () => { if (document.hidden) desde = Date.now(); else { if (desde && Date.now() - desde > 6e5) pasar(r); r.update().catch(() => { }) } }) });
   const pedir = () => navigator.serviceWorker.ready.then(r => r.active?.postMessage({ tipo: 'guardar' }));
-  (alPlan ? espera(1500) : cargaMapa).finally(() => navigator.serviceWorker.register('sw.js').then(pedir).catch(() => { })); navigator.serviceWorker.addEventListener('controllerchange', pedir); addEventListener('online', pedir);
+  (alPlan ? espera(1500) : cargaMapa).finally(() => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(pedir).catch(() => { })); navigator.serviceWorker.addEventListener('controllerchange', pedir); addEventListener('online', pedir);
 }

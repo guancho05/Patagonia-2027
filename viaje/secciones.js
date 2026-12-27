@@ -57,7 +57,8 @@ export function crearSecciones({ raiz, irDestino, alCerrar }) {
   const q = s => raiz.querySelector(s), C = q('.cuerpo'); let act = null, d = hoy() >= 0 ? hoy() : Math.min(DAYS.length - 1, Math.max(0, parseInt(leer('pat-day', '0')) || 0));
   const ponerDia = (i, sube) => { d = i; guardar('pat-day', i); q('.dia').innerHTML = dia(i); C.querySelectorAll('.tira2 button').forEach((b, j) => { j === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current') }); const b = C.querySelector(`.tira2 [data-i="${i}"]`), t = q('.tira2'); t.scrollTo({ left: b.offsetLeft - t.clientWidth / 2 + b.clientWidth / 2, behavior: sube && !quieto ? 'smooth' : 'auto' }); if (sube) raiz.scrollTo({ top: 0 }) };
   // cada pestaña se dibuja una vez y queda armada (el mapa plano conserva su zoom)
-  const hojas = {}, abrir = k => {
+  const hojas = {}, abrir = (k, fecha) => {      // fecha: abre Días en ese día
+    const nd = fecha ? DAYS.findIndex(x => x.d === fecha) : -1; if (nd >= 0) d = nd;
     k = ALIAS[k] || k; if (!SECC[k]) k = 'dias'; act = k; for (const j in hojas) hojas[j].hidden = j !== k;
     if (!hojas[k]) { const e = hojas[k] = document.createElement('section'); e.className = 'hoja h-' + k; e.setAttribute('aria-label', SECC[k]); e.innerHTML = (k === 'dias' ? '' : `<h2 class="tit">${SECC[k]}</h2>`) + HACER[k](); C.append(e); if (k === 'plano') import('./plano.js').then(m => m.montarPlano(e.querySelector('.plano'))).catch(() => { e.querySelector('.mapa-svg').innerHTML = '<p class="nota">No se pudo cargar el mapa.</p>' }) }
     raiz.querySelectorAll('.cab nav button').forEach(b => b.dataset.s === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); const b = q('.cab [aria-current]'), n = q('.cab nav'); n.scrollLeft = b.offsetLeft - n.clientWidth / 2 + b.clientWidth / 2; raiz.scrollTop = 0; if (k === 'dias') ponerDia(d);
