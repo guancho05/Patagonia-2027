@@ -8,7 +8,8 @@
 html,body{height:100%;background:#0c0b0a;overflow:hidden;overscroll-behavior:none}
 body{font:500 14px/1.35 Texto,system-ui,sans-serif;color:var(--tinta);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}a{color:inherit}
-:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--celda)}
+/* el foco se marca cuando se usa el teclado */
+:focus{outline:0}.tecla :focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--celda)}
 .marco{position:fixed;inset:0;border-radius:0 0 16px 16px;overflow:hidden;background:var(--papel2)}
 #lienzo{position:absolute;inset:var(--barra) 0 0;width:100%;height:calc(100% - var(--barra));display:block;touch-action:none;cursor:grab;outline-offset:-6px}
 #lienzo.agarra{cursor:grabbing}

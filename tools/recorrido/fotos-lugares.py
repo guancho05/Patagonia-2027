@@ -13,3 +13,6 @@ L = {'caleufu': (G + 'rio.webp', .5, .5, 1), 'bandurrias': (G + 'bandurrias.webp
 for k, (f, cx, cy, z) in L.items():
     a = Image.open(f if '/' in f else f'{X}/{f}.jpg').convert('RGB'); W, H = a.size; w = min(W, H * 1.5) * z; h = w / 1.5; x = min(max(cx * W - w / 2, 0), W - w); y = min(max(cy * H - h / 2, 0), H - h)
     a.crop((int(x), int(y), int(x + w), int(y + h))).resize((900, 600), Image.LANCZOS).save(f'{P}/mapa/fotos/{k}.webp', quality=66, method=6)
+# tarjeta de Berlina en Actividades: 4:3 y la grande del visor
+a = Image.open(f'{X}/13452177.jpg').convert('RGB'); W, H = a.size; w = H * 4 / 3; x = (W - w) / 2
+a.crop((int(x), 0, int(x + w), H)).resize((640, 480), Image.LANCZOS).save(P + '/viaje/fotos/act/berlina.webp', quality=74, method=6); a.save(G + 'berlina.webp', quality=76, method=6)

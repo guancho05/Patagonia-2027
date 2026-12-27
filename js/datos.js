@@ -3,12 +3,12 @@
    js/app.js solo dibuja lo que hay acá. Lo que no está confirmado va como "a confirmar" o null (precio sin cargar).
    Cada día: {d fecha, w día, k (casa|camp|ref|fly), t título, s resumen, lead, st datos, a actividades [hora, qué], l? links, opt? qué reemplaza el Meiling opcional}. */
 const VIAJE={personas:8,desde:"27/12/2026",hasta:"10/1/2027",noches:14,actualizado:"2026-12-27",version:"pat27-v26"}; // "actualizado": fecha del último cambio del itinerario (año-mes-día). "version" la escribe tools/recorrido/listas-sw.py
-const KL={casa:"Casa",camp:"Camping",ref:"Refugio",fly:"Vuelo"};
+const KL={paso:"De paso",casa:"Casa",camp:"Camping",ref:"Refugio",fly:"Vuelo"};
 const WG_FREY=["Windguru · Frey (Refugio Lynch, Catedral)","https://www.windguru.cz/1179593"];
 /* Trayecto en auto de una actividad (tercer elemento en "a"): origen, destino, tiempo y km de Google Maps, consultados el 26/12/2026. */
 const V=(o,d,t,km)=>({o,d,t,km});
 const DAYS=[
- {d:"27/12",w:"Dom",k:"casa",t:"Buenos Aires",s:"Bus y barco por Colonia; llegada a Buenos Aires 00:10 y de ahí a Ezeiza",
+ {d:"27/12",w:"Dom",k:"paso",t:"Buenos Aires",s:"Bus y barco por Colonia; llegada a Buenos Aires 00:10 y de ahí a Ezeiza",
   lead:"Buquebus por Colonia: bus desde Tres Cruces a las 19:25 y barco a las 22:40. Llegada a Buenos Aires a las 00:10 del 28/12, comida cerca de la terminal y salida a Ezeiza. No se duerme en Buenos Aires.",
   st:[["Bus en Tres Cruces","19:25"],["Barco en Colonia","22:40"],["Llegada a Buenos Aires","00:10"]],
   a:[
@@ -191,7 +191,7 @@ const CONF={sma:"Casa en Las Pendientes",vla:"BOG Angostura Apartments",brc:"Dú
 /* Autos y gastos */
 const AUTOS={total:1736,detalle:"Autos: Fiat Cronos (USD 833) y Citroën Basalt (USD 903), Hertz, 13 días"};
 const PERMISO_PESCA={ars:50000,dolar:1575,fechaDolar:"17/11/2026"}; // E-L10, por persona; dólar billete venta Banco Nación
-const A_CARGAR=["Vuelos Ezeiza ⇄ Chapelco","Barco Montevideo → Buenos Aires","Traslado terminal Buquebus → Ezeiza","Campings: Falkner y Traful","Refugio Frey","Rafting en el Manso","Nafta","Súper y comida"];
+const A_CARGAR=["Vuelos Ezeiza → Chapelco y Chapelco → Aeroparque","Buquebus Montevideo ⇄ Buenos Aires","Traslado terminal Buquebus → Ezeiza","Campings: Falkner y Traful","Refugio Frey","Rafting en el Manso","Nafta","Súper y comida"];
 /* Pesca: reglamento 2026/27 (docs/investigacion-pesca.md) */
 const REG="https://chubutstorage.s3.amazonaws.com/Pesca/Reglamento%20PDCP%202026-27%20Baja.pdf";
 const FUERA="Fuera del permiso de 10 días propuesto (31/12 al 9/1): hace falta otro permiso.";
@@ -223,7 +223,7 @@ const GUIDES=[
  ["Bariloche · río Limay","Southern Rivers Patagonia","Medio día, bote, guía, traslado y equipo","USD 410 por bote (1 o 2 personas)","https://southernriverspatagonia.com/daily-trips.html"],
  ["Bariloche · Nahuel Huapi, Moreno o Gutiérrez","Tangol","5 h, spinning, mosca o trolling, máx. 2","Desde USD 362 por persona (a confirmar)","https://www.tangol.com/en/bariloche/day-tours/half-day-fishing-in-nahuel-huapi-moreno-or-gutierrez-lakes/t-2321"],
  ["Villa La Angostura","Cordillera Fly","Iniciación en mosca, medio día","A confirmar","https://www.expedia.com/things-to-do/half-day-initiation-in-fly-fishing-in-villa-la-angostura.a49482849.activity-details"],
- ["Villa Traful · San Martín","—","Sin tarifas publicadas","A confirmar",null]];
+ ["Villa Traful · San Martín","Sin tarifas publicadas","Guía y precio","A confirmar",null]];
 /* Fotos de cada día (por título) y del resumen. u = id de Unsplash; fx, fy = punto de interés (0 a 1) para el recorte;
    c = id de Cloudinary (Wikimedia Commons) con su crédito. Si un día no tiene foto, se dibuja la ilustración (sc). */
 const FOTOS={

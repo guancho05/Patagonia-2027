@@ -12,6 +12,7 @@ import { LUGARES, HASH_L } from './lugares.js';
 import { DATO, DESTINOS, RECORRIDO } from './datos.js';
 const $ = i => document.getElementById(i), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches, Q = new URLSearchParams(location.search), foto = Q.has('foto'), PAPEL = [244, 237, 213], PAPEL2 = [235, 229, 208];
 { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), d = x.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 150; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255 } x.putImageData(d, 0, 0); $('grano').style.background = `url(${c.toDataURL()}) 0 0/170px` }
+addEventListener('keydown', () => document.documentElement.classList.add('tecla'), true); addEventListener('pointerdown', () => document.documentElement.classList.remove('tecla'), true);
 const lim01 = v => Math.min(1, Math.max(0, v)), R = await fetch('viaje/datos/ruta.json').then(r => r.json());
 
 // --- parches

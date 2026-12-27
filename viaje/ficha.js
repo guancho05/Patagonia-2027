@@ -3,7 +3,7 @@
 import { LUGARES } from './lugares.js';
 import { DESTINOS } from './datos.js';
 import { qp } from './destino.js';
-import { viajeAuto, afuera } from './util.js';
+import { viajeAuto, afuera, noCortar } from './util.js';
 const lugar = s => encodeURIComponent(s).replace(/%20/g, '+').replace(/%2C/g, ','), embed = (o, d) => 'https://www.google.com/maps/embed?origin=mfe&pb=!1m6!4m4!4m1!2s' + lugar(qp(o)) + '!4m1!2s' + lugar(qp(d)) + '!5e0!3m1!1ses!5m1!1ses', llegar = (o, d) => 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(qp(o)) + '&destination=' + encodeURIComponent(qp(d)) + '&travelmode=driving', link = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${afuera(t)}</a>`;
 export function crearFicha({ raiz, alCerrar, verDia, irDestino, verMapa, enMapa }) {
   let k = null, antes = null, t;
@@ -21,7 +21,7 @@ export function crearFicha({ raiz, alCerrar, verDia, irDestino, verMapa, enMapa 
       ${l.autoTxt ? `<p class="fat">${l.autoTxt}</p>` : ''}${l.auto ? viajeAuto(l.auto, llegar) : `<p class="fsin">${l.sin}</p>`}${l.pie ? `<p class="fpie">${l.pie}</p>` : ''}<div class="gm"></div>${l.auto ? '' : link('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l.donde), 'Abrir en Google Maps')}
       <div class="fb">${x ? `<button data-a="dia">Ver el día ${x.d}</button>` : ''}<button data-a="des">Ir a ${d.corto}</button>${enMapa() ? '' : '<button data-a="map">Ver en el mapa</button>'}</div>
       <p class="cre">Foto: <a href="${c.u}" target="_blank" rel="noopener">${c.n}${c.en ? ', en ' + c.en : ''}</a> (<a href="${c.lu}" target="_blank" rel="noopener">${c.l}</a>), recortada.${l.auto ? ' Tiempo y distancia: Google Maps, sin tráfico ni paradas.' : ''}</p></div></div>`;
-    raiz.hidden = false; void raiz.offsetWidth; raiz.classList.add('ab'); raiz.querySelector('.fx').focus({ preventScroll: true }); ponerMapa();
+    noCortar(raiz); raiz.hidden = false; void raiz.offsetWidth; raiz.classList.add('ab'); raiz.querySelector('.fx').focus({ preventScroll: true }); ponerMapa();
   };
   raiz.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.className === 'fx') cerrar(); else if (b.dataset.a === 'dia') verDia(LUGARES[k].dia); else if (b.dataset.a === 'des') irDestino(LUGARES[k].base); else if (b.dataset.a === 'map') verMapa(k) });
   addEventListener('keydown', e => { if (!k) return; if (e.key === 'Escape') { e.stopImmediatePropagation(); cerrar() } else if (e.key === 'Tab') { const f = [...raiz.querySelectorAll('button,a,iframe')], i = f.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus() } } }, true);
