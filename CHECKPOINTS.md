@@ -113,3 +113,5 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-12-26 | `checkpoint/56-horarios-listo` | Horarios de vuelos, Buquebus y rafting; trayectos en auto con tiempo, km y Google Maps en cada actividad; Bahía López, Berlina y asado; página y scripts guardados siempre de la misma versión (versión 23). |
 | 2026-12-26 | `checkpoint/57-antes-autos-chapelco` | Antes de corregir dónde se retiran y se devuelven los autos (versión 23). |
 | 2026-12-26 | `checkpoint/58-autos-chapelco-listo` | Autos: retiro y devolución a las 10:30 en el aeropuerto Chapelco, sin traslados al centro (versión 24). |
+| 2026-12-27 | `checkpoint/59-antes-freno` | Antes de sacar el sonido inicial y de cambiar el freno del auto (versión 24). |
+| 2026-12-27 | `checkpoint/60-freno-listo` | Entra siempre en silencio; el auto va pegado al gesto y frena enseguida, en el mapa y en el tramo en 3D (versión 25). |

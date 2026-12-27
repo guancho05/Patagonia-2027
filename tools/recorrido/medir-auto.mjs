@@ -12,3 +12,21 @@ for(const [a,b] of [['ini','sma'],['sma','falkner'],['falkner','traful'],['trafu
 {const A=mk();A.poner(1);corre('rueda vuelta',A,40,(t,A)=>t<38&&A.arrastrar(-20*.06/A.LARGO))}
 {const A=mk();A.poner(.4);corre('vaivén',A,30,(t,A)=>A.arrastrar(Math.sin(t*1.3)*30*.06/A.LARGO))}
 {const A=mk();A.poner(.2);let i=0;corre('viajes interrumpidos',A,30,(t,A)=>{if(t>=i*1.3){A.ir([.8,.1,.55,.3,.9,.0][i++%6])}})}
+
+// ---------- frenado: del momento en que termina el gesto hasta que el auto queda quieto. Con otro coche.js: FRENO=ruta node tools/recorrido/medir-auto.mjs
+const F=process.env.FRENO?await import(process.env.FRENO):await import('../../mapa/coche.js');let ahora=0;
+const med=(ms=90)=>{let l=[];const v=()=>{l=l.filter(q=>ahora-q[1]<ms);return l.reduce((a,q)=>a+q[0],0)/Math.max(l.length?ahora-l[0][1]:0,ms*.6)*1000};return {suma(d){if(l.length&&l.at(-1)[0]*d<0)l=[];l.push([d,ahora]);return v()},v}};      // igual que medidor de viaje/util.js
+const frena=(A,v,pronto)=>A.frenar?A.frenar(pronto):A.soltar(v);
+function frenado(tipo,vel,t0,dir,fps=60){
+  const A=F.crearCarril({ruta:D.ruta,sigma:2.8,retro:13,esc:TA});ahora=0;A.poner(t0,t0+dir);const m=med(tipo==='dedo'?90:130),cae=F.inercia?.(),dt=1/fps;let fin=null,s=0,x0=A.est.x,z0=A.est.z,t9=A.est.t,v=0,marcha=0,atras=0,giro=false,pico=0,az=7;const azar=()=>(az=az*16807%2147483647)/2147483647;
+  const DUR=vel>200&&tipo==='dedo'||vel>2000?.45:1.2;for(let i=0;i<fps*7;i++){ahora=i*1000*dt;const t=i*dt,suelto=t>=DUR;let px=0;
+    if(!suelto)px=vel*dt*(.85+.3*azar());else if(tipo==='trackpad')px=vel*dt*Math.exp(-(t-DUR)/.325);
+    if(suelto&&fin===null){fin=t;marcha=v}
+    if(tipo==='dedo'){if(!suelto)A.arrastrar(dir*px/A.LARGO,m.suma(dir*px)/A.LARGO);else if(i===Math.ceil(DUR*fps-1e-6))frena(A,m.v()/A.LARGO)}
+    else if(tipo==='teclado'){if(A.llevar){if(!i)A.llevar(dir);if(i===Math.ceil(DUR*fps-1e-6))A.llevar(0)}else{if(!suelto&&i%2===0)A.arrastrar(dir*.02);if(i===Math.ceil((DUR+.26)*fps))A.soltar()}}
+    else{px=dir*Math.round(px);if(tipo==='notches')px=!suelto&&i%Math.round(fps*.1)===0?dir*vel*.1:0;if(px){if(cae?.(px,ahora))frena(A,0,true);else{const w=m.suma(px),g=.06*(1+Math.min(2,Math.max(0,Math.abs(w)-500)/1300));A.arrastrar(px*g/A.LARGO,w*g/A.LARGO)}}}
+    const e=A.mover(dt),d=Math.hypot(e.x-x0,e.z-z0);if(A.gira)giro=true;const av=(e.t-t9)*dir*A.LARGO;t9=e.t;v=d/dt;x0=e.x;z0=e.z;
+    if(fin!==null){if(av<-.004)atras-=av;if(v>.6){s=t+dt-fin}pico=Math.max(pico,v);A.d=(A.d||0)+d}}
+  return giro||A.est.t<.012||A.est.t>.988?null:{v:marcha,s,d:A.d,atras,pico}}
+const N1={dedo:[15,60,220],trackpad:[250,900,2600],rueda:[250,900,2600],notches:[400,900,2600],teclado:[0]};console.log('\nFRENADO        gesto   venía a u/s   segundos med/máx   distancia med/máx   retrocede');
+for(const tipo in N1)N1[tipo].forEach((w,j)=>{const R=[];for(const t0 of [.1,.3,.42,.62,.7,.8])for(const dir of [1,-1])for(const fps of [60,30]){const r=frenado(tipo,w,t0,dir,fps);if(r)R.push(r)}const q=(k,p)=>{const l=R.map(r=>r[k]).sort((a,b)=>a-b);return l[Math.min(l.length-1,Math.floor(l.length*p))]};console.log(tipo.padEnd(14),['lento','medio','rápido'][j].padEnd(9),q('v',.5).toFixed(0).padStart(6),'      ',q('s',.5).toFixed(2),'/',q('s',1).toFixed(2),'       ',q('d',.5).toFixed(1).padStart(5),'/',q('d',1).toFixed(1),'       ',q('atras',1).toFixed(2),'n',R.length)});

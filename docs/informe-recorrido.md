@@ -473,3 +473,32 @@ Pedidos de Juan: el auto se salía del camino, poca maniobra, un mar que no exis
 
 - **Dato de Juan:** los autos se retiran el 28/12 y se devuelven el 10/1, las dos veces a las 10:30 en Hertz, en el aeropuerto Chapelco. Se sacaron los traslados entre el centro y el aeropuerto.
 - **10/1:** Bariloche → aeropuerto Chapelco, 241 km y 3 h 17 min por RN237 y RN40, de Google Maps, consultado el 26/12 a la noche. Por la RN40 son 214 km y 3 h 41 min.
+
+## Etapa 53: sin sonido al entrar y freno del auto (27/12, versión 25)
+
+- **Sonido:** «Empezar el viaje» entra siempre en silencio y se sacó «Entrar sin sonido». El AudioContext se crea recién al tocar el botón Sonido; lo revisa `flujo.cjs`.
+- **Causas confirmadas midiendo:** la inercia del trackpad se sumaba a la del auto, la meta quedaba lejos y `ritmo` bajaba lento.
+- **Freno (`mapa/coche.js`):** el auto va a ≈0,1 s del gesto. Al parar, `frenar` baja la velocidad hasta cero en 0,1 a 0,4 s, sin retroceder. `inercia` reconoce los eventos que bajan solos y no los toma como gesto. Tocar o ir para el otro lado frena. Con la flecha apretada avanza parejo y al soltarla frena.
+- **Cámara:** pierde velocidad junto con el auto (`resorte` con freno, en `mapa/mapa.js`).
+- **Punta de un desvío (Traful, Catedral):** si el gesto termina mientras da la vuelta, la completa en 0,5 a 0,6 s. Ahí gira sobre su centro.
+- **Los viajes automáticos dan los mismos números que antes.**
+- **Tiempo y distancia hasta quedar quieto** (mediana / máximo; 1 u = 0,74 km del mapa; sin contar los casos que terminan dando la vuelta), con `medir-auto.mjs`:
+
+| Gesto | Antes, s | Ahora, s | Antes, u | Ahora, u |
+|---|---|---|---|---|
+| Dedo, lento | 1,17 / 1,50 | 0,12 / 0,15 | 5,7 / 6,5 | 0,8 / 2,7 |
+| Dedo, medio | 1,18 / 1,62 | 0,20 / 0,25 | 15,2 / 23,8 | 4,6 / 7,6 |
+| Dedo, rápido | 1,40 / 1,53 | 0,37 / 0,40 | 119,9 / 125,1 | 27,5 / 47,7 |
+| Trackpad con inercia, lento | 1,60 / 2,13 | 0,27 / 0,30 | 10,2 / 18,7 | 3,0 / 6,3 |
+| Trackpad con inercia, medio | 2,10 / 5,80 | 0,30 / 0,43 | 67,1 / 80,6 | 14,5 / 23,9 |
+| Trackpad con inercia, rápido | 2,10 / 6,55 | 0,40 / 0,50 | 66,3 / 166,9 | 55,0 / 79,1 |
+| Rueda o trackpad sin inercia, lento | 1,17 / 1,90 | 0,17 / 0,20 | 5,6 / 13,7 | 1,3 / 3,9 |
+| Rueda o trackpad sin inercia, medio | 1,50 / 2,30 | 0,20 / 0,37 | 43,9 / 59,4 | 5,3 / 20,1 |
+| Rueda o trackpad sin inercia, rápido | 1,40 / 1,77 | 0,43 / 0,43 | 120,2 / 185,2 | 39,9 / 67,1 |
+| Rueda de mouse, por pasos, lento | 1,95 / 2,53 | 0,17 / 0,20 | 20,8 / 28,7 | 2,0 / 4,6 |
+| Rueda de mouse, por pasos, medio | 1,03 / 1,35 | 0,23 / 0,30 | 26,8 / 46,1 | 7,2 / 13,9 |
+| Rueda de mouse, por pasos, rápido | 0,93 / 1,77 | 0,47 / 0,47 | 59,6 / 189,9 | 47,2 / 79,2 |
+| Teclado | 1,47 / 2,17 | 0,20 / 0,28 | 17,8 / 24,2 | 5,6 / 10,6 |
+
+- **En la página:** `node tools/recorrido/freno.cjs pc|cel` usa los eventos reales y un reloj de 60 cuadros por segundo. Todo dentro de 0,6 s en 1200 y 390 px. La inercia del trackpad está simulada: falta probarlo en la Mac y en el iPhone.
+- **Pendiente:** pasar este freno al prototipo de las partes C y D (`checkpoint/prototipo-mapa-y-fichas`), que espera el OK de Juan.

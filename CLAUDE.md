@@ -14,7 +14,7 @@ Web del viaje de 8 amigos a la Patagonia: 27/12/2026 → 10/01/2027 (Buenos Aire
 - Sin WebGL2 o con `prefers-reduced-motion` todo se puede usar igual.
 - Ya no se usan (quedan hasta que Juan apruebe borrarlos): `js/app.js`, `js/hero.js`, `css/estilos.css`, `vendor/three.module.min.js`, `data/terreno*`, `data/silueta.svg`, `FOTOS` y `MOSAICO` de `js/datos.js`.
 - Deploy: Vercel publica `main` tal cual. **El link de Vercel lo usan los amigos: no romper `main`.** Las ramas tienen su preview.
-- Pruebas (con `python3 -m http.server 8123` en la raíz): `node tools/recorrido/flujo.cjs pc|cel|sin|quieto` y `node tools/recorrido/flujo-plan.cjs plan|menu|destinos 390x844` y `node tools/recorrido/navegar.cjs guia|visor|recarga 390x844`. Cómo se generan los datos: `tools/recorrido/LEEME.md`.
+- Pruebas (con `python3 -m http.server 8123` en la raíz): `node tools/recorrido/flujo.cjs pc|cel|sin|quieto` y `node tools/recorrido/flujo-plan.cjs plan|menu|destinos 390x844` y `node tools/recorrido/navegar.cjs guia|visor|recarga 390x844` y `node tools/recorrido/freno.cjs pc|cel` (freno del auto). Cómo se generan los datos: `tools/recorrido/LEEME.md`.
 - Informe y pedidos: `docs/informe-recorrido.md`, `docs/brief-route66.md`. Capturas en `docs/capturas/<etapa>/`, siempre JPEG.
 
 ## Reglas
