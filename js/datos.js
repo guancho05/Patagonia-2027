@@ -2,7 +2,7 @@
    Único lugar para editar el contenido: itinerario, trayectos, casas, gastos y pesca.
    La web (viaje/ y mapa/) solo dibuja lo que hay acá. Lo que no está confirmado va como "a confirmar" o null (precio sin cargar).
    Cada día: {d fecha, w día, k (paso|casa|camp|ref|fly), t título, s resumen, lead, st datos, a actividades [hora, qué], l? links}. */
-const VIAJE={personas:8,desde:"27/12/2026",hasta:"10/1/2027",noches:14,actualizado:"2026-12-27",version:"pat27-v28"}; // "actualizado": fecha del último cambio del itinerario (año-mes-día). "version" la escribe tools/recorrido/listas-sw.py
+const VIAJE={personas:8,desde:"27/12/2026",hasta:"10/1/2027",noches:14,actualizado:"2026-12-27",version:"pat27-v29"}; // "actualizado": fecha del último cambio del itinerario (año-mes-día). "version" la escribe tools/recorrido/listas-sw.py
 const KL={paso:"De paso",casa:"Casa",camp:"Camping",ref:"Refugio",fly:"Vuelo"};
 const WG_FREY=["Windguru · Frey (Refugio Lynch, Catedral)","https://www.windguru.cz/1179593"];
 /* Trayecto en auto de una actividad (tercer elemento en "a"): origen, destino, tiempo y km de Google Maps, consultados el 26/12/2026. */

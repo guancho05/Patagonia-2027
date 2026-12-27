@@ -216,7 +216,8 @@ export async function crearMapa({ lienzo, base, destinos, desvios, primeros = de
   // ---------- cámara y avance
   const e0 = andar.est, est = { get avance() { return e0.t }, get meta() { return andar.meta }, zoom: celular ? 1 : 0, zoomMeta: celular ? 1 : 0, w: 1, h: 1, foco: new THREE.Vector3(), auto: e0 };
   const enRuta = t => { const f = lim(t, 0, 1) * NR, i = Math.min(NR - 1, f | 0); return ruta3[i].clone().lerp(ruta3[i + 1], f - i) };
-  const vert = () => est.w < est.h, anchos = k => { const [a, b, c] = vert() ? [62, 44, 25] : [282, 104, 48]; return k < 1 ? a + (b - a) * k : b * (c / b) ** (k - 1) }, corre = { x: 0, z: 0, X: 0, Z: 0 }, rCx = resorte(4), rCz = resorte(4); let fijo = null, cambio = false, zPuesto = -1, somHecha = 0;
+  const vert = () => est.w < est.h, anchos = k => { const [a, b, c] = vert() ? [62, 44, 25] : [282, 104, 48]; return k < 1 ? a + (b - a) * k : b * (c / b) ** (k - 1) }, corre = { x: 0, z: 0, X: 0, Z: 0 }, rCx = resorte(4), rCz = resorte(4); let pegado = false, mano = 4, fijo = null,      // pegado: el mapa va con el dedo; al soltarlo se desliza un poco
+     cambio = false, zPuesto = -1, somHecha = 0;
   const rX = resorte(4.6), rZ = resorte(4.6), rK = resorte(2.4), rAx = resorte(3.2), rAz = resorte(3.2), rV = resorte(2.6), T0 = andar.inicio, LA = andar.LARGO;
   const pisar = e => { const A = apoyar(e, altoS, TA), a = autos[cual], cj = a.userData.caja; const kA = lim(est.zoom - 1, 0, 1); coche.scale.setScalar(1 - .42 * kA); uTam.value = TA * coche.scale.x; coche.position.set(e.x, A.y + .03, e.z); coche.rotation.set(-A.rolido, -e.rumbo, A.cabeceo); cj.rotation.set(-e.rolido, 0, e.cabeceo); cj.position.y = -Math.abs(e.cabeceo) * .3; for (const r of a.children) if (r.userData.rueda) { const i = (r.userData.delantera ? 0 : 2) + (r.userData.lado > 0 ? 0 : 1); r.position.y = r.userData.radio + A.susp[i] / (2.45 * TA); r.rotation.y = r.userData.delantera ? -e.doblar : 0; r.rotation.z = -e.dist / (r.userData.radio * 2.45 * TA) } uAuto.value.set(e.x, e.z, Math.cos(e.rumbo), Math.sin(e.rumbo)) };
   const ubicar = dt => {
@@ -227,7 +228,7 @@ export async function crearMapa({ lienzo, base, destinos, desvios, primeros = de
     const ax = rAx(lim(e.v * .30, 0, 9) * Math.cos(e.rumbo), dt, 3.2, fre), az = rAz(lim(e.v * .30, 0, 9) * Math.sin(e.rumbo), dt, 3.2, fre), px = e.x + ax, pz = e.z + az, alto2 = ancho / asp / Math.sin(inc) / 2;
     const k0 = vert ? 1 - suave(0, 46, (e.t - T0) * LA) : 0;      // al comienzo, en vertical, el encuadre baja para mostrar el aeropuerto
     const tx = 4 * k0 + THREE.MathUtils.lerp(lim(px * .06, -5, 5) - 13, lim(px - (vert ? 0 : 14 * suave(.93, 1, e.t) * (1 - k2)), X0 + ancho * .36, X0 + LX - ancho * .36), vert ? 1 : k), tz = vert ? lim(pz, Math.min(-2, -50 + alto2 * .92), Math.max(-2, 44 + 27 * k0 - alto2 * .74)) : THREE.MathUtils.lerp(4, lim(pz, -26 - 30 * k2, 24 + 30 * k2), k);
-    if (fijo && est.base) { corre.X = fijo[0] - est.base[0]; corre.Z = fijo[1] - est.base[1] } corre.x = rCx(corre.X, dt); corre.z = rCz(corre.Z, dt);
+    if (fijo && est.base) { corre.X = fijo[0] - est.base[0]; corre.Z = fijo[1] - est.base[1] } mano = pegado ? 26 : mano + (4 - mano) * Math.min(1, dt * 5); corre.x = rCx(corre.X, dt, mano); corre.z = rCz(corre.Z, dt, mano);
     est.foco.set(lim(rX(tx, dt, sigue, fre, vert ? 8 : 12) + corre.x, X0 + 10, X0 + LX - 10), 0, lim(rZ(tz, dt, sigue, fre, vert ? 8 : 12) + corre.z, -LZ / 2 + 4, LZ / 2 - 4)); est.base = [est.foco.x - corre.x, est.foco.z - corre.z];   // más rápido: la cámara se aleja y no se queda atrás
     const dist = ancho / 2 / (Math.tan(cam.fov / 2 * Math.PI / 180) * asp); cam.position.set(est.foco.x, est.foco.y + Math.sin(inc) * dist, est.foco.z + Math.cos(inc) * dist); cam.lookAt(est.foco); cam.updateMatrixWorld();
   };
@@ -258,6 +259,7 @@ export async function crearMapa({ lienzo, base, destinos, desvios, primeros = de
     avanzar(d, v) { fijo = null; corre.X = corre.Z = 0; andar.arrastrar(d, v); if (est.zoomMeta < .6) est.zoomMeta = 1 }, frenar(pronto) { andar.frenar(pronto) }, soltar(v) { andar.soltar(v) }, llevar(k) { fijo = null; corre.X = corre.Z = 0; andar.llevar(k); if (k && est.zoomMeta < .6) est.zoomMeta = 1 }, ir(t) { fijo = null; corre.X = corre.Z = 0; return andar.ir(t) }, acercar(z) { est.zoomMeta = lim(z, 0, 2) },
     kmPorPixel() { return anchos(est.zoom) / est.w },
     // mueve la vista sin mover el auto; vuelve sola cuando el auto anda
+    agarrar(si, vx = 0, vz = 0) { pegado = si; if (!si && (vx || vz)) this.desplazar(vx * .22, vz * .22) },
     desplazar(dx, dz) { fijo = null; const [bx, bz] = est.base; corre.X = lim(corre.X + dx, X0 + 10 - bx, X0 + LX - 10 - bx); corre.Z = lim(corre.Z + dz, -LZ / 2 + 4 - bz, LZ / 2 - 4 - bz) },
     mirar(id, z = 1.75, der = 0) { elegido = id; cambio = true; est.zoomMeta = z; const p = pines.find(p => p.id === id); fijo = p ? [p.punto[0] + der * anchos(z) / est.w, p.punto[1] - 1] : null }, corrido: () => Math.hypot(corre.X, corre.Z) > .5,
     senalar(id) { sobre = id }, alCuadro(f) { alCuadro = f }, cuadro, saltar(t = andar.meta, hacia) { andar.poner(t, hacia); ubicar(1); ubicar(1) },

@@ -526,3 +526,9 @@ Pedidos de Juan: el auto se salía del camino, poca maniobra, un mar que no exis
 - **Pasadas de dedo de 230 px para recorrer todo, en 390 px:** mapa, de 22 a 8; tramo de La Angostura, de 15 a 9.
 - **PC:** mouse, rueda, trackpad y teclado dan los mismos números que antes.
 - Para ajustarlo: `T` en `soltar` (segundos que dura). Falta probarlo en un iPhone real.
+
+## Etapa 57: un dedo corre el mapa a los costados (27/12, versión 29)
+
+- **En pantalla táctil, mapa principal:** el primer movimiento del dedo decide. A los costados corre el mapa, con el auto quieto, y al soltar se desliza un poco. Hacia arriba el auto avanza y hacia abajo vuelve; la vista regresa sola al auto. Antes, un gesto vertical movía el auto al 35 %.
+- Con el mouse, la rueda y el teclado no cambia. El tramo en 3D tampoco: ahí todo gesto maneja.
+- La tarjeta «Recorré la ruta» lo explica en pantallas táctiles. Prueba: `correr-mapa.cjs`.
