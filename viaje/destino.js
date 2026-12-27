@@ -3,12 +3,12 @@
 import { DESTINOS, RECORRIDO, FOTO_ACT, COLLA, CARPA } from './datos.js';
 import { crearOrilla } from './orilla.js';
 import { lim, tramo, sale, animar, espera, afuera, FLECHA, viajeAuto, AVION, conDia, noCortar } from './util.js';
-import { ICONOS } from '../mapa/modelos.js';
+import { DIBUJOS } from './parches.js';
 import { LUGARES } from './lugares.js';
 const LUGAR = Object.fromEntries(Object.entries(LUGARES).map(([k, l]) => [l.act || l.n, k]));
 const PAPEL = [244, 237, 213]; export const qp = n => QP[n] || n + ', Argentina', lugar = s => encodeURIComponent(s).replace(/%20/g, '+').replace(/%2C/g, ','), embed = (o, d) => 'https://www.google.com/maps/embed?origin=mfe&pb=!1m6!4m4!4m1!2s' + lugar(qp(o)) + '!4m1!2s' + lugar(qp(d)) + '!5e0!3m1!1ses!5m1!1ses', llegar = (o, d) => 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(qp(o)) + '&destination=' + encodeURIComponent(qp(d)) + '&travelmode=driving', buscar = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 const usd = n => 'USD ' + n.toLocaleString('es-AR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }), DIA = { Dom: 'Domingo', Lun: 'Lunes', Mar: 'Martes', Mié: 'Miércoles', Jue: 'Jueves', Vie: 'Viernes', Sáb: 'Sábado' };
-export const parche = (k, cls = '') => { const d = (ICONOS[k] || ICONOS.cartel)().map(s => [s.getPoints(8), ...s.holes.map(h => h.getPoints(8))].map(l => 'M' + l.map(p => p.x.toFixed(3) + ' ' + (-p.y).toFixed(3)).join('L') + 'Z').join('')).join(''); return `<svg class="parche ${cls}" viewBox="-.62 -.66 1.24 1.42" aria-hidden="true"><path class="pf" d="M0 .72C-.10 .64-.52 .36-.56 .02-.64-.40-.32-.62 0-.62S.64-.40 .56 .02C.52 .36 .10 .64 0 .72Z"/><path class="pc" d="M0 .62C-.10 .55-.45 .30-.48 .0-.54-.34-.27-.54 0-.54S.54-.34 .48 0C.45 .30 .10 .55 0 .62Z"/><g transform="translate(0 -.02) scale(.72)"><path class="pi" fill-rule="evenodd" d="${d}"/></g></svg>` };
+export const parche = (k, cls = '') => { const d = DIBUJOS[k] || DIBUJOS.cartel; return `<svg class="parche ${cls}" viewBox="-.62 -.66 1.24 1.42" aria-hidden="true"><path class="pf" d="M0 .72C-.10 .64-.52 .36-.56 .02-.64-.40-.32-.62 0-.62S.64-.40 .56 .02C.52 .36 .10 .64 0 .72Z"/><path class="pc" d="M0 .62C-.10 .55-.45 .30-.48 .0-.54-.34-.27-.54 0-.54S.54-.34 .48 0C.45 .30 .10 .55 0 .62Z"/><g transform="translate(0 -.02) scale(.72)"><path class="pi" fill-rule="evenodd" d="${d}"/></g></svg>` };
 const damero = '<svg class="damero" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h16v16H0z" fill="#f4edd5"/><path d="M0 0h4v4H0zM8 0h4v4H8zM4 4h4v4H4zM12 4h4v4h-4zM0 8h4v4H0zM8 8h4v4H8zM4 12h4v4H4zM12 12h4v4h-4z" fill="#2b2119"/></svg>', rombo = (c, f, t, n) => `<button class="rombo ${c}" aria-label="${t}: ${n}"><span class="ro"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="${f}"/></svg></span><span class="rt">${t.replace(' ', '<br>')}</span></button>`;
 
 // foto de una actividad; si no es del lugar exacto, lo dice
@@ -85,5 +85,5 @@ export function crearDestino({ raiz, R, conseguir, contar, volver, ir, abrirMini
 export function listaDestinos(caja, { parches, ir }) {
   const legs = { ba: '27/12', sma: '28/12', falkner: '30/12', traful: '1/1', angostura: '3/1', frey: '5/1', bariloche: '6/1' }, base = { ba: 'Buenos Aires', sma: 'San Martín', falkner: 'Lago Falkner', traful: 'Villa Traful', angostura: 'La Angostura', frey: 'Refugio Frey', bariloche: 'Bariloche' };
   caja.innerHTML = RECORRIDO.map((k, i) => { const d = DESTINOS[k], L = LEGS[legs[k]], b = base[k], c = STAY[b] || OTHER[b]?.[0] || 'A confirmar', e = STAY[b] ? 'Confirmada ✓' : d.dePaso ? OTHER[b][1] : 'A confirmar', km = L.km === 'a confirmar' ? 'Trayecto a confirmar' : `${L.km} · ${L.t} desde ${L.o}`; return `<button data-k="${k}"><img src="mapa/fotos/${k}.webp" alt="" loading="lazy">${d.dePaso ? '' : parche(k, parches.has(k) ? 'ok' : 'no')}<span class="n">${i || AVION}</span><b>${d.nombre.join(' ')}</b><em>${d.fechas}</em><small>${km}${k === 'frey' ? '; después, a pie' : ''}<br>${c} · ${e}</small></button>` }).join('');
-  caja.querySelectorAll('button').forEach(b => b.onclick = () => ir(b.dataset.k));
+  noCortar(caja); caja.querySelectorAll('button').forEach(b => b.onclick = () => ir(b.dataset.k));
 }

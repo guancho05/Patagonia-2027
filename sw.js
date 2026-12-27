@@ -3,16 +3,17 @@
    - Después la página manda "guardar" y se baja RESTO: maqueta 3D, tramos y fotos (retoma donde quedó si se corta).
    - No se guardan los videos de la intro (queda la foto), los mapas de Google ni las fotos de las casas descartadas.
    Las listas las escribe tools/recorrido/listas-sw.py. Para publicar cambios: subir VERSION y correrlo. */
-const VERSION = 'pat27-v26', CACHE = VERSION;
+const VERSION = 'pat27-v27', CACHE = VERSION;
 const BASE = [
   './', 'index.html', '404.html', 'manifest.webmanifest', 'js/datos.js', 'data/mapa.svg', 'img/icono.svg', 'img/icono-192.png', 'img/icono-180.png',
   'mapa/aeropuerto.js', 'mapa/autos.js', 'mapa/coche.js', 'mapa/fuentes/Barlow-800.woff2', 'mapa/fuentes/KronaOne-400.woff2',
   'mapa/fuentes/LeagueSpartan-900.woff2', 'mapa/fuentes/Norican-400.woff2', 'mapa/fuentes/Outfit.woff2', 'mapa/mapa.js', 'mapa/modelos.js',
   'viaje/caminante.js', 'viaje/datos.js', 'viaje/destino.css', 'viaje/destino.js', 'viaje/ficha.css', 'viaje/ficha.js', 'viaje/guia.js',
-  'viaje/intro.js', 'viaje/lugares.js', 'viaje/mapa-ui.js', 'viaje/mapa.css', 'viaje/miniatura.js', 'viaje/orilla.js', 'viaje/piezas.js',
-  'viaje/plano.css', 'viaje/plano.js', 'viaje/secciones.css', 'viaje/secciones.js', 'viaje/sonido.js', 'viaje/tramos.js', 'viaje/util.js',
-  'viaje/viaje.css', 'viaje/viaje.js', 'viaje/visor.js', 'vendor/recorrido/three.module.min.js', 'vendor/recorrido/three.core.min.js',
-  'viaje/datos/curvas.webp', 'viaje/datos/ruta.json', 'viaje/pelicula/intro-v.jpg', 'viaje/pelicula/intro.jpg', 'mapa/respaldo.jpg'
+  'viaje/intro.js', 'viaje/lugares.js', 'viaje/mapa-ui.js', 'viaje/mapa.css', 'viaje/miniatura.js', 'viaje/orilla.js', 'viaje/parches.js',
+  'viaje/piezas.js', 'viaje/plano.css', 'viaje/plano.js', 'viaje/secciones.css', 'viaje/secciones.js', 'viaje/sonido.js', 'viaje/tramos.js',
+  'viaje/util.js', 'viaje/viaje.css', 'viaje/viaje.js', 'viaje/visor.js', 'vendor/recorrido/three.module.min.js',
+  'vendor/recorrido/three.core.min.js', 'viaje/datos/curvas.webp', 'viaje/datos/ruta.json', 'viaje/pelicula/intro-v.jpg', 'viaje/pelicula/intro.jpg',
+  'mapa/respaldo.jpg'
 ];
 const RESTO = {
   'viaje/fotos/auto-basalt.webp': '897be7ad53',
@@ -130,6 +131,7 @@ const RESTO = {
   'viaje/fotos/act/ba-puente.webp': '8c61002f2f',
   'viaje/fotos/act/bahia.webp': 'c83cad24ed',
   'viaje/fotos/act/bandurrias.webp': 'dfed95adc5',
+  'viaje/fotos/act/berlina.webp': '5e62059451',
   'viaje/fotos/act/bosque.webp': '6b46e67557',
   'viaje/fotos/act/camping-bici.webp': '1417021896',
   'viaje/fotos/act/camping-playa.webp': '019f58bb36',

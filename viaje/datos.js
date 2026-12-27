@@ -42,7 +42,7 @@ export const DESTINOS = {
   },
   falkner: {
     corto: 'Lago Falkner', base: 'Lago Falkner', nombre: ['Lago', 'Falkner'], completo: 'Lago Falkner', fechas: '30 y 31 de diciembre', listo: true, color: [24, 82, 92], leg: '30/12', dias: ['30/12', '31/12'], foto: 'El Lago Falkner con los cerros nevados y el cartel del Parque Nacional Nahuel Huapi',
-    tramo: ['San Martín de los Andes', 'Lago Lácar', 'Laguna Fría', 'Lago Machónico', 'Lago Hermoso', 'Lago Falkner'], via: 'RN40, Ruta de los 7 Lagos', total: ['48 km', '51 min'],
+    tramo: ['San Martín de los Andes', 'Lago Lácar', 'Laguna Fría', 'Lago Machónico', 'Lago Hermoso', 'Lago Falkner'], via: 'RN40, Ruta de los 7 Lagos', viaTxt: 'Desde el pueblo, por RN40, según Google Maps sin tráfico ni paradas. Desde la casa de Las Pendientes son 41 km y 49 min', total: ['48 km', '51 min'],
     lugares: ['Machónico', 'Hermoso', 'Vuliñanco', 'Villarino'], titular: ['Año Nuevo', 'en el lago'],
     plan: [['30/12', 'Salida a las 9:00. Ruta de los 7 Lagos con paradas en miradores y lagos. Llegar temprano al camping para conseguir dos parcelas juntas.'], ['31/12', 'Cerro Falkner para el que quiera: día completo, difícil. El resto, costa del Villarino y el Escondido. A la noche, brindis con fogón.']],
     donde: 'Dos parcelas juntas, en carpa, del 30/12 al 1/1.', mapa: 'Camping Nuevo Falkner, Neuquén', titActs: 'Actividades', dorm: 'Camping',
