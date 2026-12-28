@@ -2,7 +2,7 @@
 
 Web del viaje de 8 amigos a la Patagonia: 27/12/2026 → 10/01/2027 (Buenos Aires de paso, San Martín de los Andes, Lago Falkner, Villa Traful, Villa La Angostura, Refugio Frey y Bariloche; Pampa Linda, opcional y sin fecha). La usan los 8 desde el celular para ver el plan, también sin señal.
 
-## Cómo está hoy (27/12/2026: publicada en `main`, versión 27; `recorrido-3d` tiene lo mismo)
+## Cómo está hoy (28/12/2026: publicada en `main`, versión 30: en el celular, un dedo corre el mapa y el auto lo sigue)
 - Sitio estático sin paso de build:
   - `index.html`: intro, carga, mapa 3D, transición, destino, tramo en 3D y secciones del plan (marcado mínimo; lo dibuja `viaje/`).
   - `js/datos.js`: **único lugar con los datos del viaje** (`VIAJE`, `DAYS`, `BASES`, `LEGS`, `QP`, `STAY`, `OTHER`, `CITIES`, `CONF`, `AUTOS`, `PERMISO_PESCA`, `A_CARGAR`, `PZ`, `SPOTS`, `GUIDES`). Los km y tiempos salen siempre de `LEGS`; los textos de `DAYS` tienen que coincidir. Cada actividad que se hace en auto lleva un tercer elemento `V(origen, destino, tiempo, km)` con datos de Google Maps: se dibuja con `viajeAuto` (`viaje/util.js`). Al cambiar el plan, actualizar `VIAJE.actualizado`.
@@ -13,7 +13,7 @@ Web del viaje de 8 amigos a la Patagonia: 27/12/2026 → 10/01/2027 (Buenos Aire
 - Links: `#mapa`, `#destinos`, `#buenos-aires`, `#san-martin`, `#lago-falkner`, `#villa-traful`, `#la-angostura`, `#refugio-frey`, `#bariloche` (y `/3d`), `#dias` (o `#itinerario`), `#plano`, `#casas`, `#autos`, `#gastos`, `#pesca`, y uno por lugar (`#bahia-lopez`, `#pampa-linda`…; salen de `lugares.js`). Los del plan abren al instante y no bajan el 3D. Durante el viaje, Días abre en la fecha de hoy. Al recargar, siempre arranca en el inicio.
 - Sin WebGL2 o con `prefers-reduced-motion` todo se puede usar igual.
 - Deploy: Vercel publica `main` tal cual. **El link de Vercel lo usan los amigos: no romper `main`.** Las ramas tienen su preview.
-- Pruebas (con `python3 -m http.server 8123` en la raíz): `node tools/recorrido/flujo.cjs pc|cel|sin|quieto` y `node tools/recorrido/flujo-plan.cjs plan|menu|destinos 390x844` y `node tools/recorrido/navegar.cjs guia|visor|recarga 390x844` y `node tools/recorrido/freno.cjs pc|cel`. `node tools/recorrido/fichas.cjs pc|cel`, `revision.cjs <ancho>x<alto> plan|destinos|mapa|links`, `llegada.cjs <ancho>x<alto> …`, `coherencia.cjs`, `lenta.cjs` (4G lenta) y `produccion.cjs [url]`. Actualización y uso sin señal: `node tools/recorrido/actualizar.cjs <carpeta con la versión vieja>`. Cómo se generan los datos: `tools/recorrido/LEEME.md`.
+- Pruebas (con `python3 -m http.server 8123` en la raíz): `node tools/recorrido/flujo.cjs pc|cel|sin|quieto` y `node tools/recorrido/flujo-plan.cjs plan|menu|destinos 390x844` y `node tools/recorrido/navegar.cjs guia|visor|recarga 390x844` y `node tools/recorrido/freno.cjs pc|cel`. `node tools/recorrido/fichas.cjs pc|cel`, `revision.cjs <ancho>x<alto> plan|destinos|mapa|links`, `llegada.cjs <ancho>x<alto> …`, `coherencia.cjs`, `correr-mapa.cjs`, `lenta.cjs` (4G lenta) y `produccion.cjs [url]`. Actualización y uso sin señal: `node tools/recorrido/actualizar.cjs <carpeta con la versión vieja>`. Cómo se generan los datos: `tools/recorrido/LEEME.md`.
 - Informe y pedidos: `docs/informe-recorrido.md`, `docs/brief-route66.md`. Capturas en `docs/capturas/<etapa>/`, siempre JPEG.
 
 ## Reglas

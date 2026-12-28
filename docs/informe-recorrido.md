@@ -518,3 +518,25 @@ Pedidos de Juan: el auto se salía del camino, poca maniobra, un mar que no exis
 - **A confirmar:** inicio del sendero y distancia del Cerro Falkner; salida y precio del kayak; trayecto al inicio del Filo del Belvedere; distancias de los senderos Coa Có y Schmoll; precios del rafting, del barco de Arrayanes, del Cerro Otto y de Pampa Linda; campings y refugio.
 - **Sin probar:** Safari y WebKit, un iPhone real y la inercia de un trackpad real. Desde este entorno no se pudieron abrir Booking, Expedia, Rentcars, Pexels ni Pixabay, que bloquean visitas automáticas.
 - Capturas en `docs/capturas/64-revision/`.
+
+## Etapa 56: envión del auto en el celular (27/12, versión 28)
+
+- **Pedido de Juan:** en PC está bien; en el celular había que deslizar demasiado.
+- **Qué cambia:** en pantalla táctil, al levantar el dedo en movimiento el auto sigue hasta ≈0,75 s y pierde velocidad de a poco (`soltar`, en `mapa/coche.js`). Con el dedo lento o quieto, para enseguida como antes. Tocar la pantalla corta el envión. Vale en el mapa y en el tramo en 3D; no se aplica con `prefers-reduced-motion`.
+- **Pasadas de dedo de 230 px para recorrer todo, en 390 px:** mapa, de 22 a 8; tramo de La Angostura, de 15 a 9.
+- **PC:** mouse, rueda, trackpad y teclado dan los mismos números que antes.
+- Para ajustarlo: `T` en `soltar` (segundos que dura). Falta probarlo en un iPhone real.
+
+## Etapa 57: un dedo corre el mapa a los costados (27/12, versión 29)
+
+- **En pantalla táctil, mapa principal:** el primer movimiento del dedo decide. A los costados corre el mapa, con el auto quieto, y al soltar se desliza un poco. Hacia arriba el auto avanza y hacia abajo vuelve; la vista regresa sola al auto. Antes, un gesto vertical movía el auto al 35 %.
+- Con el mouse, la rueda y el teclado no cambia. El tramo en 3D tampoco: ahí todo gesto maneja.
+- La tarjeta «Recorré la ruta» lo explica en pantallas táctiles. Prueba: `correr-mapa.cjs`.
+
+## Etapa 58: un dedo corre el mapa y el auto lo sigue (28/12, versión 30)
+
+- **Reemplaza el gesto de la etapa 57** en el mapa principal, en pantalla táctil. Un dedo corre el mapa para cualquier lado, como antes con dos, y al soltar se desliza un poco. Con dos dedos se sigue acercando y alejando.
+- **El auto** va solo por la ruta hasta la parte que se está mirando (`seguir` en `mapa/coche.js`). Cambia de destino en marcha, no responde a cambios chicos y saltea los desvíos que quedan de paso. La vista se queda donde la dejó el dedo.
+- **Referencia:** es la mecánica de Route 66 que quedó anotada en `informe-noche.md` (se arrastra el mapa y el vehículo sigue la ruta). La página sigue respondiendo 429 y no hay video: el detalle fino (velocidad, giro, cuánto tarda) no está comparado con el original.
+- Con el mouse, la rueda y el teclado no cambia: `medir-auto.mjs` da lo mismo. El tramo en 3D tampoco.
+- Prueba: `correr-mapa.cjs`. Además, 120 recorridos simulados al azar: el auto no se aparta más de 0,15 u de la ruta y siempre termina quieto.
