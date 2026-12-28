@@ -67,10 +67,10 @@ export function crearCarril({ ruta, sigma = 3.4, retro = 16, esc = 1, prisa = 4.
       I[n] = V[0] = 1.5; for (let i = n - 1; i >= 0; i--) I[i] = Math.min(tope[i], Math.sqrt(I[i + 1] ** 2 + 2 * ACE * DS)); for (let i = 1; i <= n; i++) V[i] = Math.min(tope[i], Math.sqrt(V[i - 1] ** 2 + 2 * ACE * DS));
       if (o) corte.push(o); p.push(...a); c.push(...cc); r.push(...rr); w.push(...ww); ida.push(...I); vuelta.push(...V)
     }
-    return { p, c, r, w, ida, vuelta, corte, linea, n: p.length - 1, max: (p.length - 1) * DS };
+    return { saltea, p, c, r, w, ida, vuelta, corte, linea, n: p.length - 1, max: (p.length - 1) * DS };
   })();
   const entera = via(puntas.map(() => false)), e = { x: 0, z: 0, rumbo: 0, eje: 0, v: 0, t: 0, s: 0, doblar: 0, giro: 0, dist: 0, cabeceo: 0, rolido: 0, vCab: 0, vRol: 0, freno: null, modo: 'quieto', lado: 1, acel: 0 };
-  let G = entera, meta = 0, vel = 0, mira = 1, vuelta = null, ancla = 0, tapa = 58, resto = 0, ritmo = 1, arranque = 9, ox = 0, oz = 0, oh = 0, gesto = 0, visto = null, fr = null, parado = false, sil = 0, iv = .06, mando = 0, tecla = 0, suelta = false;   // gesto: velocidad del dedo o la rueda; visto: rumbo que se muestra; mira: 1 hacia el destino, -1 hacia el origen; o*: resto que se absorbe al cambiar de curva
+  let G = entera, meta = 0, vel = 0, mira = 1, vuelta = null, ancla = 0, tapa = 58, resto = 0, ritmo = 1, arranque = 9, ox = 0, oz = 0, oh = 0, gesto = 0, visto = null, fr = null, parado = false, sil = 0, iv = .06, mando = 0, tecla = 0, suelta = false, quiereR = 0;   // gesto: velocidad del dedo o la rueda; visto: rumbo que se muestra; mira: 1 hacia el destino, -1 hacia el origen; o*: resto que se absorbe al cambiar de curva
   const aS = (t, q = G) => { let a = 0, b = q.n; t = lim(t, 0, 1); while (b - a > 1) { const k = a + b >> 1; q.p[k][2] <= t ? a = k : b = k } const d = q.p[b][2] - q.p[a][2]; return lim(a + (d ? (t - q.p[a][2]) / d : 0), 0, q.n) * DS };
   // con un gesto rápido no entra a los desvíos sin salida (Traful, Catedral): sigue de largo, como en los viajes. Despacio, sí
   const atajo = salta => { const t = vuelta ? vuelta.t1 : e.t; if (puntas.some(c => { const a = crudo[Math.max(0, c.i - c.k)][2], b = crudo[Math.min(N, c.i + c.k)][2]; return Math.max(t, e.t) > a - 1.2 * eje / LARGO && Math.min(t, e.t) < b + 1.2 * eje / LARGO })) return; cambiar(salta ? via(puntas.map(() => true)) : entera) };
@@ -149,14 +149,23 @@ export function crearCarril({ ruta, sigma = 3.4, retro = 16, esc = 1, prisa = 4.
     // flecha del teclado apretada: 1 o -1; al soltarla, 0
     llevar(k) { if (k) { mando = k * TECLA; tecla = 0; suelta = false } else if (mando) suelta = true },
     frenar, soltar,
-    ir(t) { fr = null; parado = false; mando = 0; leer(); t = enPunta(lim(t, inicio, 1), e.t); const u = vuelta ? vuelta.t1 : e.t, a = Math.min(t, e.t, u), b = Math.max(t, e.t, u); cambiar(via(puntas.map(c => a < crudo[Math.max(0, c.i - c.k)][2] && b > crudo[Math.min(N, c.i + c.k)][2]))); meta = aS(t); ancla = e.s; const L = Math.abs(meta - e.s), da = L > 2 && Math.sign(meta - e.s) !== mira; tapa = lim(L / 2.6, 20, 90); e.modo = 'viaje'; const T = tarda(e.s, meta) + (da ? 1.7 : 0); ritmo = lim(T / 5.5, 1, 1.7); return T / ritmo },
+    ir(t) { quiereR = 0; fr = null; parado = false; mando = 0; leer(); t = enPunta(lim(t, inicio, 1), e.t); const u = vuelta ? vuelta.t1 : e.t, a = Math.min(t, e.t, u), b = Math.max(t, e.t, u); cambiar(via(puntas.map(c => a < crudo[Math.max(0, c.i - c.k)][2] && b > crudo[Math.min(N, c.i + c.k)][2]))); meta = aS(t); ancla = e.s; const L = Math.abs(meta - e.s), da = L > 2 && Math.sign(meta - e.s) !== mira; tapa = lim(L / 2.6, 20, 90); e.modo = 'viaje'; const T = tarda(e.s, meta) + (da ? 1.7 : 0); ritmo = lim(T / 5.5, 1, 1.7); return T / ritmo },
+    // el auto va solo hasta el punto de la ruta más cercano a (x, z), que puede cambiar en marcha. Entre dos partes igual de cerca vale la de menos recorrido.
+    // No responde a cambios chicos, y menos si obligan a pegar la vuelta
+    seguir(x, z) {
+      let m = 1e9, t = e.t; for (const c of crudo) { const d = Math.hypot(c[0] - x, c[1] - z) + Math.abs(c[2] - e.t) * LARGO * .04; if (d < m) { m = d; t = c[2] } } t = enPunta(lim(t, inicio, 1), e.t);
+      const va = e.modo === 'viaje', d = (t - (va ? en(meta).t : e.t)) * LARGO, atras = (t - e.t) * mira < 0; if (Math.abs(d) < (atras ? 7 : va ? 1 : 2.5)) return;
+      // justo en el cruce de un desvío que se está salteando: primero lo pasa
+      for (const [j, c] of puntas.entries()) if (G.saltea[j]) { const a = crudo[Math.max(0, c.i - c.k)][2] - .002, b = crudo[Math.min(N, c.i + c.k)][2] + .002; if (e.t > a && e.t < b) { if (va && Math.abs(vel) > .5) return; e.s = aS(e.t < (a + b) / 2 ? a : b); absorber(); leer() } }
+      const r0 = ritmo, v0 = vel, llevaba = e.modo !== 'quieto'; quiereR = lim(this.ir(t) * ritmo / 2.4, 1, 2.2); ritmo = llevaba ? r0 : 1; vel = v0; tapa = lim(tapa, 58, 90);
+    },
     frente() { if (mira < 0 && !vuelta) girar(1, e.s, en(e.s).r) },
     mover(dt) {
       dt = Math.min(.25, Math.max(0, dt)); if (mando && suelta && tecla > .09) frenar(); if (mando) { tecla += dt; this.arrastrar(mando * dt / LARGO, mando / LARGO) }      // un toque corto también avanza un poco
-      if (e.modo === 'arrastre' && sil > Math.max(lim(iv * 1.8, .05, .12), dt * 1.5)) frenar(); sil += dt; if (e.modo === 'arrastre') { const q = lim(Math.max(Math.abs(meta - e.s) / (vuelta ? .3 : PEGA), gesto) / CALMA / 1.5, 1, prisa), r0 = ritmo; ritmo += (q - ritmo) * (1 - Math.exp(-dt * 14)); vel *= r0 / ritmo; tapa = 58 + (ritmo - 1) * 7; gesto *= Math.exp(-dt * 6) } else if (e.modo !== 'viaje') ritmo = 1;
-      const r = vuelta?.apura ? 1 : vuelta && e.modo !== 'viaje' ? Math.min(ritmo, 2.1) : ritmo; resto += dt * r; let k = Math.floor(resto / PASO + 1e-9); resto -= k * PASO; while (k-- > 0) paso(); leer(); e.v *= r; e.freno = fr ? Math.abs(vel / fr.v0) : parado && e.modo === 'quieto' ? 0 : null;
+      if (e.modo === 'arrastre' && sil > Math.max(lim(iv * 1.8, .05, .12), dt * 1.5)) frenar(); sil += dt; if (e.modo === 'arrastre') { const q = lim(Math.max(Math.abs(meta - e.s) / (vuelta ? .3 : PEGA), gesto) / CALMA / 1.5, 1, prisa), r0 = ritmo; ritmo += (q - ritmo) * (1 - Math.exp(-dt * 14)); vel *= r0 / ritmo; tapa = 58 + (ritmo - 1) * 7; gesto *= Math.exp(-dt * 6) } else if (e.modo !== 'viaje') ritmo = 1; else if (quiereR) { const r0 = ritmo; ritmo += (Math.min(quiereR, 1 + Math.abs(meta - e.s) / 16) - ritmo) * (1 - Math.exp(-dt * 3)); vel *= r0 / ritmo }
+      const r = vuelta?.apura ? 1 : vuelta && quiereR ? Math.min(ritmo, 1.35) : vuelta && e.modo !== 'viaje' ? Math.min(ritmo, 2.1) : ritmo; resto += dt * r; let k = Math.floor(resto / PASO + 1e-9); resto -= k * PASO; while (k-- > 0) paso(); leer(); e.v *= r; e.freno = fr ? Math.abs(vel / fr.v0) : parado && e.modo === 'quieto' ? 0 : null;
       // yendo rápido, el rumbo dibujado acompaña la curva sin sacudones
-      if (visto === null || dt === 0) visto = e.rumbo; else { const f = ang(e.rumbo - visto), t = e.modo === 'arrastre' || e.modo === 'freno' ? (vuelta?.apura ? 460 : 260) * Math.PI / 180 * dt : 9; visto += lim(f * (1 - Math.exp(-dt * (vuelta || r < 1.15 || e.modo !== 'arrastre' ? 60 : 13))), -t, t) } e.rumbo = visto; return e
+      if (visto === null || dt === 0) visto = e.rumbo; else { const f = ang(e.rumbo - visto), t = e.modo === 'arrastre' || e.modo === 'freno' ? (vuelta?.apura ? 460 : 260) * Math.PI / 180 * dt : quiereR && e.modo === 'viaje' ? 5.2 * dt : 9; visto += lim(f * (1 - Math.exp(-dt * (vuelta || r < 1.15 || e.modo !== 'arrastre' ? 60 : 13))), -t, t) } e.rumbo = visto; return e
     }
   };
 }

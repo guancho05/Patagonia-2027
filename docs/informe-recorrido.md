@@ -532,3 +532,11 @@ Pedidos de Juan: el auto se salía del camino, poca maniobra, un mar que no exis
 - **En pantalla táctil, mapa principal:** el primer movimiento del dedo decide. A los costados corre el mapa, con el auto quieto, y al soltar se desliza un poco. Hacia arriba el auto avanza y hacia abajo vuelve; la vista regresa sola al auto. Antes, un gesto vertical movía el auto al 35 %.
 - Con el mouse, la rueda y el teclado no cambia. El tramo en 3D tampoco: ahí todo gesto maneja.
 - La tarjeta «Recorré la ruta» lo explica en pantallas táctiles. Prueba: `correr-mapa.cjs`.
+
+## Etapa 58: un dedo corre el mapa y el auto lo sigue (28/12, versión 30)
+
+- **Reemplaza el gesto de la etapa 57** en el mapa principal, en pantalla táctil. Un dedo corre el mapa para cualquier lado, como antes con dos, y al soltar se desliza un poco. Con dos dedos se sigue acercando y alejando.
+- **El auto** va solo por la ruta hasta la parte que se está mirando (`seguir` en `mapa/coche.js`). Cambia de destino en marcha, no responde a cambios chicos y saltea los desvíos que quedan de paso. La vista se queda donde la dejó el dedo.
+- **Referencia:** es la mecánica de Route 66 que quedó anotada en `informe-noche.md` (se arrastra el mapa y el vehículo sigue la ruta). La página sigue respondiendo 429 y no hay video: el detalle fino (velocidad, giro, cuánto tarda) no está comparado con el original.
+- Con el mouse, la rueda y el teclado no cambia: `medir-auto.mjs` da lo mismo. El tramo en 3D tampoco.
+- Prueba: `correr-mapa.cjs`. Además, 120 recorridos simulados al azar: el auto no se aparta más de 0,15 u de la ruta y siempre termina quieto.
