@@ -126,3 +126,5 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-12-27 | `checkpoint/67-correr-mapa-listo` | En el celular, un dedo a los costados corre el mapa y hacia arriba o abajo maneja el auto (versión 29). |
 | 2026-12-28 | `checkpoint/68-antes-auto-sigue-al-mapa` | Versión 29, antes de que el auto siga al mapa. |
 | 2026-12-28 | `checkpoint/69-auto-sigue-al-mapa-listo` | En el celular, un dedo corre el mapa para cualquier lado y el auto va solo hasta donde se mira (versión 30). |
+| 2026-12-28 | `checkpoint/70-main-antes-de-publicar-v30` | `main` en la versión 27, antes de publicar la 30. |
+| 2026-12-28 | `checkpoint/71-publicada-v30` | Versión 30 publicada en `main`: en el celular, un dedo corre el mapa y el auto lo sigue. Para volver: `checkpoint/70-main-antes-de-publicar-v30`. |
