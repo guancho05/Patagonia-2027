@@ -56,7 +56,7 @@ Mejor horario: la recomendación de guías y notas locales es **primera luz y at
 
 | Días (nuevo / original) | Lugar | Jurisdicción | Especies | Modalidad | Costa o bote | Reglas propias |
 |---|---|---|---|---|---|---|
-| 28 y 29/12 | **Lago Lácar** (Playa Catritre, Yuco) | PN Lanín | trucha arcoíris y marrón | spinning o mosca | desde la costa | Abierto del 1/11/2026 al 31/5/2027; 2 salmónidos por día (Anexo PN). |
+| 28/12 | **Lago Lácar** (Playa Catritre) | PN Lanín | trucha arcoíris y marrón | spinning o mosca | desde la costa | Abierto del 1/11/2026 al 31/5/2027; 2 salmónidos por día (Anexo PN). |
 | 29/12 | **Río Caleufú** | Neuquén | truchas, perca | mosca o spinning con buldo y mosca | costa | Devolución de todos los salmónidos; 2 percas (Anexo Neuquén, p. 42). Tramo exacto de los pozones: a confirmar. |
 | 30/12 y 31/12 | **Lago Falkner** | PN Nahuel Huapi | truchas | spinning, mosca; trolling desde el 16/12 | costa (playa del camping) | 2 salmónidos por día. Trolling prohibido hasta el 15/12/2026 (Anexo PN). |
 | 30/12 y 31/12 | **Río Villarino** (el río corto que une el Villarino con el Falkner) | PN Nahuel Huapi | truchas | spinning o mosca | solo costa: prohibida toda navegación | 2 salmónidos por día (Anexo PN, p. 84). Que este es el río que une los dos lagos sale de guías de turismo de la Ruta de los 7 Lagos ("el pequeño río que lo une al lago Villarino"); ubicación exacta: a confirmar en el lugar. |

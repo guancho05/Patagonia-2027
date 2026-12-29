@@ -2,11 +2,12 @@
    Único lugar para editar el contenido: itinerario, trayectos, casas, gastos y pesca.
    La web (viaje/ y mapa/) solo dibuja lo que hay acá. Lo que no está confirmado va como "a confirmar" o null (precio sin cargar).
    Cada día: {d fecha, w día, k (paso|casa|camp|ref|fly), t título, s resumen, lead, st datos, a actividades [hora, qué], l? links}. */
-const VIAJE={personas:8,desde:"27/12/2026",hasta:"10/1/2027",noches:14,actualizado:"2026-12-27",version:"pat27-v30"}; // "actualizado": fecha del último cambio del itinerario (año-mes-día). "version" la escribe tools/recorrido/listas-sw.py
+const VIAJE={personas:8,desde:"27/12/2026",hasta:"10/1/2027",noches:14,actualizado:"2026-12-28",version:"pat27-v31"}; // "actualizado": fecha del último cambio del itinerario (año-mes-día). "version" la escribe tools/recorrido/listas-sw.py
 const KL={paso:"De paso",casa:"Casa",camp:"Camping",ref:"Refugio",fly:"Vuelo"};
 const WG_FREY=["Windguru · Frey (Refugio Lynch, Catedral)","https://www.windguru.cz/1179593"];
-/* Trayecto en auto de una actividad (tercer elemento en "a"): origen, destino, tiempo y km de Google Maps, consultados el 26/12/2026. */
+/* Trayecto en auto de una actividad (tercer elemento en "a"): origen, destino, tiempo y km de Google Maps, consultados el 26/12/2026 (Pozones del Caleufú → Centro de San Martín, el 28/12/2026). */
 const V=(o,d,t,km)=>({o,d,t,km});
+const YUCO_FUENTE="https://realidadsm.com/2024/12/23/asi-funcionara-el-estacionamiento-en-yuco-lago-hermoso-y-catritre/";
 const DAYS=[
  {d:"27/12",w:"Dom",k:"paso",t:"Buenos Aires",s:"Bus y barco por Colonia; llegada a Buenos Aires 00:10 y de ahí a Ezeiza",
   lead:"Buquebus por Colonia: bus desde Tres Cruces a las 19:25 y barco a las 22:40. Llegada a Buenos Aires a las 00:10 del 28/12, comida cerca de la terminal y salida a Ezeiza. No se duerme en Buenos Aires.",
@@ -31,17 +32,18 @@ const DAYS=[
    ["15:00","Entrega de la casa"],
    ["21:00","Asado en la casa"]],
   f:["San Martín de los Andes centro","Lago Lácar San Martín de los Andes"],sc:{type:"town",sky:"dusk",seed:3}},
- {d:"29/12",w:"Mar",k:"casa",t:"Playa Yuco y Pozones del Caleufú",s:"Playa Yuco a la mañana y Pozones del Caleufú a la tarde",
-  lead:"Yuco a primera hora, porque el estacionamiento se llena. A la tarde, Pozones del Caleufú por la RP 63. En total, 4 h 27 min de manejo y 172 km.",
-  st:[["Manejo del día","4 h 27 min"],["Distancia","172 km"],["Yuco","30 km de ripio"]],
+ {d:"29/12",w:"Mar",k:"casa",t:"Pozones del Caleufú y San Martín",s:"Pozones al mediodía y centro de San Martín a la tarde",
+  lead:"Pozones del Caleufú a la hora de más sol, con empanadas para almorzar. A la tarde, centro de San Martín.",
+  st:[["Manejo del día","3 h 3 min"],["Distancia","130 km"],["Pozones","12:30"]],      // sin Playa Yuco, que es opcional
   a:[
-   ["8:00","Salida a Yuco por la RP 48; el ripio, a 40 km/h",V("Las Pendientes","Playa Yuco","1 h 19 min","39 km")],
-   ["≈9:20","Cinco playas sobre el Lácar"],
-   ["12:30","Almuerzo hecho y salida al Caleufú por la RP 63",V("Playa Yuco","Pozones del Caleufú","1 h 56 min","83 km")],
-   ["≈14:30","Pozones: plataformas de piedra y ollas profundas"],
-   ["18:00","Vuelta a la casa",V("Pozones del Caleufú","Las Pendientes","1 h 12 min","50 km")],
-   ["≈19:15","Armar todo para los campings"]],
-  f:["Playa Yuco Lago Lácar","Pozones del Caleufú"],sc:{type:"river",sky:"day",seed:11}},
+   ["11:15","Salida de la casa por la RP 63",V("Las Pendientes","Pozones del Caleufú","1 h 12 min","50 km")],
+   ["12:30","Pozones: plataformas de piedra y ollas profundas. Almuerzo con empanadas"],
+   ["Tarde",`Opcional: Playa Yuco, antes del centro. Salir de los pozones a las 14:30. En las últimas temporadas se entraba solo hasta las 11: preguntar en San Martín antes de ir. <a href="${YUCO_FUENTE}" target="_blank" rel="noopener">Fuente: realidadsm.com</a>`,V("Pozones del Caleufú","Playa Yuco","1 h 56 min","83 km")],
+   ["15:30","Salida al centro de San Martín",V("Pozones del Caleufú","Centro de San Martín","1 h 12 min","57 km")],
+   ["Tarde","Centro de San Martín"],
+   ["Noche","Vuelta a la casa",V("Centro de San Martín","Las Pendientes","39 min","23 km")],
+   ["Cena","Pizzas y armar todo para los campings"]],
+  f:["Pozones del Caleufú","San Martín de los Andes centro"],sc:{type:"river",sky:"day",seed:11}},
  {d:"30/12",w:"Mié",k:"camp",t:"Ruta de los 7 Lagos hasta el Falkner",s:"Salida 9:00 por la Ruta de los 7 Lagos al Camping Lago Falkner",
   lead:"Salida a las 9:00. 41 km con paradas en miradores y lagos. Llegar temprano al Camping Lago Falkner para conseguir dos parcelas juntas.",
   st:[["Salida","9:00"],["Distancia","41 km"],["Parcelas","2 contiguas"]],
@@ -197,7 +199,7 @@ const REG="https://chubutstorage.s3.amazonaws.com/Pesca/Reglamento%20PDCP%202026
 const FUERA="Fuera del permiso de 10 días propuesto (31/12 al 9/1): hace falta otro permiso.";
 const PZ={
  "San Martín de los Andes":{l:"Lago Lácar, Playa Catritre",m:"Spinning o mosca desde la costa",h:"A la tarde, desde las 18:00",r:"2 truchas por día. "+FUERA},
- "Playa Yuco y Pozones del Caleufú":{l:"Lago Lácar en Yuco · río Caleufú",m:"Lácar: spinning o mosca. Caleufú: mosca o spinning con buldo y mosca",h:"Primera hora en Yuco",r:"Caleufú: devolución de todas las truchas. "+FUERA},
+ "Pozones del Caleufú y San Martín":{l:"Río Caleufú",m:"Mosca o spinning con buldo y mosca, según el tramo",h:"Mediodía",r:"Devolución de todas las truchas. "+FUERA},
  "Ruta de los 7 Lagos hasta el Falkner":{l:"Lago Falkner, playa del camping",m:"Spinning o mosca desde la costa",h:"Atardecer",r:"2 truchas por día. "+FUERA},
  "Año Nuevo en el Lago Falkner":{l:"Río Villarino, entre el Villarino y el Falkner",m:"Spinning o mosca desde la costa (prohibido navegar)",h:"Atardecer",r:"2 truchas por día. Primer día del permiso propuesto."},
  "Villa Traful":{l:"Lago Traful, costa del camping",m:"Spinning o mosca desde la costa",h:"Atardecer",r:"Hasta 2 truchas arcoíris menores de 40 cm. El salmón encerrado se devuelve."},
@@ -208,7 +210,7 @@ const PZ={
  "Día libre en Bariloche":{l:"Nahuel Huapi, Gutiérrez o Moreno · río Limay",m:"Spinning desde la costa, o trolling con salida guiada (2 botes de 4)",h:"Temprano o al atardecer. Limay: 6:00 a 21:30",r:"Gutiérrez y Nahuel Huapi: 2 truchas. Moreno: 1 menor de 35 cm. Limay superior: solo mosca y devolución. Trolling: permiso adicional (ARS 25.000)."}
 };
 const SPOTS=[
- ["28 y 29/12","Lago Lácar","PN Lanín","Truchas arcoíris y marrón","Spinning o mosca, desde la costa","Abierto hasta el 31/5/2027. 2 truchas por día."],
+ ["28/12","Lago Lácar","PN Lanín","Truchas arcoíris y marrón","Spinning o mosca, desde la costa","Abierto hasta el 31/5/2027. 2 truchas por día."],
  ["29/12","Río Caleufú","Neuquén","Truchas y percas","Mosca o spinning con buldo y mosca, según el tramo","Devolución de todas las truchas. Tramo de los pozones: a confirmar."],
  ["30 y 31/12","Lago Falkner","PN Nahuel Huapi","Truchas","Spinning o mosca desde la playa; trolling desde el 16/12","2 truchas por día."],
  ["30 y 31/12","Río Villarino (une el Villarino con el Falkner)","PN Nahuel Huapi","Truchas","Spinning o mosca, solo desde la costa","Prohibida toda navegación. 2 truchas por día."],
