@@ -15,7 +15,7 @@ export function crearFicha({ raiz, alCerrar, verDia, irDestino, verMapa, enMapa 
     const l = LUGARES[id], d = DESTINOS[l.base], x = l.dia && DAYS.find(q => q.d === l.dia), f = l.foto, c = f[2]; if (!k) antes = document.activeElement; k = id; clearTimeout(t);
     raiz.innerHTML = `<button class="fx" aria-label="Cerrar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button><div class="fr2" tabindex="-1">
       <figure><img src="mapa/fotos/${id}.webp" alt="${f[0]}"><figcaption>${f[1] ? '<b>Foto de referencia</b> ' : ''}<h2 id="fiN">${l.n}</h2></figcaption></figure>
-      <div class="fc"><p class="fd">${x ? `<b>${x.w} ${x.d}</b><span>${l.hora}</span>` : `<b class="op">${l.opcional}</b>`}</p><p class="ft">${l.texto}</p>
+      <div class="fc"><p class="fd">${x && !l.opcional ? `<b>${x.w} ${x.d}</b><span>${l.hora}</span>` : `<b class="op">${l.opcional}</b>`}</p><p class="ft">${l.texto}</p>
       ${l.aviso ? `<div class="fav"><p>${l.aviso.t}</p>${link(l.aviso.u, 'Fuente: ' + l.aviso.de)}</div>` : ''}
       ${l.horarios ? `<div class="fho"><h3>${l.horarios.t}</h3><dl>${l.horarios.f.map(h => `<div><dt>${h[0]}</dt><dd>${h[1]}</dd></div>`).join('')}</dl>${link(l.horarios.u, 'Fuente: ' + l.horarios.de)}</div>` : ''}
       ${l.autoTxt ? `<p class="fat">${l.autoTxt}</p>` : ''}${l.auto ? viajeAuto(l.auto, llegar) : `<p class="fsin">${l.sin}</p>`}${l.pie ? `<p class="fpie">${l.pie}</p>` : ''}<div class="gm"></div>${l.auto ? '' : link('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l.donde), 'Abrir en Google Maps')}

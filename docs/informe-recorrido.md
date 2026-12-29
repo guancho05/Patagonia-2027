@@ -540,3 +540,11 @@ Pedidos de Juan: el auto se salía del camino, poca maniobra, un mar que no exis
 - **Referencia:** es la mecánica de Route 66 que quedó anotada en `informe-noche.md` (se arrastra el mapa y el vehículo sigue la ruta). La página sigue respondiendo 429 y no hay video: el detalle fino (velocidad, giro, cuánto tarda) no está comparado con el original.
 - Con el mouse, la rueda y el teclado no cambia: `medir-auto.mjs` da lo mismo. El tramo en 3D tampoco.
 - Prueba: `correr-mapa.cjs`. Además, 120 recorridos simulados al azar: el auto no se aparta más de 0,15 u de la ruta y siempre termina quieto.
+
+## Etapa 59: cambio de plan del 29/12 (28/12, versión 31)
+
+- **29/12:** Pozones del Caleufú al mediodía y centro de San Martín a la tarde. Manejo: 3 h 3 min y 130 km (50 + 57 + 23), sin contar Playa Yuco.
+- **Pozones del Caleufú → Centro de San Martín:** 1 h 12 min, 56,6 km por RP63 y RN40, de Google Maps, consultado el 28/12 a la noche.
+- **Playa Yuco:** opcional, el 29/12 a la tarde, desde los pozones. Aviso con fuente: en diciembre de 2024 el ingreso era hasta las 11 (realidadsm.com). Saliendo de los pozones a las 14:30 se llega ≈16:30.
+- **Pesca:** el Caleufú queda el 29/12 y el Lácar, solo el 28/12.
+- Una ficha puede tener día y además una etiqueta propia (`dia` y `opcional` en `lugares.js`): se muestra la etiqueta y queda el botón del día.

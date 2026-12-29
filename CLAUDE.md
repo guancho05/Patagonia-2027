@@ -2,7 +2,7 @@
 
 Web del viaje de 8 amigos a la Patagonia: 27/12/2026 → 10/01/2027 (Buenos Aires de paso, San Martín de los Andes, Lago Falkner, Villa Traful, Villa La Angostura, Refugio Frey y Bariloche; Pampa Linda, opcional y sin fecha). La usan los 8 desde el celular para ver el plan, también sin señal.
 
-## Cómo está hoy (28/12/2026: publicada en `main`, versión 30: en el celular, un dedo corre el mapa y el auto lo sigue)
+## Cómo está hoy (28/12/2026: publicada en `main`, versión 31: cambio de plan del 29/12; en el celular, un dedo corre el mapa y el auto lo sigue)
 - Sitio estático sin paso de build:
   - `index.html`: intro, carga, mapa 3D, transición, destino, tramo en 3D y secciones del plan (marcado mínimo; lo dibuja `viaje/`).
   - `js/datos.js`: **único lugar con los datos del viaje** (`VIAJE`, `DAYS`, `BASES`, `LEGS`, `QP`, `STAY`, `OTHER`, `CITIES`, `CONF`, `AUTOS`, `PERMISO_PESCA`, `A_CARGAR`, `PZ`, `SPOTS`, `GUIDES`). Los km y tiempos salen siempre de `LEGS`; los textos de `DAYS` tienen que coincidir. Cada actividad que se hace en auto lleva un tercer elemento `V(origen, destino, tiempo, km)` con datos de Google Maps: se dibuja con `viajeAuto` (`viaje/util.js`). Al cambiar el plan, actualizar `VIAJE.actualizado`.

@@ -128,3 +128,5 @@ Checkpoints como ramas (desde la sesión en la nube no se pueden subir tags). Pr
 | 2026-12-28 | `checkpoint/69-auto-sigue-al-mapa-listo` | En el celular, un dedo corre el mapa para cualquier lado y el auto va solo hasta donde se mira (versión 30). |
 | 2026-12-28 | `checkpoint/70-main-antes-de-publicar-v30` | `main` en la versión 27, antes de publicar la 30. |
 | 2026-12-28 | `checkpoint/71-publicada-v30` | Versión 30 publicada en `main`: en el celular, un dedo corre el mapa y el auto lo sigue. Para volver: `checkpoint/70-main-antes-de-publicar-v30`. |
+| 2026-12-28 | `checkpoint/72-antes-cambio-29-12` | Versión 30, antes del cambio de plan del 29/12. |
+| 2026-12-28 | `checkpoint/73-publicada-v31` | Versión 31 publicada en `main`: 29/12 con Pozones del Caleufú y centro de San Martín; Playa Yuco, opcional. Para volver: `checkpoint/72-antes-cambio-29-12`. |
